@@ -92,6 +92,10 @@ interface AppContextType {
   updateLawyerProfile: (data: Partial<Specialist>) => void;
   
   users: User[];
+  addUser: (user: User) => void;
+  updateUserRole: (userId: string, role: UserRole) => void;
+  isAuthenticated: boolean;
+  setIsAuthenticated: (val: boolean) => void;
   updateCurrentUserProfile: (name: string, phone: string, nationalId?: string) => void;
   trustedContacts: TrustedContact[];
   addTrustedContact: (contact: Omit<TrustedContact, 'id'>) => void;
@@ -158,6 +162,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [users, setUsers] = useState<User[]>(initialUsers);
   const [currentUser, setCurrentUser] = useState<User>(initialUsers[1]); // Sara Mohammadi (citizen)
   const [currentRole, setCurrentRole] = useState<UserRole>('citizen');
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
   
   const [activeTab, setActiveTab] = useState<'home' | 'safety' | 'services' | 'cases' | 'profile'>('home');
   const [adminActiveTab, setAdminActiveTab] = useState<'dashboard' | 'events' | 'specialists' | 'freelance' | 'users' | 'blog' | 'settings'>('dashboard');
@@ -278,6 +283,22 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       nationalId,
     }));
     showToast('اطلاعات کاربری با موفقیت ویرایش شد', 'success');
+  };
+
+  const addUser = (user: User) => {
+    setUsers((prev) => {
+      if (prev.some((u) => u.phone === user.phone || u.id === user.id)) {
+        return prev.map((u) => (u.phone === user.phone || u.id === user.id ? { ...u, ...user } : u));
+      }
+      return [user, ...prev];
+    });
+  };
+
+  const updateUserRole = (userId: string, role: UserRole) => {
+    setUsers((prev) => prev.map((u) => (u.id === userId ? { ...u, role } : u)));
+    setCurrentUser((prev) => (prev.id === userId ? { ...prev, role } : prev));
+    const label = role === 'admin' ? 'مدیر' : role === 'lawyer' ? 'وکیل فریلنسر' : 'شهروند';
+    showToast(`نقش کاربر به «${label}» تغییر کرد`, 'success');
   };
 
   const showToast = (message: string, type: 'success' | 'danger' | 'info' = 'info') => {
@@ -561,6 +582,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         registerSpecialist,
         updateLawyerProfile,
         users,
+        addUser,
+        updateUserRole,
+        isAuthenticated,
+        setIsAuthenticated,
         updateCurrentUserProfile,
         trustedContacts,
         addTrustedContact,

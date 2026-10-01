@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
-import { parsePathname } from '@/lib/navigation';
+import { isMarketingPath, parsePathname } from '@/lib/navigation';
 
 export function RouteSync() {
   const pathname = usePathname();
@@ -19,7 +19,10 @@ export function RouteSync() {
   } = useApp();
 
   useEffect(() => {
+    if (isMarketingPath(pathname)) return;
+
     const parsed = parsePathname(pathname);
+    if (!parsed.role) return;
 
     if (parsed.role !== currentRole) {
       setCurrentRole(parsed.role);

@@ -1,7 +1,7 @@
 import type { UserRole } from "@/types";
 
 export const citizenPaths = {
-  home: "/",
+  home: "/home",
   safety: "/safety",
   services: "/services",
   cases: "/cases",
@@ -32,6 +32,12 @@ export const adminPaths = {
 
 export type AdminTab = keyof typeof adminPaths;
 
+export const marketingPaths = ["/", "/#features"] as const;
+
+export function isMarketingPath(pathname: string): boolean {
+  return pathname === "/";
+}
+
 export function roleHomePath(role: UserRole): string {
   if (role === "admin") return adminPaths.dashboard;
   if (role === "lawyer") return lawyerPaths.cases;
@@ -39,11 +45,15 @@ export function roleHomePath(role: UserRole): string {
 }
 
 export function parsePathname(pathname: string): {
-  role: UserRole;
+  role: UserRole | null;
   citizenTab?: CitizenTab;
   lawyerTab?: LawyerTab;
   adminTab?: AdminTab;
 } {
+  if (isMarketingPath(pathname)) {
+    return { role: null };
+  }
+
   if (pathname.startsWith("/admin")) {
     const entry = (Object.entries(adminPaths) as [AdminTab, string][]).find(
       ([, path]) => path === pathname

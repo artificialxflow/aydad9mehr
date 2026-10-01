@@ -26,22 +26,22 @@ export const HelpSupportModal: React.FC = () => {
   ];
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#090D1A]/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-[#12182E] rounded-3xl p-5 max-w-md w-full border border-purple-500/30 text-right animate-in fade-in shadow-2xl my-auto">
-        <div className="flex items-center justify-between pb-3 border-b border-white/10 mb-3">
+    <div className="fixed inset-0 z-50 bg-elevated/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+      <div className="bg-surface rounded-3xl p-5 max-w-md w-full border border-purple-500/30 text-right animate-in fade-in shadow-2xl my-auto">
+        <div className="flex items-center justify-between pb-3 border-b border-border mb-3">
           <div className="flex items-center gap-2">
             <HelpCircle className="w-5 h-5 text-teal-400" />
-            <h3 className="text-sm font-bold text-white">پشتیبانی و راهنمای آیداد</h3>
+            <h3 className="text-sm font-bold text-foreground">پشتیبانی و راهنمای آیداد</h3>
           </div>
-          <button onClick={() => setHelpSupportModalOpen(false)} className="text-slate-400 hover:text-white">
+          <button onClick={() => setHelpSupportModalOpen(false)} className="text-muted hover:text-foreground">
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Support Hotline Banner */}
-        <div className="p-3.5 rounded-2xl bg-[#090D1A] border border-white/5 flex items-center justify-between mb-4">
+        <div className="p-3.5 rounded-2xl bg-elevated border border-border flex items-center justify-between mb-4">
           <div>
-            <span className="text-xs font-bold text-white block">مرکز پشتیبانی شبانه‌روزی</span>
+            <span className="text-xs font-bold text-foreground block">مرکز پشتیبانی شبانه‌روزی</span>
             <span className="text-[11px] text-purple-300 font-mono" dir="ltr">{siteSettings.displayPhone}</span>
           </div>
           <a
@@ -55,21 +55,21 @@ export const HelpSupportModal: React.FC = () => {
 
         {/* FAQs */}
         <div className="space-y-2 mb-4">
-          <span className="text-xs font-bold text-white block mb-1">پرسش‌های متداول بانوان:</span>
+          <span className="text-xs font-bold text-foreground block mb-1">پرسش‌های متداول بانوان:</span>
           {faqs.map((faq, idx) => (
             <div
               key={idx}
-              className="rounded-2xl bg-[#090D1A] border border-white/5 overflow-hidden transition-all"
+              className="rounded-2xl bg-elevated border border-border overflow-hidden transition-all"
             >
               <button
                 onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
-                className="w-full p-3 text-right flex items-center justify-between text-xs font-bold text-white hover:text-purple-300"
+                className="w-full p-3 text-right flex items-center justify-between text-xs font-bold text-foreground hover:text-purple-300"
               >
                 <span>{faq.q}</span>
                 <ChevronDown className={`w-4 h-4 transition-transform ${openFaq === idx ? 'rotate-180' : ''}`} />
               </button>
               {openFaq === idx && (
-                <div className="px-3 pb-3 text-xs text-[#8E95A9] leading-relaxed border-t border-white/5 pt-2">
+                <div className="px-3 pb-3 text-xs text-muted leading-relaxed border-t border-border pt-2">
                   {faq.a}
                 </div>
               )}

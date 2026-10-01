@@ -70,24 +70,24 @@ export const ServiceDetailModal: React.FC = () => {
   const current = contentMap[selectedServiceCategory] || contentMap.psychology;
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#090D1A]/85 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-[#12182E] rounded-3xl p-5 max-w-sm w-full border border-purple-500/30 text-right animate-in fade-in shadow-2xl space-y-3.5">
-        <div className="flex items-center justify-between pb-3 border-b border-white/10">
+    <div className="fixed inset-0 z-50 bg-elevated/85 backdrop-blur-sm flex items-center justify-center p-4">
+      <div className="bg-surface rounded-3xl p-5 max-w-sm w-full border border-purple-500/30 text-right animate-in fade-in shadow-2xl space-y-3.5">
+        <div className="flex items-center justify-between pb-3 border-b border-border">
           <div>
-            <h3 className="text-sm font-bold text-white">{current.title}</h3>
-            <span className="text-[10px] text-[#8E95A9]">{current.subtitle}</span>
+            <h3 className="text-sm font-bold text-foreground">{current.title}</h3>
+            <span className="text-[10px] text-muted">{current.subtitle}</span>
           </div>
-          <button onClick={() => setServiceDetailModalOpen(false)} className="text-slate-400 hover:text-white">
+          <button onClick={() => setServiceDetailModalOpen(false)} className="text-muted hover:text-foreground">
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <p className="text-xs text-slate-300 leading-relaxed">{current.desc}</p>
+        <p className="text-xs text-muted-2 leading-relaxed">{current.desc}</p>
 
-        <div className="p-3 rounded-2xl bg-[#090D1A] border border-white/5 space-y-1.5">
+        <div className="p-3 rounded-2xl bg-elevated border border-border space-y-1.5">
           <span className="text-[11px] font-bold text-purple-300 block mb-1">ویژگی‌های این خدمت:</span>
           {current.bullets.map((b, i) => (
-            <div key={i} className="flex items-center gap-2 text-[11px] text-slate-300">
+            <div key={i} className="flex items-center gap-2 text-[11px] text-muted-2">
               <CheckCircle className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" />
               <span>{b}</span>
             </div>
@@ -106,7 +106,7 @@ export const ServiceDetailModal: React.FC = () => {
           </button>
           <button
             onClick={() => setServiceDetailModalOpen(false)}
-            className="px-3 py-2.5 bg-slate-800 text-slate-300 rounded-xl text-xs"
+            className="px-3 py-2.5 bg-surface-2 text-muted-2 rounded-xl text-xs"
           >
             بستن
           </button>

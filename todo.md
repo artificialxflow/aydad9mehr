@@ -25,7 +25,7 @@
 ## فاز ۲ — روت‌های شهروند
 
 - [x] `app/(citizen)/layout.tsx` — Header + BottomNav با Link
-- [x] `/` ← HomeScreen
+- [x] `/home` ← HomeScreen
 - [x] `/safety` ← SafetyMapScreen
 - [x] `/services` ← FreelanceLawyersScreen
 - [x] `/cases` ← MyCasesScreen
@@ -61,6 +61,51 @@
 - [x] حالت `viewDeviceFrame`
 - [x] اصلاح تصویرها، RTL، فونت
 - [x] عدم ورود deps بلااستفاده مبدأ
+- [x] `npm run build` بدون خطا
+
+## فاز ۷ — لندینگ، ورود/ثبت‌نام، نقش‌دهی ادمین
+
+- [x] صفحه خوش‌آمد `/` شبیه طرح (هیرو، CTA ورود/ثبت‌نام، امکانات)
+- [x] خانه شهروند منتقل به `/home`
+- [x] Auth: ورود + ثبت‌نام شهروند + ثبت‌نام فریلنسر (بدون ثبت‌نام مدیر)
+- [x] `addUser` / `updateUserRole` / `isAuthenticated` در Context
+- [x] تغییر نقش کاربر در پنل ادمین (شهروند / فریلنسر / مدیر)
+- [x] UI auth با گرادیان هم‌سبک لندینگ
+
+## فاز ۸ — حالت روز / شب (Theme)
+
+### فاز T0 — بستر تم
+- [x] تعریف پالت شب و روز در `globals.css` با CSS variables
+- [x] اتصال توکن‌ها به `@theme` تیل‌ویند
+- [x] ساخت `ThemeProvider` / `useTheme`
+- [x] پیش‌فرض `dark` روی `<html>`
+- [x] ذخیره انتخاب در `localStorage` (`aydad-theme`)
+- [x] جلوگیری از flash با اسکریپت قبل از hydrate
+- [x] اسکرول‌بار و `body` وابسته به متغیرها
+
+### فاز T1 — سوئیچر UI
+- [x] دکمه روز/شب در `Header`
+- [x] دکمه در لندینگ
+- [x] کنترل در پروفایل
+
+### فاز T2 — اسکلت + لندینگ + Auth
+- [x] `CitizenShell`, `Header`, `BottomNav`
+- [x] layoutهای lawyer/admin
+- [x] `WelcomeLanding`
+- [x] `AuthModal`
+- [x] `ToastContainer`
+
+### فاز T3 — شهروند + مودال‌ها
+- [x] صفحات شهروند با توکن‌های semantic
+- [x] مودال‌های سراسری و محلی
+
+### فاز T4 — وکیل + ادمین
+- [x] `LawyerApp`
+- [x] `AdminDashboard`
+
+### فاز T5 — پولیش
+- [x] کنتراست متن اکسنت در حالت روز
+- [x] متن سفید روی دکمه‌های رنگی حفظ شد
 - [x] `npm run build` بدون خطا
 
 ## فاز ۶ — خارج از اسکوپ فعلی

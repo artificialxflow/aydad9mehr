@@ -1,6 +1,7 @@
 'use client';
 
 import { AppProvider } from '@/context/AppContext';
+import { ThemeProvider } from '@/context/ThemeContext';
 import { RouteSync } from '@/components/providers/RouteSync';
 import { SOSModal } from '@/components/user/SOSModal';
 import { AuthModal } from '@/components/auth/AuthModal';
@@ -17,21 +18,23 @@ import { ActivityHistoryModal } from '@/components/user/ActivityHistoryModal';
 
 export function AppProviders({ children }: { children: React.ReactNode }) {
   return (
-    <AppProvider>
-      <RouteSync />
-      {children}
-      <SOSModal />
-      <AuthModal />
-      <NewProjectModal />
-      <BookingConsultationModal />
-      <NotificationsDrawer />
-      <VirtualCompanionModal />
-      <HelpSupportModal />
-      <ServiceDetailModal />
-      <PersonalInfoModal />
-      <SecuritySettingsModal />
-      <ActivityHistoryModal />
-      <ToastContainer />
-    </AppProvider>
+    <ThemeProvider>
+      <AppProvider>
+        <RouteSync />
+        {children}
+        <SOSModal />
+        <AuthModal />
+        <NewProjectModal />
+        <BookingConsultationModal />
+        <NotificationsDrawer />
+        <VirtualCompanionModal />
+        <HelpSupportModal />
+        <ServiceDetailModal />
+        <PersonalInfoModal />
+        <SecuritySettingsModal />
+        <ActivityHistoryModal />
+        <ToastContainer />
+      </AppProvider>
+    </ThemeProvider>
   );
 }

@@ -1,0 +1,118 @@
+'use client';
+
+import Image from 'next/image';
+import { Shield, ChevronLeft } from 'lucide-react';
+import { useApp } from '@/context/AppContext';
+import { ThemeToggle } from '@/components/common/ThemeToggle';
+
+export function WelcomeLanding() {
+  const { openAuthModal } = useApp();
+
+  return (
+    <div className="relative min-h-screen bg-background text-foreground overflow-hidden flex flex-col">
+      {/* Soft atmosphere */}
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(124,58,237,0.22),_transparent_55%),radial-gradient(ellipse_at_bottom,_rgba(236,72,153,0.12),_transparent_50%)]" />
+
+      <header className="relative z-10 flex items-center justify-between px-5 pt-6 sm:px-8">
+        <div className="flex items-center gap-2.5">
+          <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-purple-600 via-indigo-600 to-pink-500 flex items-center justify-center shadow-lg shadow-purple-900/40">
+            <Shield className="w-5 h-5 text-white" />
+          </div>
+          <div className="leading-tight">
+            <div className="text-lg font-black tracking-tight text-foreground">آیداد</div>
+            <div className="text-[11px] text-muted font-medium">Aydad</div>
+          </div>
+        </div>
+        <div className="flex items-center gap-2 sm:gap-3">
+          <p className="text-xs sm:text-sm text-muted-2 font-medium">امنیت در کنار شما</p>
+          <ThemeToggle />
+        </div>
+      </header>
+
+      <main className="relative z-10 flex-1 flex flex-col items-center px-5 pb-8 pt-4 sm:px-8">
+        <div className="relative w-full max-w-md flex-1 min-h-[280px] sm:min-h-[360px] rounded-[2rem] overflow-hidden shadow-[0_30px_80px_rgba(0,0,0,0.55)] border border-border">
+          <Image
+            src="/images/aydad_woman_hero_1790625713591.jpg"
+            alt="آیداد"
+            fill
+            priority
+            className="object-cover object-[center_20%]"
+            sizes="(max-width: 768px) 100vw, 448px"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/30 to-transparent" />
+        </div>
+
+        <div className="w-full max-w-md -mt-10 sm:-mt-14 text-center space-y-3">
+          <h1 className="text-3xl sm:text-4xl font-black tracking-tight">
+            <span className="bg-gradient-to-l from-foreground via-purple-400 to-pink-500 bg-clip-text text-transparent drop-shadow-[0_0_24px_rgba(168,85,247,0.35)]">
+              آرامش
+            </span>
+            <span className="text-foreground">، حق همه</span>
+          </h1>
+          <p className="text-sm sm:text-base text-muted leading-7">
+            آیداد؛ همراه هوشمند شما در هر لحظه و هر مکان
+          </p>
+        </div>
+
+        <div className="w-full max-w-md mt-8 space-y-3">
+          <button
+            type="button"
+            onClick={() => openAuthModal('login')}
+            className="w-full h-12 rounded-full bg-gradient-to-l from-purple-700 via-fuchsia-600 to-pink-500 text-white font-bold text-sm shadow-[0_12px_40px_rgba(192,38,211,0.35)] hover:brightness-110 transition flex items-center justify-center gap-2"
+          >
+            <span>ورود / ثبت‌نام</span>
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+
+          <a
+            href="#features"
+            className="w-full h-12 rounded-full border border-border-strong bg-foreground/5 hover:bg-foreground/10 text-foreground font-bold text-sm transition flex items-center justify-center"
+          >
+            مشاهده امکانات
+          </a>
+        </div>
+
+        <section
+          id="features"
+          className="w-full max-w-md mt-10 space-y-3 text-right scroll-mt-8"
+        >
+          <h2 className="text-sm font-bold text-foreground/90">امکانات اصلی آیداد</h2>
+          <div className="grid gap-2.5">
+            {[
+              'هشدار اضطراری SOS و اطلاع به مخاطبان امن',
+              'نقشه مکان‌های امن و گزارش خطر',
+              'مشاوره و همکاری با وکلای فریلنسر',
+              'دستیار هوشمند حقوقی و پشتیبانی ۲۴ ساعته',
+            ].map((item) => (
+              <div
+                key={item}
+                className="rounded-2xl border border-border bg-foreground/[0.04] px-4 py-3 text-xs text-muted-2 leading-6"
+              >
+                {item}
+              </div>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => openAuthModal('register_citizen')}
+            className="w-full mt-2 text-xs text-purple-300 hover:text-purple-200 font-bold py-2"
+          >
+            همین حالا به‌عنوان شهروند ثبت‌نام کنید
+          </button>
+          <button
+            type="button"
+            onClick={() => openAuthModal('register_lawyer')}
+            className="w-full text-xs text-blue-300 hover:text-blue-200 font-bold py-1"
+          >
+            یا به‌عنوان وکیل / فریلنسر به شبکه بپیوندید
+          </button>
+        </section>
+
+        <footer className="mt-auto pt-10 flex items-center justify-center gap-2 text-[11px] text-muted">
+          <Shield className="w-3.5 h-3.5 text-purple-400" />
+          <span>امنیت شما، اولویت ماست</span>
+        </footer>
+      </main>
+    </div>
+  );
+}

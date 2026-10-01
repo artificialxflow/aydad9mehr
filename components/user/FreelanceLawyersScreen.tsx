@@ -151,15 +151,15 @@ export const FreelanceLawyersScreen: React.FC = () => {
   return (
     <div className="space-y-4 pb-28 md:pb-12 max-w-md mx-auto px-3.5 pt-2 text-right">
       {/* Top Banner matching Screen 7: "با آیداد قوی‌تر باش / آموزش، مشاوره، پشتیبانی" */}
-      <div className="relative rounded-[32px] overflow-hidden border border-purple-500/25 bg-gradient-to-r from-purple-900 via-indigo-950 to-[#12182E] p-5 shadow-xl">
+      <div className="relative rounded-[32px] overflow-hidden border border-purple-500/25 bg-gradient-to-r from-purple-900 via-indigo-950 to-surface p-5 shadow-xl">
         <div className="relative z-10 max-w-[220px]">
           <span className="text-[10px] text-pink-300 font-bold bg-pink-500/10 px-2 py-0.5 rounded-full border border-pink-500/20 inline-block mb-1">
             شبکه جامع حمایتی
           </span>
-          <h2 className="text-xl font-black text-white leading-tight">
+          <h2 className="text-xl font-black text-foreground leading-tight">
             با آیداد قوی‌تر باش
           </h2>
-          <p className="text-xs text-[#8E95A9] mt-1 font-medium">
+          <p className="text-xs text-muted mt-1 font-medium">
             آموزش، مشاوره حقوقی، پشتیبانی
           </p>
         </div>
@@ -173,7 +173,7 @@ export const FreelanceLawyersScreen: React.FC = () => {
 
       {/* 6 Services Category Grid matching Screen 7 */}
       <div>
-        <h3 className="text-xs font-bold text-white mb-2.5">دسته‌بندی خدمات آیداد</h3>
+        <h3 className="text-xs font-bold text-foreground mb-2.5">دسته‌بندی خدمات آیداد</h3>
         <div className="grid grid-cols-2 gap-2.5">
           {servicesCategories.map((srv) => {
             const Icon = srv.icon;
@@ -187,14 +187,14 @@ export const FreelanceLawyersScreen: React.FC = () => {
                     showToast(`خدمت «${srv.title}» به زودی ارائه می‌گردد`, 'info');
                   }
                 }}
-                className="p-3 rounded-2xl bg-[#12182E] hover:bg-[#18213e] border border-white/5 flex items-center gap-3 transition-colors text-right"
+                className="p-3 rounded-2xl bg-surface hover:bg-surface-2 border border-border flex items-center gap-3 transition-colors text-right"
               >
                 <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${srv.color}`}>
                   <Icon className="w-5 h-5" />
                 </div>
                 <div>
-                  <h4 className="text-xs font-bold text-white">{srv.title}</h4>
-                  <span className="text-[10px] text-[#8E95A9] block mt-0.5">{srv.subtitle}</span>
+                  <h4 className="text-xs font-bold text-foreground">{srv.title}</h4>
+                  <span className="text-[10px] text-muted block mt-0.5">{srv.subtitle}</span>
                 </div>
               </button>
             );
@@ -205,7 +205,7 @@ export const FreelanceLawyersScreen: React.FC = () => {
       {/* Freelance Lawyers & Cases Section */}
       <div className="pt-2">
         <div className="flex items-center justify-between mb-3">
-          <h3 className="text-sm font-bold text-white flex items-center gap-1.5">
+          <h3 className="text-sm font-bold text-foreground flex items-center gap-1.5">
             <Scale className="w-4 h-4 text-purple-400" />
             <span>بستر فریلنسری وکلای پایه یک</span>
           </h3>
@@ -220,13 +220,13 @@ export const FreelanceLawyersScreen: React.FC = () => {
         </div>
 
         {/* Sub tabs: وکلا vs پروژه‌های باز */}
-        <div className="flex items-center p-1 bg-[#12182E] rounded-2xl border border-white/10 text-xs mb-3">
+        <div className="flex items-center p-1 bg-surface rounded-2xl border border-border text-xs mb-3">
           <button
             onClick={() => setActiveSubTab('lawyers')}
             className={`flex-1 py-2 rounded-xl font-bold transition-all ${
               activeSubTab === 'lawyers'
                 ? 'bg-purple-600 text-white shadow-md'
-                : 'text-[#8E95A9] hover:text-white'
+                : 'text-muted hover:text-foreground'
             }`}
           >
             وکلا و متخصصان ({filteredSpecialists.length})
@@ -236,7 +236,7 @@ export const FreelanceLawyersScreen: React.FC = () => {
             className={`flex-1 py-2 rounded-xl font-bold transition-all ${
               activeSubTab === 'projects'
                 ? 'bg-blue-600 text-white shadow-md'
-                : 'text-[#8E95A9] hover:text-white'
+                : 'text-muted hover:text-foreground'
             }`}
           >
             پروژه‌ها و استعلام‌ها ({projects.length})
@@ -246,13 +246,13 @@ export const FreelanceLawyersScreen: React.FC = () => {
         {/* Search & Specialties Filters */}
         <div className="space-y-2 mb-3">
           <div className="relative">
-            <Search className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-muted absolute right-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="جستجوی وکیل، خشونت خانگی، مهریه، قرارداد..."
-              className="w-full bg-[#12182E] border border-white/10 rounded-2xl pr-9 pl-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-purple-400"
+              className="w-full bg-surface border border-border rounded-2xl pr-9 pl-3 py-2 text-xs text-foreground placeholder:text-muted focus:outline-none focus:border-purple-400"
             />
           </div>
 
@@ -264,7 +264,7 @@ export const FreelanceLawyersScreen: React.FC = () => {
                 className={`px-3 py-1 rounded-xl whitespace-nowrap transition-colors ${
                   selectedSpecialty === item.id
                     ? 'bg-purple-600 text-white font-bold'
-                    : 'bg-[#12182E] text-[#8E95A9] hover:text-white border border-white/5'
+                    : 'bg-surface text-muted hover:text-foreground border border-border'
                 }`}
               >
                 {item.label}
@@ -279,7 +279,7 @@ export const FreelanceLawyersScreen: React.FC = () => {
             {filteredSpecialists.map((lawyer) => (
               <div
                 key={lawyer.id}
-                className="bg-[#12182E] rounded-3xl p-4 border border-white/5 hover:border-purple-500/30 transition-all shadow-lg text-right"
+                className="bg-surface rounded-3xl p-4 border border-border hover:border-purple-500/30 transition-all shadow-lg text-right"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-start gap-3">
@@ -290,13 +290,13 @@ export const FreelanceLawyersScreen: React.FC = () => {
                     />
                     <div>
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <h4 className="text-xs font-bold text-white">{lawyer.name}</h4>
+                        <h4 className="text-xs font-bold text-foreground">{lawyer.name}</h4>
                         <span className="text-[9px] text-emerald-400 bg-emerald-500/10 px-1.5 py-0.2 rounded border border-emerald-500/20 font-mono">
                           {lawyer.barLicenseNumber}
                         </span>
                       </div>
-                      <p className="text-[11px] text-[#8E95A9] mt-0.5 truncate max-w-[190px]">{lawyer.title}</p>
-                      <div className="flex items-center gap-2 mt-1 text-[10px] text-slate-300">
+                      <p className="text-[11px] text-muted mt-0.5 truncate max-w-[190px]">{lawyer.title}</p>
+                      <div className="flex items-center gap-2 mt-1 text-[10px] text-muted-2">
                         <span className="text-amber-400 font-mono">★ {lawyer.rating}</span>
                         <span>·</span>
                         <span>{lawyer.completedCasesCount} پرونده</span>
@@ -304,22 +304,22 @@ export const FreelanceLawyersScreen: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="text-left bg-[#090D1A] px-2.5 py-1.5 rounded-xl border border-white/5">
-                    <span className="text-[9px] text-slate-400 block">مشاوره:</span>
+                  <div className="text-left bg-elevated px-2.5 py-1.5 rounded-xl border border-border">
+                    <span className="text-[9px] text-muted block">مشاوره:</span>
                     <span className="text-xs font-bold text-emerald-400 font-mono">
                       {lawyer.consultationFee.toLocaleString('fa-IR')}
                     </span>
                   </div>
                 </div>
 
-                <p className="text-xs text-slate-300 mt-2.5 leading-relaxed line-clamp-2">
+                <p className="text-xs text-muted-2 mt-2.5 leading-relaxed line-clamp-2">
                   {lawyer.bio}
                 </p>
 
-                <div className="flex items-center justify-between gap-2 mt-3 pt-3 border-t border-white/5">
+                <div className="flex items-center justify-between gap-2 mt-3 pt-3 border-t border-border">
                   <div className="flex flex-wrap gap-1 max-w-[180px]">
                     {lawyer.specialties.slice(0, 2).map((s, idx) => (
-                      <span key={idx} className="text-[9px] bg-white/5 text-slate-300 px-2 py-0.5 rounded">
+                      <span key={idx} className="text-[9px] bg-foreground/5 text-muted-2 px-2 py-0.5 rounded">
                         {s}
                       </span>
                     ))}
@@ -343,7 +343,7 @@ export const FreelanceLawyersScreen: React.FC = () => {
             {projects.map((proj) => (
               <div
                 key={proj.id}
-                className="bg-[#12182E] rounded-3xl p-4 border border-white/5 hover:border-blue-500/30 transition-all text-right shadow-lg"
+                className="bg-surface rounded-3xl p-4 border border-border hover:border-blue-500/30 transition-all text-right shadow-lg"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
@@ -351,19 +351,19 @@ export const FreelanceLawyersScreen: React.FC = () => {
                       <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300">
                         {proj.category}
                       </span>
-                      <span className="text-[10px] text-slate-400 font-mono">{proj.createdAt}</span>
+                      <span className="text-[10px] text-muted font-mono">{proj.createdAt}</span>
                     </div>
-                    <h4 className="text-xs font-bold text-white mt-1">{proj.title}</h4>
+                    <h4 className="text-xs font-bold text-foreground mt-1">{proj.title}</h4>
                   </div>
 
-                  <span className="text-xs font-mono font-bold text-emerald-400 bg-[#090D1A] px-2.5 py-1 rounded-xl">
+                  <span className="text-xs font-mono font-bold text-emerald-400 bg-elevated px-2.5 py-1 rounded-xl">
                     {proj.budget.toLocaleString('fa-IR')} ت
                   </span>
                 </div>
 
-                <p className="text-xs text-slate-300 mt-2 leading-relaxed">{proj.description}</p>
+                <p className="text-xs text-muted-2 mt-2 leading-relaxed">{proj.description}</p>
 
-                <div className="flex items-center justify-between text-[11px] text-[#8E95A9] mt-3 pt-2.5 border-t border-white/5">
+                <div className="flex items-center justify-between text-[11px] text-muted mt-3 pt-2.5 border-t border-border">
                   <span>{proj.proposalsCount} پیشنهاد وکیل</span>
                   {currentRole === 'lawyer' ? (
                     <button
@@ -385,32 +385,32 @@ export const FreelanceLawyersScreen: React.FC = () => {
 
       {/* Lawyer Bid Modal */}
       {biddingProject && (
-        <div className="fixed inset-0 z-50 bg-[#090D1A]/85 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#12182E] rounded-3xl p-5 max-w-sm w-full border border-blue-500/30 text-right animate-in fade-in">
-            <h3 className="text-sm font-bold text-white mb-2">ارسال پیشنهاد همکاری وکیل</h3>
-            <p className="text-xs text-slate-400 truncate mb-3">{biddingProject.title}</p>
+        <div className="fixed inset-0 z-50 bg-elevated/85 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-surface rounded-3xl p-5 max-w-sm w-full border border-blue-500/30 text-right animate-in fade-in">
+            <h3 className="text-sm font-bold text-foreground mb-2">ارسال پیشنهاد همکاری وکیل</h3>
+            <p className="text-xs text-muted truncate mb-3">{biddingProject.title}</p>
 
             <form onSubmit={handleSubmitBid} className="space-y-3">
               <div>
-                <label className="text-xs text-[#8E95A9] block mb-1">مبلغ پیشنهادی (تومان):</label>
+                <label className="text-xs text-muted block mb-1">مبلغ پیشنهادی (تومان):</label>
                 <input
                   type="number"
                   value={bidPrice}
                   onChange={(e) => setBidPrice(Number(e.target.value))}
                   step="50000"
-                  className="w-full bg-[#090D1A] border border-white/10 rounded-xl px-3 py-2 text-xs text-white font-mono"
+                  className="w-full bg-elevated border border-border rounded-xl px-3 py-2 text-xs text-foreground font-mono"
                   required
                 />
               </div>
 
               <div>
-                <label className="text-xs text-[#8E95A9] block mb-1">توضیحات و راهکار حقوقی:</label>
+                <label className="text-xs text-muted block mb-1">توضیحات و راهکار حقوقی:</label>
                 <textarea
                   value={bidLetter}
                   onChange={(e) => setBidLetter(e.target.value)}
                   placeholder="نحوه دفاع و تنظیم لایحه..."
                   rows={3}
-                  className="w-full bg-[#090D1A] border border-white/10 rounded-xl p-2.5 text-xs text-white"
+                  className="w-full bg-elevated border border-border rounded-xl p-2.5 text-xs text-foreground"
                   required
                 />
               </div>
@@ -425,7 +425,7 @@ export const FreelanceLawyersScreen: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setBiddingProject(null)}
-                  className="px-3 py-2.5 bg-slate-800 text-slate-300 rounded-xl text-xs"
+                  className="px-3 py-2.5 bg-surface-2 text-muted-2 rounded-xl text-xs"
                 >
                   انصراف
                 </button>

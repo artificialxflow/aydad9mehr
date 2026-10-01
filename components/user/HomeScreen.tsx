@@ -54,14 +54,14 @@ export const HomeScreen: React.FC = () => {
         {/* Brand logo */}
         <div className="flex items-center gap-2">
           <div className="w-9 h-9 rounded-2xl bg-gradient-to-tr from-purple-600 via-indigo-600 to-pink-500 flex items-center justify-center shadow-lg shadow-purple-900/40">
-            <ShieldCheck className="w-5 h-5 text-white" />
+            <ShieldCheck className="w-5 h-5 text-foreground" />
           </div>
           <div>
             <div className="flex items-center gap-1.5">
-              <span className="text-lg font-black tracking-tight text-white">آیداد</span>
+              <span className="text-lg font-black tracking-tight text-foreground">آیداد</span>
               <span className="text-[10px] text-purple-400 font-mono">Aydad</span>
             </div>
-            <span className="text-[10px] text-[#8E95A9] block -mt-0.5">امنیت در کنار شما</span>
+            <span className="text-[10px] text-muted block -mt-0.5">امنیت در کنار شما</span>
           </div>
         </div>
 
@@ -69,7 +69,7 @@ export const HomeScreen: React.FC = () => {
         <div className="flex items-center gap-2.5">
           <button
             onClick={() => showToast('شما هیچ اعلان خوانده‌نشده‌ای ندارید', 'info')}
-            className="relative w-9 h-9 rounded-2xl bg-[#12182E] hover:bg-white/10 border border-white/10 flex items-center justify-center text-slate-300 transition-colors"
+            className="relative w-9 h-9 rounded-2xl bg-surface hover:bg-foreground/10 border border-border flex items-center justify-center text-muted-2 transition-colors"
           >
             <Bell className="w-4 h-4" />
             <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-red-500" />
@@ -89,9 +89,9 @@ export const HomeScreen: React.FC = () => {
       </div>
 
       {/* Hero Card matching Screen 2 (Night city background with glowing red SOS trigger) */}
-      <div className="relative rounded-[32px] overflow-hidden border border-purple-500/20 shadow-2xl bg-[#12182E] p-5 text-right">
+      <div className="relative rounded-[32px] overflow-hidden border border-purple-500/20 shadow-2xl bg-surface p-5 text-right">
         {/* Ambient background glow and woman image overlay */}
-        <div className="absolute inset-0 bg-gradient-to-l from-[#090D1A] via-[#12182E]/90 to-transparent z-10" />
+        <div className="absolute inset-0 bg-gradient-to-l from-elevated via-surface/90 to-transparent z-10" />
         <img
           src="/images/aydad_woman_hero_1790625713591.jpg"
           alt="Safety Hero"
@@ -103,10 +103,10 @@ export const HomeScreen: React.FC = () => {
             <span className="text-[11px] font-bold text-red-400 bg-red-500/10 px-2.5 py-0.5 rounded-full border border-red-500/20 inline-block mb-1.5">
               وضعیت اضطراری
             </span>
-            <h2 className="text-xl font-black text-white leading-tight">
+            <h2 className="text-xl font-black text-foreground leading-tight">
               کمک فوری در مواقع خطر
             </h2>
-            <p className="text-xs text-[#8E95A9] mt-1 font-medium">
+            <p className="text-xs text-muted mt-1 font-medium">
               دکمه SOS را فشار دهید
             </p>
           </div>
@@ -116,7 +116,7 @@ export const HomeScreen: React.FC = () => {
             onClick={triggerSOS}
             className="w-20 h-20 rounded-full bg-gradient-to-tr from-[#FF003D] via-[#FF2E55] to-[#FF5B5B] shadow-[0_0_30px_rgba(255,0,61,0.6)] flex flex-col items-center justify-center text-white active:scale-90 transition-transform animate-pulse-sos flex-shrink-0"
           >
-            <ShieldAlert className="w-5 h-5 text-white mb-0.5" />
+            <ShieldAlert className="w-5 h-5 text-foreground mb-0.5" />
             <span className="text-xs font-black tracking-widest">SOS</span>
           </button>
         </div>
@@ -127,25 +127,25 @@ export const HomeScreen: React.FC = () => {
         {/* Card 1: مکان امن */}
         <button
           onClick={() => router.push('/safety')}
-          className="p-3 rounded-2xl bg-[#12182E] hover:bg-[#18213e] border border-white/5 flex flex-col items-center justify-center text-center transition-all group"
+          className="p-3 rounded-2xl bg-surface hover:bg-surface-2 border border-border flex flex-col items-center justify-center text-center transition-all group"
         >
           <div className="w-10 h-10 rounded-2xl bg-purple-600/20 text-purple-400 flex items-center justify-center mb-1.5 group-hover:scale-105 transition-transform">
             <MapPin className="w-5 h-5" />
           </div>
-          <span className="text-xs font-bold text-white block">مکان امن</span>
-          <span className="text-[9px] text-[#8E95A9] mt-0.5 block leading-tight">پیدا کردن مکان‌های امن</span>
+          <span className="text-xs font-bold text-foreground block">مکان امن</span>
+          <span className="text-[9px] text-muted mt-0.5 block leading-tight">پیدا کردن مکان‌های امن</span>
         </button>
 
         {/* Card 2: همراه مجازی */}
         <button
           onClick={() => setVirtualCompanionModalOpen(true)}
-          className="p-3 rounded-2xl bg-[#12182E] hover:bg-[#18213e] border border-white/5 flex flex-col items-center justify-center text-center transition-all group"
+          className="p-3 rounded-2xl bg-surface hover:bg-surface-2 border border-border flex flex-col items-center justify-center text-center transition-all group"
         >
           <div className="w-10 h-10 rounded-2xl bg-blue-600/20 text-blue-400 flex items-center justify-center mb-1.5 group-hover:scale-105 transition-transform">
             <PhoneCall className="w-5 h-5" />
           </div>
-          <span className="text-xs font-bold text-white block">همراه مجازی</span>
-          <span className="text-[9px] text-[#8E95A9] mt-0.5 block leading-tight">تماس و پشتیبانی</span>
+          <span className="text-xs font-bold text-foreground block">همراه مجازی</span>
+          <span className="text-[9px] text-muted mt-0.5 block leading-tight">تماس و پشتیبانی</span>
         </button>
 
         {/* Card 3: اشتراک‌گذاری موقعیت */}
@@ -154,7 +154,7 @@ export const HomeScreen: React.FC = () => {
           className={`p-3 rounded-2xl border flex flex-col items-center justify-center text-center transition-all group ${
             isLiveLocationActive
               ? 'bg-emerald-950/20 border-emerald-500/30'
-              : 'bg-[#12182E] border-white/5 hover:bg-[#18213e]'
+              : 'bg-surface border-border hover:bg-surface-2'
           }`}
         >
           <div className={`w-10 h-10 rounded-2xl flex items-center justify-center mb-1.5 transition-transform ${
@@ -162,27 +162,27 @@ export const HomeScreen: React.FC = () => {
           }`}>
             <Share2 className="w-5 h-5" />
           </div>
-          <span className="text-xs font-bold text-white block">اشتراک موقعیت</span>
-          <span className="text-[9px] text-[#8E95A9] mt-0.5 block leading-tight">با دوستان و خانواده</span>
+          <span className="text-xs font-bold text-foreground block">اشتراک موقعیت</span>
+          <span className="text-[9px] text-muted mt-0.5 block leading-tight">با دوستان و خانواده</span>
         </button>
       </div>
 
       {/* AI Assistant Banner Card matching Screen 2 */}
       <div
         onClick={() => setIsAiDrawerOpen(true)}
-        className="bg-[#12182E] rounded-3xl p-3.5 border border-purple-500/25 hover:border-purple-500/50 cursor-pointer shadow-lg transition-all flex items-center justify-between gap-3 text-right group"
+        className="bg-surface rounded-3xl p-3.5 border border-purple-500/25 hover:border-purple-500/50 cursor-pointer shadow-lg transition-all flex items-center justify-between gap-3 text-right group"
       >
         <div className="flex items-center gap-3">
           <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-purple-600 to-pink-500 flex items-center justify-center text-white shadow-md shadow-purple-900/30 flex-shrink-0 group-hover:scale-105 transition-transform">
             <Bot className="w-6 h-6" />
           </div>
           <div>
-            <h4 className="text-xs font-bold text-white">مشکل یا سوالی دارید؟</h4>
-            <p className="text-[11px] text-[#8E95A9] mt-0.5">با هوش مصنوعی آیداد صحبت کنید</p>
+            <h4 className="text-xs font-bold text-foreground">مشکل یا سوالی دارید؟</h4>
+            <p className="text-[11px] text-muted mt-0.5">با هوش مصنوعی آیداد صحبت کنید</p>
           </div>
         </div>
 
-        <div className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-purple-400 group-hover:bg-purple-600 group-hover:text-white transition-colors">
+        <div className="w-8 h-8 rounded-full bg-foreground/5 flex items-center justify-center text-purple-400 group-hover:bg-purple-600 group-hover:text-white transition-colors">
           <ArrowLeft className="w-4 h-4" />
         </div>
       </div>
@@ -190,7 +190,7 @@ export const HomeScreen: React.FC = () => {
       {/* "خدمات سریع" (Quick Services 4 Cards Grid matching Screen 2) */}
       <div>
         <div className="flex items-center justify-between mb-2.5">
-          <h3 className="text-sm font-bold text-white">خدمات سریع</h3>
+          <h3 className="text-sm font-bold text-foreground">خدمات سریع</h3>
           <button
             onClick={() => router.push('/services')}
             className="text-xs text-purple-400 hover:text-purple-300 flex items-center gap-0.5"
@@ -204,42 +204,42 @@ export const HomeScreen: React.FC = () => {
           {/* Service 1: گزارش خطر */}
           <button
             onClick={() => setIsDangerModalOpen(true)}
-            className="p-3.5 rounded-2xl bg-[#12182E] hover:bg-[#18213e] border border-white/5 text-right flex items-start gap-3 transition-colors"
+            className="p-3.5 rounded-2xl bg-surface hover:bg-surface-2 border border-border text-right flex items-start gap-3 transition-colors"
           >
             <div className="p-2 rounded-xl bg-purple-600/20 text-purple-400 mt-0.5">
               <AlertTriangle className="w-4 h-4" />
             </div>
             <div>
-              <span className="text-xs font-bold text-white block">گزارش خطر</span>
-              <span className="text-[10px] text-[#8E95A9] mt-0.5 block">ثبت و پیگیری</span>
+              <span className="text-xs font-bold text-foreground block">گزارش خطر</span>
+              <span className="text-[10px] text-muted mt-0.5 block">ثبت و پیگیری</span>
             </div>
           </button>
 
           {/* Service 2: پشتیبانی فوری */}
           <button
             onClick={() => setHelpSupportModalOpen(true)}
-            className="p-3.5 rounded-2xl bg-[#12182E] hover:bg-[#18213e] border border-white/5 text-right flex items-start gap-3 transition-colors"
+            className="p-3.5 rounded-2xl bg-surface hover:bg-surface-2 border border-border text-right flex items-start gap-3 transition-colors"
           >
             <div className="p-2 rounded-xl bg-blue-600/20 text-blue-400 mt-0.5">
               <Headphones className="w-4 h-4" />
             </div>
             <div>
-              <span className="text-xs font-bold text-white block">پشتیبانی فوری</span>
-              <span className="text-[10px] text-[#8E95A9] mt-0.5 block">۲۴ ساعته</span>
+              <span className="text-xs font-bold text-foreground block">پشتیبانی فوری</span>
+              <span className="text-[10px] text-muted mt-0.5 block">۲۴ ساعته</span>
             </div>
           </button>
 
           {/* Service 3: تضمین امنیت */}
           <button
             onClick={() => router.push('/safety')}
-            className="p-3.5 rounded-2xl bg-[#12182E] hover:bg-[#18213e] border border-white/5 text-right flex items-start gap-3 transition-colors"
+            className="p-3.5 rounded-2xl bg-surface hover:bg-surface-2 border border-border text-right flex items-start gap-3 transition-colors"
           >
             <div className="p-2 rounded-xl bg-red-600/20 text-red-400 mt-0.5">
               <ShieldCheck className="w-4 h-4" />
             </div>
             <div>
-              <span className="text-xs font-bold text-white block">تضمین امنیت</span>
-              <span className="text-[10px] text-[#8E95A9] mt-0.5 block">برای بانوان</span>
+              <span className="text-xs font-bold text-foreground block">تضمین امنیت</span>
+              <span className="text-[10px] text-muted mt-0.5 block">برای بانوان</span>
             </div>
           </button>
 
@@ -249,25 +249,25 @@ export const HomeScreen: React.FC = () => {
               setSelectedServiceCategory('training');
               setServiceDetailModalOpen(true);
             }}
-            className="p-3.5 rounded-2xl bg-[#12182E] hover:bg-[#18213e] border border-white/5 text-right flex items-start gap-3 transition-colors"
+            className="p-3.5 rounded-2xl bg-surface hover:bg-surface-2 border border-border text-right flex items-start gap-3 transition-colors"
           >
             <div className="p-2 rounded-xl bg-emerald-600/20 text-emerald-400 mt-0.5">
               <BookOpen className="w-4 h-4" />
             </div>
             <div>
-              <span className="text-xs font-bold text-white block">آموزش و آگاهی</span>
-              <span className="text-[10px] text-[#8E95A9] mt-0.5 block">مهارت‌های فردی</span>
+              <span className="text-xs font-bold text-foreground block">آموزش و آگاهی</span>
+              <span className="text-[10px] text-muted mt-0.5 block">مهارت‌های فردی</span>
             </div>
           </button>
         </div>
       </div>
 
       {/* Freelance Lawyers Spotlight (Seamlessly integrated with user brief!) */}
-      <div className="bg-[#12182E] rounded-3xl p-4 border border-purple-500/20 text-right shadow-xl">
+      <div className="bg-surface rounded-3xl p-4 border border-purple-500/20 text-right shadow-xl">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
             <Scale className="w-4 h-4 text-purple-400" />
-            <h3 className="text-xs font-bold text-white">وکلای فریلنسر و مشاوران حقوقی</h3>
+            <h3 className="text-xs font-bold text-foreground">وکلای فریلنسر و مشاوران حقوقی</h3>
           </div>
           <button
             onClick={() => setNewProjectModalOpen(true)}
@@ -281,7 +281,7 @@ export const HomeScreen: React.FC = () => {
         {specialists.slice(0, 1).map((lawyer) => (
           <div
             key={lawyer.id}
-            className="bg-[#090D1A] rounded-2xl p-3 border border-white/5 flex items-center justify-between gap-3"
+            className="bg-elevated rounded-2xl p-3 border border-border flex items-center justify-between gap-3"
           >
             <div className="flex items-center gap-2.5">
               <img
@@ -291,12 +291,12 @@ export const HomeScreen: React.FC = () => {
               />
               <div>
                 <div className="flex items-center gap-1.5">
-                  <span className="text-xs font-bold text-white">{lawyer.name}</span>
+                  <span className="text-xs font-bold text-foreground">{lawyer.name}</span>
                   <span className="text-[9px] text-emerald-400 bg-emerald-500/10 px-1 py-0.2 rounded">
                     پروانه کانون
                   </span>
                 </div>
-                <p className="text-[10px] text-[#8E95A9] truncate max-w-[170px] mt-0.5">{lawyer.title}</p>
+                <p className="text-[10px] text-muted truncate max-w-[170px] mt-0.5">{lawyer.title}</p>
                 <span className="text-[10px] font-mono text-purple-300 font-bold">
                   {lawyer.consultationFee.toLocaleString('fa-IR')} تومان / مشاوره فوری
                 </span>

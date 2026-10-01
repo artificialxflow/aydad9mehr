@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { roleHomePath } from '@/lib/navigation';
 import type { UserRole } from '@/types';
+import { ThemeToggle } from '@/components/common/ThemeToggle';
 
 export function Header() {
   const router = useRouter();
@@ -33,32 +34,37 @@ export function Header() {
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-[#090D1A]/95 backdrop-blur-md border-b border-purple-500/15 px-3 py-2.5">
+    <header className="sticky top-0 z-40 bg-elevated/95 backdrop-blur-md border-b border-purple-500/15 px-3 py-2.5">
       <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-3">
-        <div className="flex items-center gap-2.5">
+        <button
+          type="button"
+          onClick={() => router.push('/')}
+          className="flex items-center gap-2.5 text-right"
+          title="صفحه ورود آیداد"
+        >
           <div className="w-9 h-9 rounded-2xl bg-gradient-to-tr from-purple-600 via-indigo-600 to-pink-500 flex items-center justify-center shadow-lg shadow-purple-900/30">
             <Shield className="w-5 h-5 text-white" />
           </div>
           <div>
             <div className="flex items-center gap-1.5">
-              <span className="text-lg font-black tracking-tight text-white">آیداد</span>
+              <span className="text-lg font-black tracking-tight text-foreground">آیداد</span>
               <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30">
                 Aydad v2
               </span>
             </div>
-            <p className="text-[10px] text-[#8E95A9] hidden sm:block -mt-0.5">
+            <p className="text-[10px] text-muted hidden sm:block -mt-0.5">
               سامانه هوشمند امنیت بانوان و شبکه فریلنسری وکلا
             </p>
           </div>
-        </div>
+        </button>
 
-        <div className="flex items-center p-1 bg-[#12182E] rounded-2xl border border-white/10 text-xs">
+        <div className="flex items-center p-1 bg-surface rounded-2xl border border-border text-xs">
           <button
             onClick={() => switchRole('citizen')}
             className={`px-3 py-1.5 rounded-xl font-bold transition-all flex items-center gap-1.5 ${
               currentRole === 'citizen'
                 ? 'bg-purple-600 text-white shadow-md'
-                : 'text-[#8E95A9] hover:text-white'
+                : 'text-muted hover:text-foreground'
             }`}
           >
             <UserIcon className="w-3.5 h-3.5" />
@@ -71,7 +77,7 @@ export function Header() {
             className={`px-3 py-1.5 rounded-xl font-bold transition-all flex items-center gap-1.5 ${
               currentRole === 'lawyer'
                 ? 'bg-blue-600 text-white shadow-md'
-                : 'text-[#8E95A9] hover:text-white'
+                : 'text-muted hover:text-foreground'
             }`}
           >
             <Scale className="w-3.5 h-3.5" />
@@ -84,7 +90,7 @@ export function Header() {
             className={`px-3 py-1.5 rounded-xl font-bold transition-all flex items-center gap-1.5 ${
               currentRole === 'admin'
                 ? 'bg-emerald-600 text-white shadow-md'
-                : 'text-[#8E95A9] hover:text-white'
+                : 'text-muted hover:text-foreground'
             }`}
           >
             <Settings className="w-3.5 h-3.5" />
@@ -94,9 +100,10 @@ export function Header() {
         </div>
 
         <div className="flex items-center gap-2">
+          <ThemeToggle />
           <button
             onClick={() => setNotificationsDrawerOpen(true)}
-            className="relative w-9 h-9 rounded-2xl bg-[#12182E] hover:bg-white/10 border border-white/10 flex items-center justify-center text-slate-300 transition-colors"
+            className="relative w-9 h-9 rounded-2xl bg-surface hover:bg-foreground/10 border border-border flex items-center justify-center text-muted-2 transition-colors"
             title="اعلان‌ها"
           >
             <Bell className="w-4 h-4" />
@@ -108,19 +115,19 @@ export function Header() {
           <button
             onClick={() => setViewDeviceFrame(!viewDeviceFrame)}
             title={viewDeviceFrame ? 'نمای تمام‌صفحه' : 'نمای گوشی هوشمند'}
-            className="hidden lg:flex items-center justify-center w-9 h-9 rounded-2xl bg-[#12182E] hover:bg-white/10 border border-white/10 text-slate-300 transition-colors"
+            className="hidden lg:flex items-center justify-center w-9 h-9 rounded-2xl bg-surface hover:bg-foreground/10 border border-border text-muted-2 transition-colors"
           >
             {viewDeviceFrame ? <Maximize2 className="w-4 h-4" /> : <Smartphone className="w-4 h-4" />}
           </button>
 
           <button
             onClick={() => openAuthModal('login')}
-            className="flex items-center gap-2 px-2.5 py-1.5 rounded-2xl bg-[#12182E] hover:bg-[#1a2340] border border-white/10 transition-colors"
+            className="flex items-center gap-2 px-2.5 py-1.5 rounded-2xl bg-surface hover:bg-surface-2 border border-border transition-colors"
           >
             <div className="w-6 h-6 rounded-full bg-purple-500/30 text-purple-300 flex items-center justify-center text-xs font-bold">
               {currentUser?.name?.charAt(0) || 'ک'}
             </div>
-            <span className="text-xs font-bold text-white hidden sm:block truncate max-w-[80px]">
+            <span className="text-xs font-bold text-foreground hidden sm:block truncate max-w-[80px]">
               {currentUser?.name || 'ورود'}
             </span>
           </button>

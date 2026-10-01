@@ -16,10 +16,10 @@ export const ToastContainer: React.FC = () => {
           key={toast.id}
           className={`pointer-events-auto p-3.5 rounded-2xl shadow-2xl border text-xs font-medium flex items-center gap-2.5 text-right animate-in fade-in slide-in-from-top-4 duration-200 ${
             toast.type === 'success'
-              ? 'bg-[#151D35] text-emerald-300 border-emerald-500/40 shadow-emerald-950/40'
+              ? 'bg-elevated text-emerald-600 border-emerald-500/40 shadow-lg'
               : toast.type === 'danger'
-              ? 'bg-[#151D35] text-red-300 border-red-500/40 shadow-red-950/40'
-              : 'bg-[#151D35] text-purple-200 border-purple-500/40 shadow-purple-950/40'
+              ? 'bg-elevated text-red-600 border-red-500/40 shadow-lg'
+              : 'bg-elevated text-purple-700 border-purple-500/40 shadow-lg'
           }`}
         >
           {toast.type === 'success' && <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" />}

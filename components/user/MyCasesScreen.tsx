@@ -32,11 +32,11 @@ export const MyCasesScreen: React.FC = () => {
       {/* Top Banner */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl font-bold text-white flex items-center gap-2">
+          <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
             <FolderKanban className="w-5 h-5 text-purple-400" />
             <span>پرونده‌ها و مشاوره‌های من</span>
           </h2>
-          <p className="text-xs text-[#A3A8B8]">پیگیری استعلام‌ها، پیشنهادهای دریافتی از وکلا و جلسات</p>
+          <p className="text-xs text-muted-2">پیگیری استعلام‌ها، پیشنهادهای دریافتی از وکلا و جلسات</p>
         </div>
 
         <button
@@ -49,13 +49,13 @@ export const MyCasesScreen: React.FC = () => {
       </div>
 
       {/* Segmented Sub Tabs */}
-      <div className="flex items-center p-1 bg-[#151D35] rounded-2xl border border-white/10 text-xs">
+      <div className="flex items-center p-1 bg-surface-2 rounded-2xl border border-border text-xs">
         <button
           onClick={() => setSelectedCaseTab('active')}
           className={`flex-1 py-2 rounded-xl font-bold transition-all ${
             selectedCaseTab === 'active'
               ? 'bg-purple-600 text-white shadow-md'
-              : 'text-[#A3A8B8] hover:text-white'
+              : 'text-muted-2 hover:text-foreground'
           }`}
         >
           درخواست‌های من ({projects.length})
@@ -66,7 +66,7 @@ export const MyCasesScreen: React.FC = () => {
           className={`flex-1 py-2 rounded-xl font-bold transition-all ${
             selectedCaseTab === 'proposals'
               ? 'bg-blue-600 text-white shadow-md'
-              : 'text-[#A3A8B8] hover:text-white'
+              : 'text-muted-2 hover:text-foreground'
           }`}
         >
           پیشنهادهای وکلا ({proposals.length})
@@ -81,7 +81,7 @@ export const MyCasesScreen: React.FC = () => {
             return (
               <div
                 key={proj.id}
-                className="bg-[#151D35] rounded-3xl p-5 border border-white/5 hover:border-purple-500/20 transition-all text-right"
+                className="bg-surface-2 rounded-3xl p-5 border border-border hover:border-purple-500/20 transition-all text-right"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
@@ -95,22 +95,22 @@ export const MyCasesScreen: React.FC = () => {
                       >
                         {proj.status === 'open' ? 'در انتظار پیشنهاد وکلا' : 'در حال انجام توسط وکیل'}
                       </span>
-                      <span className="text-[11px] text-slate-400 font-mono">{proj.createdAt}</span>
+                      <span className="text-[11px] text-muted font-mono">{proj.createdAt}</span>
                     </div>
-                    <h3 className="text-base font-bold text-white mt-1.5">{proj.title}</h3>
+                    <h3 className="text-base font-bold text-foreground mt-1.5">{proj.title}</h3>
                   </div>
 
-                  <span className="text-xs font-mono font-bold text-emerald-400 bg-[#0B1020] px-2.5 py-1 rounded-xl border border-white/5">
+                  <span className="text-xs font-mono font-bold text-emerald-400 bg-background px-2.5 py-1 rounded-xl border border-border">
                     {proj.budget.toLocaleString('fa-IR')} تومان
                   </span>
                 </div>
 
-                <p className="text-xs text-slate-300 mt-2 leading-relaxed">{proj.description}</p>
+                <p className="text-xs text-muted-2 mt-2 leading-relaxed">{proj.description}</p>
 
                 {/* Proposals Received Accordion */}
-                <div className="mt-4 pt-3 border-t border-white/5">
-                  <div className="flex items-center justify-between text-xs text-[#A3A8B8] mb-2">
-                    <span className="font-semibold text-white">
+                <div className="mt-4 pt-3 border-t border-border">
+                  <div className="flex items-center justify-between text-xs text-muted-2 mb-2">
+                    <span className="font-semibold text-foreground">
                       پیشنهادهای ارسالی وکلا ({projectProposals.length}):
                     </span>
                     {projectProposals.length > 0 && (
@@ -119,7 +119,7 @@ export const MyCasesScreen: React.FC = () => {
                   </div>
 
                   {projectProposals.length === 0 ? (
-                    <div className="p-3 rounded-2xl bg-[#0B1020] text-center text-xs text-slate-400">
+                    <div className="p-3 rounded-2xl bg-background text-center text-xs text-muted">
                       هنوز پیشنهادی برای این پرونده ثبت نشده است. وکلای فعال به زودی پاسخ خواهند داد.
                     </div>
                   ) : (
@@ -127,20 +127,20 @@ export const MyCasesScreen: React.FC = () => {
                       {projectProposals.map((prop) => (
                         <div
                           key={prop.id}
-                          className="bg-[#0B1020] p-3.5 rounded-2xl border border-white/5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                          className="bg-background p-3.5 rounded-2xl border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                         >
                           <div className="flex items-start gap-3">
                             <img
                               src={prop.specialistAvatar}
                               alt={prop.specialistName}
-                              className="w-10 h-10 rounded-xl object-cover border border-white/10"
+                              className="w-10 h-10 rounded-xl object-cover border border-border"
                             />
                             <div className="text-right">
                               <div className="flex items-center gap-2">
-                                <span className="text-xs font-bold text-white">{prop.specialistName}</span>
+                                <span className="text-xs font-bold text-foreground">{prop.specialistName}</span>
                                 <span className="text-[10px] text-amber-400">★ {prop.specialistRating}</span>
                               </div>
-                              <p className="text-[11px] text-[#A3A8B8]">{prop.specialistTitle}</p>
+                              <p className="text-[11px] text-muted-2">{prop.specialistTitle}</p>
                               <p className="text-xs text-slate-200 mt-1 italic leading-relaxed">
                                 «{prop.coverLetter}»
                               </p>
@@ -148,7 +148,7 @@ export const MyCasesScreen: React.FC = () => {
                                 <span className="text-emerald-400 font-bold font-mono">
                                   {prop.price.toLocaleString('fa-IR')} تومان
                                 </span>
-                                <span className="text-slate-400 font-mono">· تحویل در {prop.estimatedDays} روز</span>
+                                <span className="text-muted font-mono">· تحویل در {prop.estimatedDays} روز</span>
                               </div>
                             </div>
                           </div>
@@ -170,7 +170,7 @@ export const MyCasesScreen: React.FC = () => {
 
                             <button
                               onClick={() => showToast(`اتصال به چت امن با ${prop.specialistName}`, 'info')}
-                              className="p-2 rounded-xl bg-[#151D35] hover:bg-slate-800 text-slate-300 border border-white/10 transition-colors"
+                              className="p-2 rounded-xl bg-surface-2 hover:bg-surface-2 text-muted-2 border border-border transition-colors"
                               title="گفتگوی امن"
                             >
                               <MessageCircle className="w-4 h-4 text-purple-400" />
@@ -193,7 +193,7 @@ export const MyCasesScreen: React.FC = () => {
           {proposals.map((prop) => (
             <div
               key={prop.id}
-              className="bg-[#151D35] rounded-3xl p-5 border border-white/5 text-right shadow-lg"
+              className="bg-surface-2 rounded-3xl p-5 border border-border text-right shadow-lg"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-start gap-3">
@@ -203,31 +203,31 @@ export const MyCasesScreen: React.FC = () => {
                     className="w-12 h-12 rounded-2xl object-cover border border-purple-500/30"
                   />
                   <div>
-                    <h3 className="text-sm font-bold text-white">{prop.specialistName}</h3>
-                    <p className="text-xs text-[#A3A8B8]">{prop.specialistTitle}</p>
+                    <h3 className="text-sm font-bold text-foreground">{prop.specialistName}</h3>
+                    <p className="text-xs text-muted-2">{prop.specialistTitle}</p>
                     <div className="flex items-center gap-2 mt-1 text-[11px] text-amber-400">
                       <span>امتیاز: {prop.specialistRating} ★</span>
-                      <span className="text-slate-400">·</span>
-                      <span className="text-slate-300 font-mono">ثبت شده در {prop.createdAt}</span>
+                      <span className="text-muted">·</span>
+                      <span className="text-muted-2 font-mono">ثبت شده در {prop.createdAt}</span>
                     </div>
                   </div>
                 </div>
 
-                <div className="text-left bg-[#0B1020] p-2.5 rounded-xl border border-white/5">
-                  <span className="text-[10px] text-slate-400 block">مبلغ پیشنهادی:</span>
+                <div className="text-left bg-background p-2.5 rounded-xl border border-border">
+                  <span className="text-[10px] text-muted block">مبلغ پیشنهادی:</span>
                   <span className="text-sm font-bold text-emerald-400 font-mono">
                     {prop.price.toLocaleString('fa-IR')} تومان
                   </span>
                 </div>
               </div>
 
-              <div className="bg-[#0B1020] rounded-2xl p-3 mt-3 border border-white/5 text-xs text-slate-300 leading-relaxed">
+              <div className="bg-background rounded-2xl p-3 mt-3 border border-border text-xs text-muted-2 leading-relaxed">
                 {prop.coverLetter}
               </div>
 
-              <div className="flex items-center justify-between mt-3 pt-3 border-t border-white/5">
-                <span className="text-xs text-slate-400">
-                  زمان انجام تخمینی: <strong className="text-white">{prop.estimatedDays} روز کاری</strong>
+              <div className="flex items-center justify-between mt-3 pt-3 border-t border-border">
+                <span className="text-xs text-muted">
+                  زمان انجام تخمینی: <strong className="text-foreground">{prop.estimatedDays} روز کاری</strong>
                 </span>
 
                 <div className="flex items-center gap-2">

@@ -50,6 +50,7 @@ export const AdminDashboard: React.FC = () => {
     approveSpecialist,
     rejectSpecialist,
     users,
+    updateUserRole,
     projects,
     proposals,
     blogPosts,
@@ -116,16 +117,16 @@ export const AdminDashboard: React.FC = () => {
   const pendingSpecialistsCount = specialists.filter((s) => s.status === 'pending').length;
 
   return (
-    <div className="min-h-screen bg-[#0B1020] text-white">
+    <div className="min-h-screen bg-background text-foreground">
       {/* Sub Header Navigation for Admin */}
-      <div className="bg-[#151D35] border-b border-white/10 sticky top-[57px] z-30 px-4 py-2.5 shadow-md">
+      <div className="bg-surface-2 border-b border-border sticky top-[57px] z-30 px-4 py-2.5 shadow-md">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-3 overflow-x-auto scrollbar-none">
           <div className="flex items-center gap-1.5 text-xs font-medium">
             <Link href={adminPaths.dashboard}
               className={`px-3 py-2 rounded-xl flex items-center gap-1.5 transition-all whitespace-nowrap ${
                 adminActiveTab === 'dashboard'
                   ? 'bg-purple-600 text-white font-bold shadow-md'
-                  : 'text-slate-300 hover:text-white hover:bg-white/5'
+                  : 'text-muted-2 hover:text-foreground hover:bg-foreground/5'
               }`}
             >
               <Activity className="w-4 h-4" />
@@ -136,7 +137,7 @@ export const AdminDashboard: React.FC = () => {
               className={`px-3 py-2 rounded-xl flex items-center gap-1.5 transition-all whitespace-nowrap relative ${
                 adminActiveTab === 'events'
                   ? 'bg-purple-600 text-white font-bold shadow-md'
-                  : 'text-slate-300 hover:text-white hover:bg-white/5'
+                  : 'text-muted-2 hover:text-foreground hover:bg-foreground/5'
               }`}
             >
               <AlertTriangle className="w-4 h-4" />
@@ -152,7 +153,7 @@ export const AdminDashboard: React.FC = () => {
               className={`px-3 py-2 rounded-xl flex items-center gap-1.5 transition-all whitespace-nowrap ${
                 adminActiveTab === 'specialists'
                   ? 'bg-purple-600 text-white font-bold shadow-md'
-                  : 'text-slate-300 hover:text-white hover:bg-white/5'
+                  : 'text-muted-2 hover:text-foreground hover:bg-foreground/5'
               }`}
             >
               <Scale className="w-4 h-4" />
@@ -168,7 +169,7 @@ export const AdminDashboard: React.FC = () => {
               className={`px-3 py-2 rounded-xl flex items-center gap-1.5 transition-all whitespace-nowrap ${
                 adminActiveTab === 'freelance'
                   ? 'bg-purple-600 text-white font-bold shadow-md'
-                  : 'text-slate-300 hover:text-white hover:bg-white/5'
+                  : 'text-muted-2 hover:text-foreground hover:bg-foreground/5'
               }`}
             >
               <Briefcase className="w-4 h-4" />
@@ -179,7 +180,7 @@ export const AdminDashboard: React.FC = () => {
               className={`px-3 py-2 rounded-xl flex items-center gap-1.5 transition-all whitespace-nowrap ${
                 adminActiveTab === 'users'
                   ? 'bg-purple-600 text-white font-bold shadow-md'
-                  : 'text-slate-300 hover:text-white hover:bg-white/5'
+                  : 'text-muted-2 hover:text-foreground hover:bg-foreground/5'
               }`}
             >
               <Users className="w-4 h-4" />
@@ -190,7 +191,7 @@ export const AdminDashboard: React.FC = () => {
               className={`px-3 py-2 rounded-xl flex items-center gap-1.5 transition-all whitespace-nowrap ${
                 adminActiveTab === 'blog'
                   ? 'bg-purple-600 text-white font-bold shadow-md'
-                  : 'text-slate-300 hover:text-white hover:bg-white/5'
+                  : 'text-muted-2 hover:text-foreground hover:bg-foreground/5'
               }`}
             >
               <FileText className="w-4 h-4" />
@@ -201,7 +202,7 @@ export const AdminDashboard: React.FC = () => {
               className={`px-3 py-2 rounded-xl flex items-center gap-1.5 transition-all whitespace-nowrap ${
                 adminActiveTab === 'settings'
                   ? 'bg-purple-600 text-white font-bold shadow-md'
-                  : 'text-slate-300 hover:text-white hover:bg-white/5'
+                  : 'text-muted-2 hover:text-foreground hover:bg-foreground/5'
               }`}
             >
               <Settings className="w-4 h-4" />
@@ -209,7 +210,7 @@ export const AdminDashboard: React.FC = () => {
             </Link>
           </div>
 
-          <div className="text-left text-xs text-slate-400 font-mono hidden md:block whitespace-nowrap">
+          <div className="text-left text-xs text-muted font-mono hidden md:block whitespace-nowrap">
             مدیر سیستم: {users[0]?.phone}
           </div>
         </div>
@@ -224,37 +225,37 @@ export const AdminDashboard: React.FC = () => {
             {/* Top Stat Cards (from original screenshot + enhanced freelance metrics) */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {/* Card 1: Users */}
-              <div className="bg-[#151D35] rounded-3xl p-5 border border-white/10 shadow-lg text-right">
+              <div className="bg-surface-2 rounded-3xl p-5 border border-border shadow-lg text-right">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-[#A3A8B8] font-medium">کل کاربران سامانه</span>
+                  <span className="text-xs text-muted-2 font-medium">کل کاربران سامانه</span>
                   <div className="p-2.5 rounded-2xl bg-blue-500/20 text-blue-400">
                     <Users className="w-5 h-5" />
                   </div>
                 </div>
                 <div className="mt-3 flex items-baseline gap-2">
-                  <span className="text-3xl font-black font-mono text-white">19</span>
+                  <span className="text-3xl font-black font-mono text-foreground">19</span>
                   <span className="text-xs text-emerald-400 font-medium">+۲ کاربر در ۷ روز اخیر</span>
                 </div>
               </div>
 
               {/* Card 2: Emergency Events */}
-              <div className="bg-[#151D35] rounded-3xl p-5 border border-white/10 shadow-lg text-right">
+              <div className="bg-surface-2 rounded-3xl p-5 border border-border shadow-lg text-right">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-[#A3A8B8] font-medium">رویدادهای اضطراری</span>
+                  <span className="text-xs text-muted-2 font-medium">رویدادهای اضطراری</span>
                   <div className="p-2.5 rounded-2xl bg-red-500/20 text-red-400">
                     <AlertTriangle className="w-5 h-5" />
                   </div>
                 </div>
                 <div className="mt-3 flex items-baseline gap-2">
                   <span className="text-3xl font-black font-mono text-red-400">{events.length}</span>
-                  <span className="text-xs text-slate-400 font-medium">{activeEventsCount} رویداد فعال هم‌اکنون</span>
+                  <span className="text-xs text-muted font-medium">{activeEventsCount} رویداد فعال هم‌اکنون</span>
                 </div>
               </div>
 
               {/* Card 3: Active Lawyers / Specialists */}
-              <div className="bg-[#151D35] rounded-3xl p-5 border border-white/10 shadow-lg text-right">
+              <div className="bg-surface-2 rounded-3xl p-5 border border-border shadow-lg text-right">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-[#A3A8B8] font-medium">وکلای فریلنسر فعال</span>
+                  <span className="text-xs text-muted-2 font-medium">وکلای فریلنسر فعال</span>
                   <div className="p-2.5 rounded-2xl bg-purple-500/20 text-purple-400">
                     <Scale className="w-5 h-5" />
                   </div>
@@ -268,9 +269,9 @@ export const AdminDashboard: React.FC = () => {
               </div>
 
               {/* Card 4: Freelance Projects Escrow */}
-              <div className="bg-[#151D35] rounded-3xl p-5 border border-white/10 shadow-lg text-right">
+              <div className="bg-surface-2 rounded-3xl p-5 border border-border shadow-lg text-right">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-[#A3A8B8] font-medium">حجم پروژه‌های فریلنسری</span>
+                  <span className="text-xs text-muted-2 font-medium">حجم پروژه‌های فریلنسری</span>
                   <div className="p-2.5 rounded-2xl bg-emerald-500/20 text-emerald-400">
                     <Briefcase className="w-5 h-5" />
                   </div>
@@ -279,7 +280,7 @@ export const AdminDashboard: React.FC = () => {
                   <span className="text-2xl font-black font-mono text-emerald-400">
                     {(7250000).toLocaleString('fa-IR')}
                   </span>
-                  <span className="text-xs text-slate-400 font-medium">تومان امانی</span>
+                  <span className="text-xs text-muted font-medium">تومان امانی</span>
                 </div>
               </div>
             </div>
@@ -287,17 +288,17 @@ export const AdminDashboard: React.FC = () => {
             {/* Charts Grid: 30-Day trend + Hourly distribution (matching screenshot 1) */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Chart 1: 30-day incident trends */}
-              <div className="bg-[#151D35] rounded-3xl p-6 border border-white/10 shadow-lg text-right">
+              <div className="bg-surface-2 rounded-3xl p-6 border border-border shadow-lg text-right">
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-base font-bold text-white flex items-center gap-2">
+                  <h3 className="text-base font-bold text-foreground flex items-center gap-2">
                     <TrendingUp className="w-4 h-4 text-purple-400" />
                     <span>روند رویدادهای اضطراری (۳۰ روز گذشته)</span>
                   </h3>
-                  <span className="text-xs text-slate-400">مجموع: {events.length} رویداد</span>
+                  <span className="text-xs text-muted">مجموع: {events.length} رویداد</span>
                 </div>
 
                 {/* Simulated SVG Bar Chart */}
-                <div className="h-56 flex items-end justify-between gap-2 pt-6 pb-2 px-2 border-b border-white/10">
+                <div className="h-56 flex items-end justify-between gap-2 pt-6 pb-2 px-2 border-b border-border">
                   {[
                     { label: '۸ شهریور', count: 3, height: '20%' },
                     { label: '۹ شهریور', count: 4, height: '25%' },
@@ -317,7 +318,7 @@ export const AdminDashboard: React.FC = () => {
                         style={{ height: bar.height }}
                         className="w-full bg-gradient-to-t from-purple-700 to-indigo-500 rounded-t-xl group-hover:from-purple-600 group-hover:to-pink-500 transition-all shadow-md"
                       />
-                      <span className="text-[9px] text-slate-400 truncate max-w-[45px] text-center mt-1">
+                      <span className="text-[9px] text-muted truncate max-w-[45px] text-center mt-1">
                         {bar.label}
                       </span>
                     </div>
@@ -326,9 +327,9 @@ export const AdminDashboard: React.FC = () => {
               </div>
 
               {/* Chart 2: Hourly distribution */}
-              <div className="bg-[#151D35] rounded-3xl p-6 border border-white/10 shadow-lg text-right">
+              <div className="bg-surface-2 rounded-3xl p-6 border border-border shadow-lg text-right">
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-base font-bold text-white flex items-center gap-2">
+                  <h3 className="text-base font-bold text-foreground flex items-center gap-2">
                     <Clock className="w-4 h-4 text-blue-400" />
                     <span>توزیع زمانی رویدادها بر اساس ساعت روز</span>
                   </h3>
@@ -336,7 +337,7 @@ export const AdminDashboard: React.FC = () => {
                 </div>
 
                 {/* Simulated Hourly Chart */}
-                <div className="h-56 flex items-end justify-between gap-1.5 pt-6 pb-2 px-2 border-b border-white/10">
+                <div className="h-56 flex items-end justify-between gap-1.5 pt-6 pb-2 px-2 border-b border-border">
                   {[
                     { hour: '06:00', count: 5, height: '22%' },
                     { hour: '07:00', count: 6, height: '25%' },
@@ -358,7 +359,7 @@ export const AdminDashboard: React.FC = () => {
                         style={{ height: bar.height }}
                         className="w-full bg-gradient-to-t from-blue-700 to-cyan-500 rounded-t-xl group-hover:from-blue-600 group-hover:to-cyan-400 transition-all shadow-md"
                       />
-                      <span className="text-[9px] text-slate-400 font-mono mt-1">{bar.hour}</span>
+                      <span className="text-[9px] text-muted font-mono mt-1">{bar.hour}</span>
                     </div>
                   ))}
                 </div>
@@ -366,8 +367,8 @@ export const AdminDashboard: React.FC = () => {
             </div>
 
             {/* Event Type Breakdown Badges (from original screenshot 1) */}
-            <div className="bg-[#151D35] rounded-3xl p-6 border border-white/10 shadow-lg text-right">
-              <h3 className="text-base font-bold text-white mb-4">توزیع نوع رویدادهای اضطراری</h3>
+            <div className="bg-surface-2 rounded-3xl p-6 border border-border shadow-lg text-right">
+              <h3 className="text-base font-bold text-foreground mb-4">توزیع نوع رویدادهای اضطراری</h3>
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
                 {[
                   { label: 'SOS اضطراری', count: 28, color: 'text-red-400' },
@@ -381,11 +382,11 @@ export const AdminDashboard: React.FC = () => {
                   { label: 'سالمندان (HELP_ELDERLY)', count: 3, color: 'text-teal-400' },
                   { label: 'دانش‌آموزان (HELP_STUDENTS)', count: 1, color: 'text-violet-400' },
                 ].map((item, i) => (
-                  <div key={i} className="p-4 rounded-2xl bg-[#0B1020] border border-white/5">
+                  <div key={i} className="p-4 rounded-2xl bg-background border border-border">
                     <span className={`text-2xl font-black font-mono ${item.color} block`}>
                       {item.count}
                     </span>
-                    <span className="text-[11px] text-[#A3A8B8] mt-1 block font-medium">{item.label}</span>
+                    <span className="text-[11px] text-muted-2 mt-1 block font-medium">{item.label}</span>
                   </div>
                 ))}
               </div>
@@ -400,23 +401,23 @@ export const AdminDashboard: React.FC = () => {
           <div className="space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
                   <AlertTriangle className="w-5 h-5 text-red-400" />
                   <span>مانیتورینگ رویدادهای اضطراری بلادرنگ</span>
                 </h3>
-                <p className="text-xs text-[#A3A8B8]">فهرست کامل پیام‌های SOS، موقعیت‌ها و ضبط‌های مخفی کاربران</p>
+                <p className="text-xs text-muted-2">فهرست کامل پیام‌های SOS، موقعیت‌ها و ضبط‌های مخفی کاربران</p>
               </div>
 
               <div className="flex items-center gap-2">
-                <span className="text-xs text-slate-400">تعداد کل: {events.length}</span>
+                <span className="text-xs text-muted">تعداد کل: {events.length}</span>
               </div>
             </div>
 
             {/* Events Table */}
-            <div className="bg-[#151D35] rounded-3xl border border-white/10 overflow-hidden shadow-xl text-right">
+            <div className="bg-surface-2 rounded-3xl border border-border overflow-hidden shadow-xl text-right">
               <div className="overflow-x-auto">
                 <table className="w-full text-right text-xs">
-                  <thead className="bg-[#0B1020] text-[#A3A8B8] border-b border-white/10 uppercase tracking-wider">
+                  <thead className="bg-background text-muted-2 border-b border-border uppercase tracking-wider">
                     <tr>
                       <th className="py-3.5 px-4 font-semibold">نوع رویداد</th>
                       <th className="py-3.5 px-4 font-semibold">کاربر / شماره تماس</th>
@@ -426,9 +427,9 @@ export const AdminDashboard: React.FC = () => {
                       <th className="py-3.5 px-4 font-semibold text-center">عملیات</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-white/5">
+                  <tbody className="divide-y divide-border">
                     {events.map((ev) => (
-                      <tr key={ev.id} className="hover:bg-white/[0.02] transition-colors">
+                      <tr key={ev.id} className="hover:bg-foreground/[0.02] transition-colors">
                         <td className="py-3.5 px-4">
                           <span
                             className={`px-2.5 py-1 rounded-xl text-[10px] font-bold border ${
@@ -446,11 +447,11 @@ export const AdminDashboard: React.FC = () => {
                         </td>
 
                         <td className="py-3.5 px-4">
-                          <div className="font-bold text-white">{ev.userName}</div>
-                          <span className="font-mono text-[11px] text-slate-400" dir="ltr">{ev.userPhone}</span>
+                          <div className="font-bold text-foreground">{ev.userName}</div>
+                          <span className="font-mono text-[11px] text-muted" dir="ltr">{ev.userPhone}</span>
                         </td>
 
-                        <td className="py-3.5 px-4 text-slate-300">
+                        <td className="py-3.5 px-4 text-muted-2">
                           {ev.timestamp}
                         </td>
 
@@ -468,7 +469,7 @@ export const AdminDashboard: React.FC = () => {
                           </span>
                         </td>
 
-                        <td className="py-3.5 px-4 text-center font-mono font-bold text-slate-300">
+                        <td className="py-3.5 px-4 text-center font-mono font-bold text-muted-2">
                           {ev.notifiedContactsCount}/{ev.totalContactsCount}
                         </td>
 
@@ -497,21 +498,21 @@ export const AdminDashboard: React.FC = () => {
           <div className="space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
                   <Scale className="w-5 h-5 text-purple-400" />
                   <span>تأیید مدارک و مدیریت وکلای فریلنسر</span>
                 </h3>
-                <p className="text-xs text-[#A3A8B8]">بررسی پروانه وکالت کانون دادگستری و فعال‌سازی حساب فریلنسری</p>
+                <p className="text-xs text-muted-2">بررسی پروانه وکالت کانون دادگستری و فعال‌سازی حساب فریلنسری</p>
               </div>
 
               {/* Status Filter Tabs */}
-              <div className="flex items-center p-1 bg-[#151D35] rounded-xl border border-white/10 text-xs">
+              <div className="flex items-center p-1 bg-surface-2 rounded-xl border border-border text-xs">
                 <button
                   onClick={() => setSpecialistTabFilter('pending')}
                   className={`px-3 py-1.5 rounded-lg font-medium transition-all ${
                     specialistTabFilter === 'pending'
-                      ? 'bg-amber-600 text-white font-bold'
-                      : 'text-slate-400 hover:text-white'
+                      ? 'bg-amber-600 text-foreground font-bold'
+                      : 'text-muted hover:text-foreground'
                   }`}
                 >
                   در انتظار تأیید ({specialists.filter((s) => s.status === 'pending').length})
@@ -521,7 +522,7 @@ export const AdminDashboard: React.FC = () => {
                   className={`px-3 py-1.5 rounded-lg font-medium transition-all ${
                     specialistTabFilter === 'active'
                       ? 'bg-emerald-600 text-white font-bold'
-                      : 'text-slate-400 hover:text-white'
+                      : 'text-muted hover:text-foreground'
                   }`}
                 >
                   وکلای فعال ({specialists.filter((s) => s.status === 'active').length})
@@ -531,7 +532,7 @@ export const AdminDashboard: React.FC = () => {
                   className={`px-3 py-1.5 rounded-lg font-medium transition-all ${
                     specialistTabFilter === 'suspended'
                       ? 'bg-red-600 text-white font-bold'
-                      : 'text-slate-400 hover:text-white'
+                      : 'text-muted hover:text-foreground'
                   }`}
                 >
                   تعلیق شده ({specialists.filter((s) => s.status === 'suspended').length})
@@ -546,7 +547,7 @@ export const AdminDashboard: React.FC = () => {
                 .map((sp) => (
                   <div
                     key={sp.id}
-                    className="bg-[#151D35] rounded-3xl p-5 border border-white/10 text-right shadow-lg flex flex-col justify-between"
+                    className="bg-surface-2 rounded-3xl p-5 border border-border text-right shadow-lg flex flex-col justify-between"
                   >
                     <div>
                       <div className="flex items-start justify-between gap-3">
@@ -557,8 +558,8 @@ export const AdminDashboard: React.FC = () => {
                             className="w-14 h-14 rounded-2xl object-cover border border-purple-500/30"
                           />
                           <div>
-                            <h4 className="text-sm font-bold text-white">{sp.name}</h4>
-                            <p className="text-xs text-[#A3A8B8] mt-0.5">{sp.title}</p>
+                            <h4 className="text-sm font-bold text-foreground">{sp.name}</h4>
+                            <p className="text-xs text-muted-2 mt-0.5">{sp.title}</p>
                             <span className="text-[11px] font-mono text-purple-300 block mt-1">
                               پروانه: {sp.barLicenseNumber}
                             </span>
@@ -578,18 +579,18 @@ export const AdminDashboard: React.FC = () => {
                         </span>
                       </div>
 
-                      <div className="bg-[#0B1020] rounded-2xl p-3 my-3 border border-white/5 text-xs text-slate-300 space-y-1">
-                        <div>تلفن تماس: <span className="font-mono text-white" dir="ltr">{sp.phone}</span></div>
-                        <div>کد ملی: <span className="font-mono text-white">{sp.nationalId}</span></div>
+                      <div className="bg-background rounded-2xl p-3 my-3 border border-border text-xs text-muted-2 space-y-1">
+                        <div>تلفن تماس: <span className="font-mono text-foreground" dir="ltr">{sp.phone}</span></div>
+                        <div>کد ملی: <span className="font-mono text-foreground">{sp.nationalId}</span></div>
                         <div>تعرفه هر جلسه: <span className="font-mono text-emerald-400 font-bold">{sp.consultationFee.toLocaleString('fa-IR')} تومان</span></div>
                         <div>فایل ضمیمه: <span className="text-blue-400 underline">{sp.documentName || 'پروانه_وکالت.pdf'}</span></div>
                       </div>
 
-                      <p className="text-xs text-slate-300 leading-relaxed mb-3 line-clamp-2">{sp.bio}</p>
+                      <p className="text-xs text-muted-2 leading-relaxed mb-3 line-clamp-2">{sp.bio}</p>
                     </div>
 
                     {/* Actions */}
-                    <div className="pt-3 border-t border-white/5 flex items-center gap-2">
+                    <div className="pt-3 border-t border-border flex items-center gap-2">
                       {sp.status === 'pending' && (
                         <>
                           <button
@@ -647,14 +648,14 @@ export const AdminDashboard: React.FC = () => {
           <div className="space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
                   <Briefcase className="w-5 h-5 text-blue-400" />
                   <span>مدیریت قراردادها و مناقصات حقوقی فریلنسری</span>
                 </h3>
-                <p className="text-xs text-[#A3A8B8]">نظارت بر پرونده‌های ارسالی شهروندان و پیشنهادات قیمت وکلا</p>
+                <p className="text-xs text-muted-2">نظارت بر پرونده‌های ارسالی شهروندان و پیشنهادات قیمت وکلا</p>
               </div>
 
-              <div className="bg-[#151D35] px-3.5 py-1.5 rounded-xl border border-white/10 text-xs text-emerald-400 font-bold">
+              <div className="bg-surface-2 px-3.5 py-1.5 rounded-xl border border-border text-xs text-emerald-400 font-bold">
                 کارمزد پلتفرم: {siteSettings.platformCommissionPercent}٪
               </div>
             </div>
@@ -665,7 +666,7 @@ export const AdminDashboard: React.FC = () => {
                 return (
                   <div
                     key={proj.id}
-                    className="bg-[#151D35] rounded-3xl p-5 border border-white/10 text-right shadow-lg"
+                    className="bg-surface-2 rounded-3xl p-5 border border-border text-right shadow-lg"
                   >
                     <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                       <div>
@@ -673,28 +674,28 @@ export const AdminDashboard: React.FC = () => {
                           <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300">
                             {proj.category}
                           </span>
-                          <span className="text-xs text-[#A3A8B8] font-mono">{proj.createdAt}</span>
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-white/5 text-slate-300">
+                          <span className="text-xs text-muted-2 font-mono">{proj.createdAt}</span>
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-foreground/5 text-muted-2">
                             وضعیت: {proj.status === 'open' ? 'مناقصه باز' : 'در حال اجرا'}
                           </span>
                         </div>
-                        <h4 className="text-base font-bold text-white mt-1.5">{proj.title}</h4>
-                        <p className="text-xs text-slate-400 mt-1">کارفرما: {proj.clientName} ({proj.clientPhone})</p>
+                        <h4 className="text-base font-bold text-foreground mt-1.5">{proj.title}</h4>
+                        <p className="text-xs text-muted mt-1">کارفرما: {proj.clientName} ({proj.clientPhone})</p>
                       </div>
 
-                      <div className="bg-[#0B1020] p-3 rounded-2xl border border-white/5 text-left flex-shrink-0">
-                        <span className="text-[10px] text-slate-400 block">بودجه تعیین شده:</span>
+                      <div className="bg-background p-3 rounded-2xl border border-border text-left flex-shrink-0">
+                        <span className="text-[10px] text-muted block">بودجه تعیین شده:</span>
                         <span className="text-sm font-bold text-emerald-400 font-mono">
                           {proj.budget.toLocaleString('fa-IR')} تومان
                         </span>
                       </div>
                     </div>
 
-                    <p className="text-xs text-slate-300 mt-3 leading-relaxed">{proj.description}</p>
+                    <p className="text-xs text-muted-2 mt-3 leading-relaxed">{proj.description}</p>
 
                     {/* Proposals overview */}
-                    <div className="mt-4 pt-3 border-t border-white/5">
-                      <span className="text-xs text-slate-400 font-medium block mb-2">
+                    <div className="mt-4 pt-3 border-t border-border">
+                      <span className="text-xs text-muted font-medium block mb-2">
                         پیشنهادهای ارسالی وکلای فریلنسر ({projectBids.length}):
                       </span>
 
@@ -702,7 +703,7 @@ export const AdminDashboard: React.FC = () => {
                         {projectBids.map((b) => (
                           <div
                             key={b.id}
-                            className="bg-[#0B1020] p-3 rounded-xl border border-white/5 flex items-center justify-between gap-3 text-xs"
+                            className="bg-background p-3 rounded-xl border border-border flex items-center justify-between gap-3 text-xs"
                           >
                             <div className="flex items-center gap-2.5">
                               <img
@@ -711,8 +712,8 @@ export const AdminDashboard: React.FC = () => {
                                 className="w-8 h-8 rounded-lg object-cover"
                               />
                               <div>
-                                <span className="text-white font-bold">{b.specialistName}</span>
-                                <span className="text-slate-400 text-[11px] mr-2">«{b.coverLetter.substring(0, 45)}...»</span>
+                                <span className="text-foreground font-bold">{b.specialistName}</span>
+                                <span className="text-muted text-[11px] mr-2">«{b.coverLetter.substring(0, 45)}...»</span>
                               </div>
                             </div>
 
@@ -720,7 +721,7 @@ export const AdminDashboard: React.FC = () => {
                               <span className="text-emerald-400 font-mono font-bold">
                                 {b.price.toLocaleString('fa-IR')} تومان
                               </span>
-                              <span className="text-[10px] px-2 py-0.5 rounded bg-white/10 text-slate-300">
+                              <span className="text-[10px] px-2 py-0.5 rounded bg-foreground/10 text-muted-2">
                                 {b.status === 'accepted' ? 'پذیرفته شده' : 'در انتظار'}
                               </span>
                             </div>
@@ -742,31 +743,33 @@ export const AdminDashboard: React.FC = () => {
           <div className="space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
                   <Users className="w-5 h-5 text-blue-400" />
                   <span>مدیریت کاربران و شهروندان</span>
                 </h3>
-                <p className="text-xs text-[#A3A8B8]">جستجو، وضعیت مخاطبان امن و گزارش‌های ثبتی هر شماره</p>
+                <p className="text-xs text-muted-2">
+                  جستجو و اعطای نقش؛ ثبت‌نام عمومی فقط شهروند/فریلنسر است و نقش مدیر از اینجا داده می‌شود
+                </p>
               </div>
 
               {/* Search input (matching screenshot 6) */}
               <div className="relative w-full sm:w-72">
-                <Search className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-muted absolute right-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={userSearch}
                   onChange={(e) => setUserSearch(e.target.value)}
                   placeholder="جستجو بر اساس شماره تلفن یا نام..."
-                  className="w-full bg-[#151D35] border border-white/10 rounded-xl pr-9 pl-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-purple-400"
+                  className="w-full bg-surface-2 border border-border rounded-xl pr-9 pl-3 py-2 text-xs text-foreground placeholder:text-muted focus:outline-none focus:border-purple-400"
                 />
               </div>
             </div>
 
             {/* Users Table */}
-            <div className="bg-[#151D35] rounded-3xl border border-white/10 overflow-hidden shadow-xl text-right">
+            <div className="bg-surface-2 rounded-3xl border border-border overflow-hidden shadow-xl text-right">
               <div className="overflow-x-auto">
                 <table className="w-full text-right text-xs">
-                  <thead className="bg-[#0B1020] text-[#A3A8B8] border-b border-white/10">
+                  <thead className="bg-background text-muted-2 border-b border-border">
                     <tr>
                       <th className="py-3.5 px-4 font-semibold">شماره تلفن</th>
                       <th className="py-3.5 px-4 font-semibold">نام کاربر</th>
@@ -777,7 +780,7 @@ export const AdminDashboard: React.FC = () => {
                       <th className="py-3.5 px-4 font-semibold text-center">عملیات</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-white/5">
+                  <tbody className="divide-y divide-border">
                     {users
                       .filter(
                         (u) =>
@@ -785,14 +788,14 @@ export const AdminDashboard: React.FC = () => {
                           u.name.includes(userSearch)
                       )
                       .map((u) => (
-                        <tr key={u.id} className="hover:bg-white/[0.02] transition-colors">
-                          <td className="py-3.5 px-4 font-mono font-bold text-white" dir="ltr">
+                        <tr key={u.id} className="hover:bg-foreground/[0.02] transition-colors">
+                          <td className="py-3.5 px-4 font-mono font-bold text-foreground" dir="ltr">
                             {u.phone}
                           </td>
                           <td className="py-3.5 px-4 font-medium text-slate-200">
                             {u.name}
                           </td>
-                          <td className="py-3.5 px-4 text-slate-400">
+                          <td className="py-3.5 px-4 text-muted">
                             {u.createdAt}
                           </td>
                           <td className="py-3.5 px-4 text-center font-mono font-bold text-blue-400">
@@ -802,17 +805,24 @@ export const AdminDashboard: React.FC = () => {
                             {u.eventsCount || 0}
                           </td>
                           <td className="py-3.5 px-4 text-center">
-                            <span
-                              className={`px-2 py-0.5 rounded-lg text-[10px] font-bold ${
+                            <select
+                              value={u.role}
+                              onChange={(e) =>
+                                updateUserRole(u.id, e.target.value as 'citizen' | 'lawyer' | 'admin')
+                              }
+                              className={`px-2 py-1.5 rounded-lg text-[10px] font-bold bg-background border focus:outline-none ${
                                 u.role === 'admin'
-                                  ? 'bg-purple-500/20 text-purple-300 border border-purple-500/30'
+                                  ? 'text-purple-300 border-purple-500/40'
                                   : u.role === 'lawyer'
-                                  ? 'bg-blue-500/20 text-blue-300 border border-blue-500/30'
-                                  : 'bg-white/5 text-slate-300'
+                                  ? 'text-blue-300 border-blue-500/40'
+                                  : 'text-muted-2 border-border'
                               }`}
+                              title="تغییر نقش کاربر"
                             >
-                              {u.role === 'admin' ? 'ادمین' : u.role === 'lawyer' ? 'وکیل فریلنسر' : 'کاربر عادی'}
-                            </span>
+                              <option value="citizen">شهروند</option>
+                              <option value="lawyer">وکیل فریلنسر</option>
+                              <option value="admin">مدیر / همکار</option>
+                            </select>
                           </td>
                           <td className="py-3.5 px-4 text-center">
                             <button
@@ -820,7 +830,7 @@ export const AdminDashboard: React.FC = () => {
                                 setSelectedUserDetail(u);
                                 showToast(`نمایش سوابق کاربر ${u.phone}`, 'info');
                               }}
-                              className="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white transition-colors"
+                              className="px-2.5 py-1 rounded-lg bg-foreground/5 hover:bg-foreground/10 text-muted-2 hover:text-foreground transition-colors"
                             >
                               جزئیات
                             </button>
@@ -841,11 +851,11 @@ export const AdminDashboard: React.FC = () => {
           <div className="space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
                   <FileText className="w-5 h-5 text-purple-400" />
                   <span>مدیریت مقالات، وبلاگ و آموزش‌های ایمنی بانوان</span>
                 </h3>
-                <p className="text-xs text-[#A3A8B8]">تولید محتوای آموزشی در خصوص حقوق خانواده، ماده ۶۱۹ و حمایت‌های اجتماعی</p>
+                <p className="text-xs text-muted-2">تولید محتوای آموزشی در خصوص حقوق خانواده، ماده ۶۱۹ و حمایت‌های اجتماعی</p>
               </div>
 
               <button
@@ -861,25 +871,25 @@ export const AdminDashboard: React.FC = () => {
               {blogPosts.map((post) => (
                 <div
                   key={post.id}
-                  className="bg-[#151D35] rounded-3xl p-5 border border-white/10 text-right shadow-lg flex flex-col justify-between"
+                  className="bg-surface-2 rounded-3xl p-5 border border-border text-right shadow-lg flex flex-col justify-between"
                 >
                   <div>
-                    <div className="flex items-center justify-between text-xs text-[#A3A8B8] mb-2">
+                    <div className="flex items-center justify-between text-xs text-muted-2 mb-2">
                       <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300">
                         {post.category}
                       </span>
                       <span>{post.date} · {post.readTime}</span>
                     </div>
 
-                    <h4 className="text-base font-bold text-white">{post.title}</h4>
-                    <p className="text-xs text-slate-300 mt-2 leading-relaxed">{post.summary}</p>
+                    <h4 className="text-base font-bold text-foreground">{post.title}</h4>
+                    <p className="text-xs text-muted-2 mt-2 leading-relaxed">{post.summary}</p>
                   </div>
 
-                  <div className="pt-4 mt-4 border-t border-white/5 flex items-center justify-between text-xs text-[#A3A8B8]">
-                    <span>نویسنده: <strong className="text-white">{post.author}</strong></span>
+                  <div className="pt-4 mt-4 border-t border-border flex items-center justify-between text-xs text-muted-2">
+                    <span>نویسنده: <strong className="text-foreground">{post.author}</strong></span>
                     <button
                       onClick={() => deleteBlogPost(post.id)}
-                      className="p-1.5 text-slate-500 hover:text-red-400 rounded-lg transition-colors"
+                      className="p-1.5 text-muted hover:text-red-400 rounded-lg transition-colors"
                       title="حذف مقاله"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -897,84 +907,84 @@ export const AdminDashboard: React.FC = () => {
         {adminActiveTab === 'settings' && (
           <div className="max-w-2xl mx-auto space-y-4">
             <div>
-              <h3 className="text-lg font-bold text-white flex items-center gap-2">
+              <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
                 <Settings className="w-5 h-5 text-purple-400" />
                 <span>تنظیمات سامانه و خطوط اضطراری</span>
               </h3>
-              <p className="text-xs text-[#A3A8B8]">مدیریت شماره‌های تماس، درگاه پیامک و متن‌های صفحه اصلی</p>
+              <p className="text-xs text-muted-2">مدیریت شماره‌های تماس، درگاه پیامک و متن‌های صفحه اصلی</p>
             </div>
 
-            <form onSubmit={handleSaveSettings} className="bg-[#151D35] rounded-3xl p-6 border border-white/10 space-y-4 text-right shadow-xl">
+            <form onSubmit={handleSaveSettings} className="bg-surface-2 rounded-3xl p-6 border border-border space-y-4 text-right shadow-xl">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs text-[#A3A8B8] block mb-1 font-medium">شماره تماس اضطراری (E.164/local):</label>
+                  <label className="text-xs text-muted-2 block mb-1 font-medium">شماره تماس اضطراری (E.164/local):</label>
                   <input
                     type="text"
                     value={settingsForm.emergencyPhone}
                     onChange={(e) => setSettingsForm({ ...settingsForm, emergencyPhone: e.target.value })}
                     dir="ltr"
-                    className="w-full bg-[#0B1020] border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-purple-400 font-mono text-left"
+                    className="w-full bg-background border border-border rounded-xl px-3 py-2 text-xs text-foreground focus:outline-none focus:border-purple-400 font-mono text-left"
                   />
                 </div>
 
                 <div>
-                  <label className="text-xs text-[#A3A8B8] block mb-1 font-medium">نمایش شماره تماس:</label>
+                  <label className="text-xs text-muted-2 block mb-1 font-medium">نمایش شماره تماس:</label>
                   <input
                     type="text"
                     value={settingsForm.displayPhone}
                     onChange={(e) => setSettingsForm({ ...settingsForm, displayPhone: e.target.value })}
-                    className="w-full bg-[#0B1020] border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-purple-400"
+                    className="w-full bg-background border border-border rounded-xl px-3 py-2 text-xs text-foreground focus:outline-none focus:border-purple-400"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="text-xs text-[#A3A8B8] block mb-1 font-medium">عنوان درباره ما:</label>
+                <label className="text-xs text-muted-2 block mb-1 font-medium">عنوان درباره ما:</label>
                 <input
                   type="text"
                   value={settingsForm.aboutTitle}
                   onChange={(e) => setSettingsForm({ ...settingsForm, aboutTitle: e.target.value })}
-                  className="w-full bg-[#0B1020] border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-purple-400"
+                  className="w-full bg-background border border-border rounded-xl px-3 py-2 text-xs text-foreground focus:outline-none focus:border-purple-400"
                 />
               </div>
 
               <div>
-                <label className="text-xs text-[#A3A8B8] block mb-1 font-medium">متن درباره ما:</label>
+                <label className="text-xs text-muted-2 block mb-1 font-medium">متن درباره ما:</label>
                 <textarea
                   value={settingsForm.aboutContent}
                   onChange={(e) => setSettingsForm({ ...settingsForm, aboutContent: e.target.value })}
                   rows={3}
-                  className="w-full bg-[#0B1020] border border-white/10 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-purple-400 leading-relaxed"
+                  className="w-full bg-background border border-border rounded-xl p-3 text-xs text-foreground focus:outline-none focus:border-purple-400 leading-relaxed"
                 />
               </div>
 
               <div>
-                <label className="text-xs text-[#A3A8B8] block mb-1 font-medium">عنوان تماس با ما:</label>
+                <label className="text-xs text-muted-2 block mb-1 font-medium">عنوان تماس با ما:</label>
                 <input
                   type="text"
                   value={settingsForm.contactTitle}
                   onChange={(e) => setSettingsForm({ ...settingsForm, contactTitle: e.target.value })}
-                  className="w-full bg-[#0B1020] border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-purple-400"
+                  className="w-full bg-background border border-border rounded-xl px-3 py-2 text-xs text-foreground focus:outline-none focus:border-purple-400"
                 />
               </div>
 
               <div>
-                <label className="text-xs text-[#A3A8B8] block mb-1 font-medium">متن تماس با ما:</label>
+                <label className="text-xs text-muted-2 block mb-1 font-medium">متن تماس با ما:</label>
                 <textarea
                   value={settingsForm.contactContent}
                   onChange={(e) => setSettingsForm({ ...settingsForm, contactContent: e.target.value })}
                   rows={2}
-                  className="w-full bg-[#0B1020] border border-white/10 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-purple-400 leading-relaxed"
+                  className="w-full bg-background border border-border rounded-xl p-3 text-xs text-foreground focus:outline-none focus:border-purple-400 leading-relaxed"
                 />
               </div>
 
               <div>
-                <label className="text-xs text-[#A3A8B8] block mb-1 font-medium">شعار فوتر:</label>
+                <label className="text-xs text-muted-2 block mb-1 font-medium">شعار فوتر:</label>
                 <input
                   type="text"
                   value={settingsForm.footerSlogan}
                   onChange={(e) => setSettingsForm({ ...settingsForm, footerSlogan: e.target.value })}
-                  className="w-full bg-[#0B1020] border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-purple-400"
+                  className="w-full bg-background border border-border rounded-xl px-3 py-2 text-xs text-foreground focus:outline-none focus:border-purple-400"
                 />
               </div>
 
@@ -993,8 +1003,8 @@ export const AdminDashboard: React.FC = () => {
 
       {/* Event Detail Modal (Triage, Audio, Map) */}
       {selectedEventForDetail && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-[#151D35] rounded-3xl p-6 max-w-lg w-full border border-purple-500/30 text-right animate-in fade-in zoom-in-95 my-auto">
+        <div className="fixed inset-0 z-50 bg-overlay backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-surface-2 rounded-3xl p-6 max-w-lg w-full border border-purple-500/30 text-right animate-in fade-in zoom-in-95 my-auto">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
                 <span
@@ -1006,11 +1016,11 @@ export const AdminDashboard: React.FC = () => {
                 >
                   {selectedEventForDetail.typeLabelFa}
                 </span>
-                <span className="text-xs text-slate-400 font-mono">{selectedEventForDetail.timestampFull}</span>
+                <span className="text-xs text-muted font-mono">{selectedEventForDetail.timestampFull}</span>
               </div>
               <button
                 onClick={() => setSelectedEventForDetail(null)}
-                className="text-slate-400 hover:text-white p-1"
+                className="text-muted hover:text-foreground p-1"
               >
                 ✕
               </button>
@@ -1018,10 +1028,10 @@ export const AdminDashboard: React.FC = () => {
 
             <div className="space-y-4">
               {/* User Caller Info */}
-              <div className="bg-[#0B1020] p-4 rounded-2xl border border-white/5">
-                <span className="text-xs text-slate-400 block mb-1">اطلاعات فرستنده هشدار:</span>
+              <div className="bg-background p-4 rounded-2xl border border-border">
+                <span className="text-xs text-muted block mb-1">اطلاعات فرستنده هشدار:</span>
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-bold text-white">{selectedEventForDetail.userName}</span>
+                  <span className="text-sm font-bold text-foreground">{selectedEventForDetail.userName}</span>
                   <span className="font-mono text-sm text-purple-400" dir="ltr">
                     {selectedEventForDetail.userPhone}
                   </span>
@@ -1029,26 +1039,26 @@ export const AdminDashboard: React.FC = () => {
               </div>
 
               {/* Location Coordinates */}
-              <div className="bg-[#0B1020] p-4 rounded-2xl border border-white/5">
-                <div className="flex items-center gap-2 text-xs text-slate-400 mb-1">
+              <div className="bg-background p-4 rounded-2xl border border-border">
+                <div className="flex items-center gap-2 text-xs text-muted mb-1">
                   <MapPin className="w-4 h-4 text-emerald-400" />
                   <span>موقعیت مکانی مخابره شده:</span>
                 </div>
-                <p className="text-xs font-medium text-white">{selectedEventForDetail.location.address}</p>
-                <div className="text-[11px] font-mono text-slate-400 mt-1" dir="ltr">
+                <p className="text-xs font-medium text-foreground">{selectedEventForDetail.location.address}</p>
+                <div className="text-[11px] font-mono text-muted mt-1" dir="ltr">
                   LAT: {selectedEventForDetail.location.lat.toFixed(4)}, LNG: {selectedEventForDetail.location.lng.toFixed(4)}
                 </div>
               </div>
 
               {/* Audio Playback Simulation (if audio event) */}
               {selectedEventForDetail.audioUrl && (
-                <div className="bg-[#0B1020] p-4 rounded-2xl border border-white/5">
+                <div className="bg-background p-4 rounded-2xl border border-border">
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs text-slate-400 flex items-center gap-1.5">
+                    <span className="text-xs text-muted flex items-center gap-1.5">
                       <Volume2 className="w-4 h-4 text-purple-400" />
                       <span>صوت ضبط شده محیط:</span>
                     </span>
-                    <span className="text-xs font-mono text-slate-400">{selectedEventForDetail.audioDuration || '01:12'}</span>
+                    <span className="text-xs font-mono text-muted">{selectedEventForDetail.audioDuration || '01:12'}</span>
                   </div>
 
                   {/* Audio wave bar simulation */}
@@ -1066,7 +1076,7 @@ export const AdminDashboard: React.FC = () => {
 
               {/* Triage Status Actions */}
               <div className="pt-2">
-                <span className="text-xs text-slate-400 block mb-2 font-medium">تغییر وضعیت رویداد:</span>
+                <span className="text-xs text-muted block mb-2 font-medium">تغییر وضعیت رویداد:</span>
                 <div className="grid grid-cols-3 gap-2">
                   <button
                     onClick={() => {
@@ -1082,7 +1092,7 @@ export const AdminDashboard: React.FC = () => {
                       updateEventStatus(selectedEventForDetail.id, 'INVESTIGATING');
                       setSelectedEventForDetail(null);
                     }}
-                    className="py-2.5 px-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs transition-colors"
+                    className="py-2.5 px-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-foreground font-bold text-xs transition-colors"
                   >
                     در حال پیگیری
                   </button>
@@ -1091,7 +1101,7 @@ export const AdminDashboard: React.FC = () => {
                       updateEventStatus(selectedEventForDetail.id, 'FALSE_ALARM');
                       setSelectedEventForDetail(null);
                     }}
-                    className="py-2.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition-colors"
+                    className="py-2.5 px-2 rounded-xl bg-surface-2 hover:bg-surface-2 text-muted-2 text-xs transition-colors"
                   >
                     هشدار اشتباه
                   </button>
@@ -1104,16 +1114,16 @@ export const AdminDashboard: React.FC = () => {
 
       {/* Add Article Modal */}
       {showAddArticleModal && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-[#151D35] rounded-3xl p-6 max-w-lg w-full border border-purple-500/30 text-right animate-in fade-in zoom-in-95 my-auto">
+        <div className="fixed inset-0 z-50 bg-overlay backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-surface-2 rounded-3xl p-6 max-w-lg w-full border border-purple-500/30 text-right animate-in fade-in zoom-in-95 my-auto">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-base font-bold text-white flex items-center gap-2">
+              <h3 className="text-base font-bold text-foreground flex items-center gap-2">
                 <Plus className="w-5 h-5 text-purple-400" />
                 <span>انتشار مقاله حقوقی و ایمنی جدید</span>
               </h3>
               <button
                 onClick={() => setShowAddArticleModal(false)}
-                className="text-slate-400 hover:text-white p-1"
+                className="text-muted hover:text-foreground p-1"
               >
                 ✕
               </button>
@@ -1121,24 +1131,24 @@ export const AdminDashboard: React.FC = () => {
 
             <form onSubmit={handleAddArticle} className="space-y-3.5">
               <div>
-                <label className="text-xs text-[#A3A8B8] block mb-1 font-medium">عنوان مقاله:</label>
+                <label className="text-xs text-muted-2 block mb-1 font-medium">عنوان مقاله:</label>
                 <input
                   type="text"
                   value={artTitle}
                   onChange={(e) => setArtTitle(e.target.value)}
                   placeholder="مثال: نحوه پیگیری مزاحمت‌های پیامکی در پلیس فتا..."
-                  className="w-full bg-[#0B1020] border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-purple-400"
+                  className="w-full bg-background border border-border rounded-xl px-3 py-2 text-xs text-foreground focus:outline-none focus:border-purple-400"
                   required
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs text-[#A3A8B8] block mb-1 font-medium">دسته‌بندی:</label>
+                  <label className="text-xs text-muted-2 block mb-1 font-medium">دسته‌بندی:</label>
                   <select
                     value={artCategory}
                     onChange={(e) => setArtCategory(e.target.value)}
-                    className="w-full bg-[#0B1020] border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-purple-400"
+                    className="w-full bg-background border border-border rounded-xl px-3 py-2 text-xs text-foreground focus:outline-none focus:border-purple-400"
                   >
                     <option value="حقوق کیفری بانوان">حقوق کیفری بانوان</option>
                     <option value="حمایت اجتماعی و سلامت روان">حمایت اجتماعی و سلامت روان</option>
@@ -1148,35 +1158,35 @@ export const AdminDashboard: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="text-xs text-[#A3A8B8] block mb-1 font-medium">نام نویسنده:</label>
+                  <label className="text-xs text-muted-2 block mb-1 font-medium">نام نویسنده:</label>
                   <input
                     type="text"
                     value={artAuthor}
                     onChange={(e) => setArtAuthor(e.target.value)}
-                    className="w-full bg-[#0B1020] border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-purple-400"
+                    className="w-full bg-background border border-border rounded-xl px-3 py-2 text-xs text-foreground focus:outline-none focus:border-purple-400"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="text-xs text-[#A3A8B8] block mb-1 font-medium">خلاصه کوتاه:</label>
+                <label className="text-xs text-muted-2 block mb-1 font-medium">خلاصه کوتاه:</label>
                 <input
                   type="text"
                   value={artSummary}
                   onChange={(e) => setArtSummary(e.target.value)}
                   placeholder="یک یا دو جمله برای پیش‌نمایش در کارت..."
-                  className="w-full bg-[#0B1020] border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-purple-400"
+                  className="w-full bg-background border border-border rounded-xl px-3 py-2 text-xs text-foreground focus:outline-none focus:border-purple-400"
                 />
               </div>
 
               <div>
-                <label className="text-xs text-[#A3A8B8] block mb-1 font-medium">متن کامل مقاله:</label>
+                <label className="text-xs text-muted-2 block mb-1 font-medium">متن کامل مقاله:</label>
                 <textarea
                   value={artContent}
                   onChange={(e) => setArtContent(e.target.value)}
                   placeholder="محتوای آموزشی، مواد قانونی، راهکارهای عملی..."
                   rows={5}
-                  className="w-full bg-[#0B1020] border border-white/10 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-purple-400 leading-relaxed"
+                  className="w-full bg-background border border-border rounded-xl p-3 text-xs text-foreground focus:outline-none focus:border-purple-400 leading-relaxed"
                   required
                 />
               </div>
@@ -1191,7 +1201,7 @@ export const AdminDashboard: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowAddArticleModal(false)}
-                  className="px-4 py-3 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs transition-colors"
+                  className="px-4 py-3 bg-surface-2 hover:bg-surface-2 text-muted-2 rounded-xl text-xs transition-colors"
                 >
                   انصراف
                 </button>

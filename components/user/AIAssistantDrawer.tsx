@@ -64,23 +64,23 @@ export const AIAssistantDrawer: React.FC<Props> = ({ isOpen, onClose }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#090D1A]/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-[#12182E] rounded-[32px] p-5 max-w-lg w-full border border-purple-500/30 text-right shadow-2xl flex flex-col h-[600px] max-h-[90vh] my-auto">
+    <div className="fixed inset-0 z-50 bg-elevated/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+      <div className="bg-surface rounded-[32px] p-5 max-w-lg w-full border border-purple-500/30 text-right shadow-2xl flex flex-col h-[600px] max-h-[90vh] my-auto">
         {/* Header matching Screen 6 */}
-        <div className="flex items-center justify-between pb-3 border-b border-white/10">
+        <div className="flex items-center justify-between pb-3 border-b border-border">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-purple-600 to-pink-500 flex items-center justify-center text-white shadow-lg shadow-purple-900/40">
               <Bot className="w-6 h-6" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-white">دستیار هوشمند آیداد</h3>
+              <h3 className="text-base font-bold text-foreground">دستیار هوشمند آیداد</h3>
               <p className="text-[11px] text-emerald-400 flex items-center gap-1">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                 <span>آنلاین و آماده پاسخگویی ۲۴ ساعته</span>
               </p>
             </div>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-white p-1">
+          <button onClick={onClose} className="text-muted hover:text-foreground p-1">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -96,12 +96,12 @@ export const AIAssistantDrawer: React.FC<Props> = ({ isOpen, onClose }) => {
                 className={`max-w-[85%] p-3.5 rounded-2xl text-xs leading-relaxed ${
                   m.sender === 'user'
                     ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-br-none shadow-md'
-                    : 'bg-[#090D1A] text-slate-200 border border-purple-500/20 rounded-bl-none whitespace-pre-line shadow-inner'
+                    : 'bg-elevated text-slate-200 border border-purple-500/20 rounded-bl-none whitespace-pre-line shadow-inner'
                 }`}
               >
                 {m.text}
               </div>
-              <span className="text-[10px] text-slate-500 mt-1 font-mono px-1">{m.time}</span>
+              <span className="text-[10px] text-muted mt-1 font-mono px-1">{m.time}</span>
             </div>
           ))}
 
@@ -119,7 +119,7 @@ export const AIAssistantDrawer: React.FC<Props> = ({ isOpen, onClose }) => {
             <button
               key={i}
               onClick={() => handleSend(chip)}
-              className="py-1.5 px-3 rounded-full bg-white/[0.04] hover:bg-purple-600/20 text-slate-300 hover:text-purple-300 border border-white/10 whitespace-nowrap transition-colors"
+              className="py-1.5 px-3 rounded-full bg-foreground/[0.04] hover:bg-purple-600/20 text-muted-2 hover:text-purple-300 border border-border whitespace-nowrap transition-colors"
             >
               {chip}
             </button>
@@ -127,10 +127,10 @@ export const AIAssistantDrawer: React.FC<Props> = ({ isOpen, onClose }) => {
         </div>
 
         {/* Input Bar matching Screen 6 */}
-        <div className="pt-2 border-t border-white/10 flex items-center gap-2 bg-[#090D1A] rounded-2xl p-1.5 border border-white/10">
+        <div className="pt-2 border-t border-border flex items-center gap-2 bg-elevated rounded-2xl p-1.5 border border-border">
           <button
             onClick={() => showToast('در حال شبیه‌سازی ضبط صدا برای هوش مصنوعی...', 'info')}
-            className="p-2 rounded-xl text-slate-400 hover:text-purple-400 hover:bg-white/5 transition-colors"
+            className="p-2 rounded-xl text-muted hover:text-purple-400 hover:bg-foreground/5 transition-colors"
           >
             <Mic className="w-5 h-5 text-purple-400" />
           </button>
@@ -140,7 +140,7 @@ export const AIAssistantDrawer: React.FC<Props> = ({ isOpen, onClose }) => {
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleSend()}
             placeholder="پیام خود را بنویسید..."
-            className="flex-1 bg-transparent px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none"
+            className="flex-1 bg-transparent px-3 py-2 text-xs text-foreground placeholder:text-muted focus:outline-none"
           />
           <button
             onClick={() => handleSend()}

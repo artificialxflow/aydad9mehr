@@ -26,29 +26,29 @@ export const SecuritySettingsModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#090D1A]/85 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-[#12182E] rounded-3xl p-5 max-w-sm w-full border border-purple-500/30 text-right animate-in fade-in shadow-2xl space-y-4">
-        <div className="flex items-center justify-between pb-3 border-b border-white/10">
+    <div className="fixed inset-0 z-50 bg-elevated/85 backdrop-blur-sm flex items-center justify-center p-4">
+      <div className="bg-surface rounded-3xl p-5 max-w-sm w-full border border-purple-500/30 text-right animate-in fade-in shadow-2xl space-y-4">
+        <div className="flex items-center justify-between pb-3 border-b border-border">
           <div className="flex items-center gap-2">
             <Settings className="w-5 h-5 text-blue-400" />
-            <h3 className="text-sm font-bold text-white">تنظیمات امنیتی و سنسورها</h3>
+            <h3 className="text-sm font-bold text-foreground">تنظیمات امنیتی و سنسورها</h3>
           </div>
-          <button onClick={() => setSecuritySettingsModalOpen(false)} className="text-slate-400 hover:text-white">
+          <button onClick={() => setSecuritySettingsModalOpen(false)} className="text-muted hover:text-foreground">
             <X className="w-5 h-5" />
           </button>
         </div>
 
         <div className="space-y-3">
           {/* Shake Sensor */}
-          <div className="flex items-center justify-between p-3 rounded-2xl bg-[#090D1A] border border-white/5">
+          <div className="flex items-center justify-between p-3 rounded-2xl bg-elevated border border-border">
             <div>
-              <span className="text-xs font-bold text-white block">سنسور لرزش گوشی (Shake)</span>
-              <span className="text-[10px] text-[#8E95A9] block mt-0.5">ارسال خودکار هشدار با تکان شدید</span>
+              <span className="text-xs font-bold text-foreground block">سنسور لرزش گوشی (Shake)</span>
+              <span className="text-[10px] text-muted block mt-0.5">ارسال خودکار هشدار با تکان شدید</span>
             </div>
             <button
               onClick={toggleShakeSensor}
               className={`w-10 h-5 rounded-full transition-colors flex items-center p-0.5 ${
-                isShakeSensorActive ? 'bg-purple-600 justify-start' : 'bg-slate-700 justify-end'
+                isShakeSensorActive ? 'bg-purple-600 justify-start' : 'bg-surface-2 justify-end'
               }`}
             >
               <div className="w-4 h-4 rounded-full bg-white shadow-sm" />
@@ -56,15 +56,15 @@ export const SecuritySettingsModal: React.FC = () => {
           </div>
 
           {/* Auto Record Audio on SOS */}
-          <div className="flex items-center justify-between p-3 rounded-2xl bg-[#090D1A] border border-white/5">
+          <div className="flex items-center justify-between p-3 rounded-2xl bg-elevated border border-border">
             <div>
-              <span className="text-xs font-bold text-white block">ضبط خودکار صوت در SOS</span>
-              <span className="text-[10px] text-[#8E95A9] block mt-0.5">شروع خودکار ضبط صدای محیط به مدت ۲ دقیقه</span>
+              <span className="text-xs font-bold text-foreground block">ضبط خودکار صوت در SOS</span>
+              <span className="text-[10px] text-muted block mt-0.5">شروع خودکار ضبط صدای محیط به مدت ۲ دقیقه</span>
             </div>
             <button
               onClick={() => setAutoRecordAudio(!autoRecordAudio)}
               className={`w-10 h-5 rounded-full transition-colors flex items-center p-0.5 ${
-                autoRecordAudio ? 'bg-purple-600 justify-start' : 'bg-slate-700 justify-end'
+                autoRecordAudio ? 'bg-purple-600 justify-start' : 'bg-surface-2 justify-end'
               }`}
             >
               <div className="w-4 h-4 rounded-full bg-white shadow-sm" />
@@ -72,15 +72,15 @@ export const SecuritySettingsModal: React.FC = () => {
           </div>
 
           {/* Silent SOS Mode */}
-          <div className="flex items-center justify-between p-3 rounded-2xl bg-[#090D1A] border border-white/5">
+          <div className="flex items-center justify-between p-3 rounded-2xl bg-elevated border border-border">
             <div>
-              <span className="text-xs font-bold text-white block">حالت بی‌صدا (Silent SOS)</span>
-              <span className="text-[10px] text-[#8E95A9] block mt-0.5">ارسال هشدار بدون پخش صدای آژیر در صحنه</span>
+              <span className="text-xs font-bold text-foreground block">حالت بی‌صدا (Silent SOS)</span>
+              <span className="text-[10px] text-muted block mt-0.5">ارسال هشدار بدون پخش صدای آژیر در صحنه</span>
             </div>
             <button
               onClick={() => setSilentSOS(!silentSOS)}
               className={`w-10 h-5 rounded-full transition-colors flex items-center p-0.5 ${
-                silentSOS ? 'bg-purple-600 justify-start' : 'bg-slate-700 justify-end'
+                silentSOS ? 'bg-purple-600 justify-start' : 'bg-surface-2 justify-end'
               }`}
             >
               <div className="w-4 h-4 rounded-full bg-white shadow-sm" />
@@ -88,15 +88,15 @@ export const SecuritySettingsModal: React.FC = () => {
           </div>
 
           {/* PIN Lock */}
-          <div className="flex items-center justify-between p-3 rounded-2xl bg-[#090D1A] border border-white/5">
+          <div className="flex items-center justify-between p-3 rounded-2xl bg-elevated border border-border">
             <div>
-              <span className="text-xs font-bold text-white block">قفل رمز عبور یا اثر انگشت</span>
-              <span className="text-[10px] text-[#8E95A9] block mt-0.5">درخواست رمز برای توقف هشدار اضطراری</span>
+              <span className="text-xs font-bold text-foreground block">قفل رمز عبور یا اثر انگشت</span>
+              <span className="text-[10px] text-muted block mt-0.5">درخواست رمز برای توقف هشدار اضطراری</span>
             </div>
             <button
               onClick={() => setPinLock(!pinLock)}
               className={`w-10 h-5 rounded-full transition-colors flex items-center p-0.5 ${
-                pinLock ? 'bg-purple-600 justify-start' : 'bg-slate-700 justify-end'
+                pinLock ? 'bg-purple-600 justify-start' : 'bg-surface-2 justify-end'
               }`}
             >
               <div className="w-4 h-4 rounded-full bg-white shadow-sm" />
