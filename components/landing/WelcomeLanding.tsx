@@ -29,32 +29,32 @@ export function WelcomeLanding() {
         </div>
       </header>
 
-      <main className="relative z-10 flex-1 flex flex-col items-center px-5 pb-8 pt-4 sm:px-8">
-        <div className="relative w-full max-w-md flex-1 min-h-[280px] sm:min-h-[360px] rounded-[2rem] overflow-hidden shadow-[0_30px_80px_rgba(0,0,0,0.55)] border border-border">
+      <main className="relative z-10 flex-1 flex flex-col items-center px-5 pb-8 pt-5 sm:px-8">
+        <div className="relative w-full max-w-md aspect-[4/5] max-h-[42vh] sm:max-h-[48vh] rounded-[2rem] overflow-hidden shadow-[0_30px_80px_rgba(0,0,0,0.55)] border border-border shrink-0">
           <Image
             src="/images/aydad_woman_hero_1790625713591.jpg"
             alt="آیداد"
             fill
             priority
-            className="object-cover object-[center_20%]"
+            className="object-cover object-[center_18%]"
             sizes="(max-width: 768px) 100vw, 448px"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/30 to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/35 to-transparent" />
         </div>
 
-        <div className="w-full max-w-md -mt-10 sm:-mt-14 text-center space-y-3">
-          <h1 className="text-3xl sm:text-4xl font-black tracking-tight">
-            <span className="bg-gradient-to-l from-foreground via-purple-400 to-pink-500 bg-clip-text text-transparent drop-shadow-[0_0_24px_rgba(168,85,247,0.35)]">
+        <div className="w-full max-w-md mt-7 sm:mt-8 text-center space-y-3">
+          <h1 className="text-3xl sm:text-4xl font-black tracking-tight leading-snug">
+            <span className="bg-gradient-to-l from-foreground via-purple-400 to-pink-500 bg-clip-text text-transparent">
               آرامش
             </span>
             <span className="text-foreground">، حق همه</span>
           </h1>
-          <p className="text-sm sm:text-base text-muted leading-7">
+          <p className="text-sm sm:text-base text-muted leading-7 px-1">
             آیداد؛ همراه هوشمند شما در هر لحظه و هر مکان
           </p>
         </div>
 
-        <div className="w-full max-w-md mt-8 space-y-3">
+        <div className="w-full max-w-md mt-7 space-y-3">
           <button
             type="button"
             onClick={() => openAuthModal('login')}
