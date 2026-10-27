@@ -3,43 +3,22 @@
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
-import { isMarketingPath, parsePathname } from '@/lib/navigation';
+import { isPublicPath, parsePathname } from '@/lib/navigation';
 
 export function RouteSync() {
   const pathname = usePathname();
-  const {
-    currentRole,
-    setCurrentRole,
-    activeTab,
-    setActiveTab,
-    lawyerActiveTab,
-    setLawyerActiveTab,
-    adminActiveTab,
-    setAdminActiveTab,
-  } = useApp();
+  const { currentRole, syncRoleFromRoute } = useApp();
 
   useEffect(() => {
-    if (isMarketingPath(pathname)) return;
+    if (isPublicPath(pathname)) return;
 
     const parsed = parsePathname(pathname);
     if (!parsed.role) return;
 
     if (parsed.role !== currentRole) {
-      setCurrentRole(parsed.role);
+      syncRoleFromRoute(parsed.role);
     }
-
-    if (parsed.citizenTab && parsed.citizenTab !== activeTab) {
-      setActiveTab(parsed.citizenTab);
-    }
-
-    if (parsed.lawyerTab && parsed.lawyerTab !== lawyerActiveTab) {
-      setLawyerActiveTab(parsed.lawyerTab);
-    }
-
-    if (parsed.adminTab && parsed.adminTab !== adminActiveTab) {
-      setAdminActiveTab(parsed.adminTab);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- sync from URL only
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- sync role from URL only
   }, [pathname]);
 
   return null;

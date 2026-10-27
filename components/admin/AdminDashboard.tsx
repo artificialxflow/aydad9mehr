@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { adminPaths } from '@/lib/navigation';
+import { useAdminTab } from '@/hooks/useRouteTabs';
 import { useApp } from '@/context/AppContext';
 import {
   EmergencyEvent,
@@ -42,8 +43,8 @@ import {
 } from 'lucide-react';
 
 export const AdminDashboard: React.FC = () => {
+  const adminActiveTab = useAdminTab();
   const {
-    adminActiveTab,
     events,
     updateEventStatus,
     specialists,

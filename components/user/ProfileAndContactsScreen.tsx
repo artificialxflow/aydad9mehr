@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { roleHomePath } from '@/lib/navigation';
+import type { UserRole } from '@/types';
 import { useApp } from '@/context/AppContext';
 import { ThemeToggle } from '@/components/common/ThemeToggle';
 import {
@@ -27,13 +28,20 @@ export const ProfileAndContactsScreen: React.FC = () => {
   const {
     currentUser,
     currentRole,
+    setCurrentRole,
     trustedContacts,
     addTrustedContact,
     deleteTrustedContact,
     toggleContactSOS,
-    openAuthModal,
+    setPersonalInfoModalOpen,
     showToast,
   } = useApp();
+
+  const switchRole = (role: UserRole) => {
+    if (role === currentRole) return;
+    setCurrentRole(role);
+    router.push(roleHomePath(role));
+  };
 
   const [showContactsManager, setShowContactsManager] = useState(false);
   const [showAddContactModal, setShowAddContactModal] = useState(false);
@@ -109,7 +117,7 @@ export const ProfileAndContactsScreen: React.FC = () => {
       <div className="space-y-2">
         {/* 1. اطلاعات شخصی */}
         <button
-          onClick={() => openAuthModal('login')}
+          onClick={() => setPersonalInfoModalOpen(true)}
           className="w-full p-4 rounded-2xl bg-surface hover:bg-surface-2 border border-border flex items-center justify-between transition-colors text-right"
         >
           <div className="flex items-center gap-3">
@@ -240,7 +248,7 @@ export const ProfileAndContactsScreen: React.FC = () => {
         <span className="text-[10px] text-muted block mb-1.5 font-medium">جابجایی بین نقش‌های سامانه:</span>
         <div className="grid grid-cols-3 gap-2 text-center text-xs">
           <button
-            onClick={() => router.push(roleHomePath('citizen'))}
+            onClick={() => switchRole('citizen')}
             className={`py-2 px-1 rounded-xl transition-all font-bold ${
               currentRole === 'citizen' ? 'bg-purple-600 text-white shadow-md' : 'bg-surface text-muted'
             }`}
@@ -248,7 +256,7 @@ export const ProfileAndContactsScreen: React.FC = () => {
             شهروند
           </button>
           <button
-            onClick={() => router.push(roleHomePath('lawyer'))}
+            onClick={() => switchRole('lawyer')}
             className={`py-2 px-1 rounded-xl transition-all font-bold ${
               currentRole === 'lawyer' ? 'bg-blue-600 text-white shadow-md' : 'bg-surface text-muted'
             }`}
@@ -256,7 +264,7 @@ export const ProfileAndContactsScreen: React.FC = () => {
             وکیل فریلنسر
           </button>
           <button
-            onClick={() => router.push(roleHomePath('admin'))}
+            onClick={() => switchRole('admin')}
             className={`py-2 px-1 rounded-xl transition-all font-bold ${
               currentRole === 'admin' ? 'bg-emerald-600 text-white shadow-md' : 'bg-surface text-muted'
             }`}

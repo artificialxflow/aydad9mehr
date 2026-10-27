@@ -51,6 +51,8 @@ interface AppContextType {
   setCurrentUser: (user: User) => void;
   currentRole: UserRole;
   setCurrentRole: (role: UserRole) => void;
+  /** URL-driven role sync (no toast); used by RouteSync */
+  syncRoleFromRoute: (role: UserRole) => void;
   activeTab: 'home' | 'safety' | 'services' | 'cases' | 'profile';
   setActiveTab: (tab: 'home' | 'safety' | 'services' | 'cases' | 'profile') => void;
   adminActiveTab: 'dashboard' | 'events' | 'specialists' | 'freelance' | 'users' | 'blog' | 'settings';
@@ -131,12 +133,6 @@ interface AppContextType {
   siteSettings: SiteSettings;
   updateSiteSettings: (settings: Partial<SiteSettings>) => void;
   
-  // Modals & UI
-  authModalOpen: boolean;
-  authModalInitialTab: 'login' | 'register_citizen' | 'register_lawyer';
-  openAuthModal: (tab?: 'login' | 'register_citizen' | 'register_lawyer') => void;
-  closeAuthModal: () => void;
-  
   newProjectModalOpen: boolean;
   setNewProjectModalOpen: (val: boolean) => void;
   
@@ -206,8 +202,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [blogPosts, setBlogPosts] = useState<BlogPost[]>(initialBlogPosts);
   const [siteSettings, setSiteSettings] = useState<SiteSettings>(initialSiteSettings);
   
-  const [authModalOpen, setAuthModalOpen] = useState(false);
-  const [authModalInitialTab, setAuthModalInitialTab] = useState<'login' | 'register_citizen' | 'register_lawyer'>('login');
   const [newProjectModalOpen, setNewProjectModalOpen] = useState(false);
   const [selectedLawyerForBooking, setSelectedLawyerForBooking] = useState<Specialist | null>(null);
 
@@ -590,26 +584,28 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     showToast('تنظیمات سامانه با موفقیت ذخیره شد', 'success');
   };
 
-  const openAuthModal = (tab: 'login' | 'register_citizen' | 'register_lawyer' = 'login') => {
-    setAuthModalInitialTab(tab);
-    setAuthModalOpen(true);
-  };
-
-  const closeAuthModal = () => {
-    setAuthModalOpen(false);
-  };
-
-  // Sync role changes with active user if needed
-  const handleRoleChange = (newRole: UserRole) => {
+  const applyRoleState = (newRole: UserRole) => {
     setCurrentRole(newRole);
     if (newRole === 'admin') {
       setCurrentUser(users.find((u) => u.role === 'admin') || users[0]);
-      showToast('ورود به پنل مدیریت آیداد', 'info');
     } else if (newRole === 'lawyer') {
       setCurrentUser(users.find((u) => u.role === 'lawyer') || users[4]);
-      showToast('تغییر حالت کاربری به وکیل و فریلنسر حقوقی', 'info');
     } else {
       setCurrentUser(users.find((u) => u.role === 'citizen') || users[1]);
+    }
+  };
+
+  const syncRoleFromRoute = (newRole: UserRole) => {
+    applyRoleState(newRole);
+  };
+
+  const handleRoleChange = (newRole: UserRole) => {
+    applyRoleState(newRole);
+    if (newRole === 'admin') {
+      showToast('ورود به پنل مدیریت آیداد', 'info');
+    } else if (newRole === 'lawyer') {
+      showToast('تغییر حالت کاربری به وکیل و فریلنسر حقوقی', 'info');
+    } else {
       showToast('تغییر حالت کاربری به شهروند (کاربر عادی)', 'info');
     }
   };
@@ -621,6 +617,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setCurrentUser,
         currentRole,
         setCurrentRole: handleRoleChange,
+        syncRoleFromRoute,
         activeTab,
         setActiveTab,
         adminActiveTab,
@@ -691,10 +688,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         toggleLawyerAvailability,
         uploadCaseDocument,
 
-        authModalOpen,
-        authModalInitialTab,
-        openAuthModal,
-        closeAuthModal,
         newProjectModalOpen,
         setNewProjectModalOpen,
         selectedLawyerForBooking,

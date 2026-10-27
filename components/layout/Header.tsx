@@ -1,6 +1,8 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { authPaths } from '@/lib/navigation';
 import { useApp } from '@/context/AppContext';
 import {
   Shield,
@@ -20,7 +22,7 @@ export function Header() {
   const {
     currentRole,
     currentUser,
-    openAuthModal,
+    setCurrentRole,
     viewDeviceFrame,
     setViewDeviceFrame,
     setNotificationsDrawerOpen,
@@ -30,6 +32,8 @@ export function Header() {
   const unreadCount = notifications.filter((n) => !n.read).length;
 
   const switchRole = (role: UserRole) => {
+    if (role === currentRole) return;
+    setCurrentRole(role);
     router.push(roleHomePath(role));
   };
 
@@ -120,8 +124,8 @@ export function Header() {
             {viewDeviceFrame ? <Maximize2 className="w-4 h-4" /> : <Smartphone className="w-4 h-4" />}
           </button>
 
-          <button
-            onClick={() => openAuthModal('login')}
+          <Link
+            href={authPaths.login}
             className="flex items-center gap-2 px-2.5 py-1.5 rounded-2xl bg-surface hover:bg-surface-2 border border-border transition-colors"
           >
             <div className="w-6 h-6 rounded-full bg-purple-500/30 text-purple-300 flex items-center justify-center text-xs font-bold">
@@ -130,7 +134,7 @@ export function Header() {
             <span className="text-xs font-bold text-foreground hidden sm:block truncate max-w-[80px]">
               {currentUser?.name || 'ورود'}
             </span>
-          </button>
+          </Link>
         </div>
       </div>
     </header>

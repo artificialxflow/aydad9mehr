@@ -35,7 +35,6 @@ export const HomeScreen: React.FC = () => {
     specialists,
     setSelectedLawyerForBooking,
     setNewProjectModalOpen,
-    openAuthModal,
     setVirtualCompanionModalOpen,
     setHelpSupportModalOpen,
     setSelectedServiceCategory,
@@ -49,12 +48,16 @@ export const HomeScreen: React.FC = () => {
   const [moreServicesOpen, setMoreServicesOpen] = useState(false);
 
   useEffect(() => {
-    const hash = typeof window !== 'undefined' ? window.location.hash.replace('#', '') : '';
-    if (!hash) return;
-    const t = window.setTimeout(() => {
-      document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 150);
-    return () => window.clearTimeout(t);
+    const scrollToHash = () => {
+      const hash = window.location.hash.replace('#', '');
+      if (!hash) return;
+      window.setTimeout(() => {
+        document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 150);
+    };
+    scrollToHash();
+    window.addEventListener('hashchange', scrollToHash);
+    return () => window.removeEventListener('hashchange', scrollToHash);
   }, []);
 
   const scrollToSafePlaces = () => {

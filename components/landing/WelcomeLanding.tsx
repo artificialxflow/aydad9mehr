@@ -1,16 +1,14 @@
 'use client';
 
 import Image from 'next/image';
+import Link from 'next/link';
 import { Shield, ChevronLeft } from 'lucide-react';
-import { useApp } from '@/context/AppContext';
+import { authPaths } from '@/lib/navigation';
 import { ThemeToggle } from '@/components/common/ThemeToggle';
 
 export function WelcomeLanding() {
-  const { openAuthModal } = useApp();
-
   return (
     <div className="relative min-h-screen bg-background text-foreground overflow-hidden flex flex-col">
-      {/* Soft atmosphere */}
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(124,58,237,0.22),_transparent_55%),radial-gradient(ellipse_at_bottom,_rgba(236,72,153,0.12),_transparent_50%)]" />
 
       <header className="relative z-10 flex items-center justify-between px-5 pt-6 sm:px-8">
@@ -55,14 +53,13 @@ export function WelcomeLanding() {
         </div>
 
         <div className="w-full max-w-md mt-7 space-y-3">
-          <button
-            type="button"
-            onClick={() => openAuthModal('login')}
+          <Link
+            href={authPaths.login}
             className="w-full h-12 rounded-full bg-gradient-to-l from-purple-700 via-fuchsia-600 to-pink-500 text-white font-bold text-sm shadow-[0_12px_40px_rgba(192,38,211,0.35)] hover:brightness-110 transition flex items-center justify-center gap-2"
           >
-            <span>ورود / ثبت‌نام</span>
+            <span>ورود / شروع</span>
             <ChevronLeft className="w-4 h-4" />
-          </button>
+          </Link>
 
           <a
             href="#features"
@@ -92,26 +89,13 @@ export function WelcomeLanding() {
               </div>
             ))}
           </div>
-          <button
-            type="button"
-            onClick={() => openAuthModal('register_citizen')}
-            className="w-full mt-2 text-xs text-purple-300 hover:text-purple-200 font-bold py-2"
+          <Link
+            href={authPaths.lawyerRegister}
+            className="w-full mt-2 block text-center text-xs text-blue-300 hover:text-blue-200 font-bold py-2"
           >
-            همین حالا به‌عنوان شهروند ثبت‌نام کنید
-          </button>
-          <button
-            type="button"
-            onClick={() => openAuthModal('register_lawyer')}
-            className="w-full text-xs text-blue-300 hover:text-blue-200 font-bold py-1"
-          >
-            یا به‌عنوان وکیل / فریلنسر به شبکه بپیوندید
-          </button>
+            وکیل یا فریلنسر حقوقی هستید؟ درخواست عضویت
+          </Link>
         </section>
-
-        <footer className="mt-auto pt-10 flex items-center justify-center gap-2 text-[11px] text-muted">
-          <Shield className="w-3.5 h-3.5 text-purple-400" />
-          <span>امنیت شما، اولویت ماست</span>
-        </footer>
       </main>
     </div>
   );

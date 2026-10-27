@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { lawyerPaths } from '@/lib/navigation';
+import { useLawyerTab } from '@/hooks/useRouteTabs';
 import { useApp } from '@/context/AppContext';
 import {
   Briefcase,
@@ -32,8 +33,8 @@ import {
 import { FreelanceProject, Proposal } from '@/types';
 
 export const LawyerApp: React.FC = () => {
+  const lawyerActiveTab = useLawyerTab();
   const {
-    lawyerActiveTab,
     projects,
     proposals,
     addProposal,

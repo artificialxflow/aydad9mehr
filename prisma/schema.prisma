@@ -1,0 +1,338 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  phone        String   @unique
+  baleUsername String?
+  accountType  String   @default("USER")
+  role         String   @default("CITIZEN")
+  displayName  String?
+  nationalId   String?
+  avatarUrl    String?
+  isVerified   Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  otpCodes              OtpCode[]
+  trustedContacts       TrustedContact[]
+  emergencyEvents       EmergencyEvent[]
+  admin                 Admin?
+  consultantProfile     ConsultantProfile?
+  consultationRequests  ConsultationRequest[]
+  freelanceProjects     FreelanceProject[]
+  securitySettings      UserSecuritySettings?
+  appNotifications      AppNotification[]
+  safePlaceFavorites    SafePlaceFavorite[]
+}
+
+model UserSecuritySettings {
+  userId                String  @id
+  silentSos             Boolean @default(false)
+  autoRecordAudioOnSos  Boolean @default(true)
+  shakeSensorEnabled    Boolean @default(false)
+  pinLockEnabled        Boolean @default(false)
+  updatedAt             DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model ConsultantProfile {
+  id                   String    @id @default(cuid())
+  userId               String    @unique
+  providerKind         String
+  displayName          String
+  city                 String?
+  specialty            String
+  category             String
+  bio                  String?
+  ratePerMinute        Int?
+  consultPhone         String?
+  avatarUrl            String?
+  email                String?
+  barLicenseNumber     String?
+  hourlyRate           Int?
+  consultationFeeFlat  Int?
+  experienceYears      Int?
+  completedCasesCount  Int       @default(0)
+  specialties          String[]  @default([])
+  documentName         String?
+  rating               Float     @default(4.8)
+  reviewCount          Int       @default(0)
+  isOnline             Boolean   @default(false)
+  lastSeenAt           DateTime?
+  approvalStatus       String    @default("DRAFT")
+  rejectionReason      String?
+  submittedAt          DateTime?
+  reviewedAt           DateTime?
+  licenseDocumentUrl   String?
+  unsettledIncome      Int       @default(0)
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  user                 User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  consultationRequests ConsultationRequest[]
+  proposals            Proposal[]
+  walletTransactions   WalletTransaction[]
+
+  @@index([approvalStatus])
+  @@index([category])
+}
+
+model SiteSettings {
+  id                        String   @id @default("default")
+  supportPhone              String   @default("02182808066")
+  supportPhoneDisplay       String   @default("۰۲۱۸۲۸۰۸۰۶۶")
+  emergencyPhone            String   @default("02182808066")
+  policePhone               String   @default("110")
+  socialEmergencyPhone      String   @default("123")
+  aboutTitle                String   @default("درباره آیداد")
+  aboutContent              String   @default("آیداد سامانه هوشمند امنیت شخصی، هشدار اضطراری و دسترسی به مشاوره حقوقی و روانشناسی است.")
+  contactTitle              String   @default("تماس با ما")
+  contactContent            String   @default("برای پشتیبانی و مشاوره با شماره زیر تماس بگیرید.")
+  footerTagline             String?  @default("امنیت هوشمند برای شما")
+  smsGatewayActive          Boolean  @default(true)
+  aiSafetyAnalysisEnabled   Boolean  @default(true)
+  platformCommissionPercent Int      @default(12)
+  updatedAt                 DateTime @updatedAt
+}
+
+model OtpCode {
+  id        String   @id @default(cuid())
+  phone     String
+  codeHash  String
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user   User?   @relation(fields: [userId], references: [id])
+  userId String?
+}
+
+model TrustedContact {
+  id           String   @id @default(cuid())
+  userId       String
+  name         String
+  phone        String
+  baleUsername String?
+  relation     String
+  priority     Int      @default(1)
+  receiveSos   Boolean  @default(true)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user                   User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  emergencyNotifications EmergencyNotification[]
+
+  @@unique([userId, phone])
+  @@index([userId])
+  @@index([phone])
+}
+
+model EmergencyEvent {
+  id                     String    @id @default(cuid())
+  userId                 String
+  type                   String
+  typeLabelFa            String?
+  details                String?
+  severity               String?
+  location               Json?
+  status                 String    @default("ACTIVE")
+  imageUrl               String?
+  audioUrl               String?
+  videoUrl               String?
+  audioDurationSeconds   Int?
+  notifiedContactsCount  Int?
+  totalContactsCount     Int?
+  resolvedAt             DateTime?
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+
+  user                   User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  emergencyNotifications EmergencyNotification[]
+
+  @@index([userId])
+  @@index([createdAt])
+  @@index([status])
+}
+
+model EmergencyNotification {
+  id               String    @id @default(cuid())
+  eventId          String
+  contactId        String
+  notificationType String
+  status           String    @default("PENDING")
+  sentAt           DateTime?
+  errorMessage     String?
+  createdAt        DateTime  @default(now())
+
+  event   EmergencyEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  contact TrustedContact @relation(fields: [contactId], references: [id], onDelete: Cascade)
+
+  @@index([eventId])
+  @@index([contactId])
+  @@index([status])
+}
+
+model Admin {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  role        String   @default("ADMIN")
+  permissions Json?
+  createdAt   DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Post {
+  id              String   @id @default(cuid())
+  title           String
+  slug            String   @unique
+  content         String
+  excerpt         String?
+  coverImage      String?
+  category        String?  @default("عمومی")
+  author          String?
+  views           Int      @default(0)
+  readTimeMinutes Int?
+  published       Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([slug])
+  @@index([published])
+}
+
+model ConsultationRequest {
+  id                  String    @id @default(cuid())
+  userId              String
+  consultantProfileId String
+  subject             String
+  price               Int?
+  fee                 Int?
+  consultationType    String    @default("phone")
+  scheduledAt         DateTime?
+  notes               String?
+  status              String    @default("PENDING")
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  user       User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  consultant ConsultantProfile @relation(fields: [consultantProfileId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([consultantProfileId])
+  @@index([status])
+}
+
+model FreelanceProject {
+  id              String   @id @default(cuid())
+  clientUserId    String
+  title           String
+  description     String
+  category        String
+  budget          Int
+  deadline        DateTime?
+  status          String   @default("open")
+  urgency         String   @default("normal")
+  proposalsCount  Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  client    User       @relation(fields: [clientUserId], references: [id], onDelete: Cascade)
+  proposals Proposal[]
+
+  @@index([clientUserId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model Proposal {
+  id                  String   @id @default(cuid())
+  projectId           String
+  consultantProfileId String
+  price               Int
+  estimatedDays       Int
+  coverLetter         String
+  status              String   @default("pending")
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  project    FreelanceProject  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  consultant ConsultantProfile @relation(fields: [consultantProfileId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+  @@index([consultantProfileId])
+  @@index([status])
+}
+
+model WalletTransaction {
+  id                  String   @id @default(cuid())
+  consultantProfileId String
+  amount              Int
+  type                String
+  title               String
+  status              String   @default("pending")
+  iban                String?
+  createdAt           DateTime @default(now())
+
+  consultant ConsultantProfile @relation(fields: [consultantProfileId], references: [id], onDelete: Cascade)
+
+  @@index([consultantProfileId])
+  @@index([status])
+}
+
+model SafePlace {
+  id        String   @id @default(cuid())
+  name      String
+  category  String
+  latitude  Float
+  longitude Float
+  phone     String?
+  rating    Float    @default(4.5)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  favorites SafePlaceFavorite[]
+
+  @@index([isActive])
+  @@index([category])
+}
+
+model SafePlaceFavorite {
+  id          String   @id @default(cuid())
+  userId      String
+  safePlaceId String
+  createdAt   DateTime @default(now())
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  safePlace SafePlace @relation(fields: [safePlaceId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, safePlaceId])
+  @@index([userId])
+}
+
+model AppNotification {
+  id        String    @id @default(cuid())
+  userId    String
+  title     String
+  message   String
+  type      String
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([readAt])
+}

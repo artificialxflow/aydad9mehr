@@ -4,7 +4,6 @@ import { AppProvider } from '@/context/AppContext';
 import { ThemeProvider } from '@/context/ThemeContext';
 import { RouteSync } from '@/components/providers/RouteSync';
 import { SOSConfirmSheet } from '@/components/user/SOSConfirmSheet';
-import { AuthModal } from '@/components/auth/AuthModal';
 import { NewProjectModal } from '@/components/user/NewProjectModal';
 import { BookingConsultationModal } from '@/components/user/BookingConsultationModal';
 import { ToastContainer } from '@/components/common/ToastContainer';
@@ -23,7 +22,6 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
         <RouteSync />
         {children}
         <SOSConfirmSheet />
-        <AuthModal />
         <NewProjectModal />
         <BookingConsultationModal />
         <NotificationsDrawer />

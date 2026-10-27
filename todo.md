@@ -92,7 +92,7 @@
 - [x] `CitizenShell`, `Header`, `BottomNav`
 - [x] layoutهای lawyer/admin
 - [x] `WelcomeLanding`
-- [x] `AuthModal`
+- [x] صفحات `/auth` و `/auth/lawyer` (جایگزین مودال ورود)
 - [x] `ToastContainer`
 
 ### فاز T3 — شهروند + مودال‌ها
