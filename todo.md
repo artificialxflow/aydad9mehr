@@ -152,7 +152,7 @@
 ### E6 — QA
 
 - [x] تم روز/شب و `viewDeviceFrame` / z-index
-- [ ] `npm run build` بدون خطا
+- [x] `npm run build` بدون خطا
 
 ### E7 — خارج از اسکوپ (بعداً)
 

@@ -11,7 +11,7 @@ import {
   GraduationCap,
   VolumeX,
   FileWarning,
-  PersonRunning,
+  Footprints,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
@@ -37,7 +37,7 @@ const riskActions: ActionDef[] = [
 const otherActions: ActionDef[] = [
   { id: 'silent', label: 'هشدار بی‌صدا', icon: VolumeX, className: 'bg-purple-600/20 text-purple-300 border-purple-500/30' },
   { id: 'evidence', label: 'ثبت مدرک', icon: FileWarning, className: 'bg-surface-2 text-muted-2 border-border' },
-  { id: 'stalking', label: 'تعقیب می‌شوم', icon: PersonRunning, className: 'bg-blue-500/20 text-blue-300 border-blue-500/30' },
+  { id: 'stalking', label: 'تعقیب می‌شوم', icon: Footprints, className: 'bg-blue-500/20 text-blue-300 border-blue-500/30' },
 ];
 
 export const EmergencyQuickActions: React.FC = () => {
