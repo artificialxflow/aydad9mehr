@@ -1,25 +1,31 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { useApp } from '@/context/AppContext';
 import { fetchSessionUser } from '@/lib/auth/client';
 
 export function AuthBootstrap() {
-  const { applySessionFromApi } = useApp();
-  const ran = useRef(false);
+  const { applySessionFromApi, completeAuthHydration } = useApp();
 
   useEffect(() => {
-    if (ran.current) return;
-    ran.current = true;
+    let cancelled = false;
 
     fetchSessionUser()
       .then((user) => {
+        if (cancelled) return;
         if (user) applySessionFromApi(user);
       })
       .catch(() => {
         /* ignore */
+      })
+      .finally(() => {
+        if (!cancelled) completeAuthHydration();
       });
-  }, [applySessionFromApi]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [applySessionFromApi, completeAuthHydration]);
 
   return null;
 }

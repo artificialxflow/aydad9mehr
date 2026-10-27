@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import {
   User,
   UserRole,
@@ -121,6 +121,9 @@ interface AppContextType {
   updateUserRole: (userId: string, role: UserRole) => void;
   isAuthenticated: boolean;
   setIsAuthenticated: (val: boolean) => void;
+  /** false until GET /api/auth/me finishes on mount (avoid mock user overwriting session). */
+  authHydrated: boolean;
+  completeAuthHydration: () => void;
   applySessionFromApi: (user: ApiAuthUser) => void;
   clearSession: () => void;
   updateCurrentUserProfile: (name: string, phone: string, nationalId?: string) => void;
@@ -184,6 +187,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [currentUser, setCurrentUser] = useState<User>(initialUsers[1]); // Sara Mohammadi (citizen)
   const [currentRole, setCurrentRole] = useState<UserRole>('citizen');
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
+  const [authHydrated, setAuthHydrated] = useState(false);
+
+  const completeAuthHydration = useCallback(() => {
+    setAuthHydrated(true);
+  }, []);
   
   const [activeTab, setActiveTab] = useState<'home' | 'safety' | 'services' | 'cases' | 'profile'>('home');
   const [adminActiveTab, setAdminActiveTab] = useState<'dashboard' | 'events' | 'specialists' | 'freelance' | 'users' | 'blog' | 'settings'>('dashboard');
@@ -663,14 +671,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   };
 
-  const syncRoleFromRoute = (newRole: UserRole) => {
-    setCurrentRole(newRole);
-    if (!isAuthenticated) {
-      applyDemoUserForRole(newRole);
-    }
-  };
+  const syncRoleFromRoute = useCallback(
+    (newRole: UserRole) => {
+      setCurrentRole(newRole);
+      if (authHydrated && !isAuthenticated) {
+        applyDemoUserForRole(newRole);
+      }
+    },
+    [authHydrated, isAuthenticated, users],
+  );
 
-  const applySessionFromApi = (apiUser: ApiAuthUser) => {
+  const applySessionFromApi = useCallback((apiUser: ApiAuthUser) => {
     setIsAuthenticated(true);
     setCurrentUser(apiUserToContextUser(apiUser));
     setCurrentRole(apiUser.role);
@@ -679,18 +690,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       .catch(() => {
         /* keep empty or prior */
       });
-  };
+  }, []);
 
-  const clearSession = () => {
+  const clearSession = useCallback(() => {
     setIsAuthenticated(false);
     setCurrentUser(users.find((u) => u.role === 'citizen') || users[1]);
     setCurrentRole('citizen');
     setTrustedContacts(initialTrustedContacts);
-  };
+  }, [users]);
 
   const handleRoleChange = (newRole: UserRole) => {
     setCurrentRole(newRole);
-    applyDemoUserForRole(newRole);
+    if (!isAuthenticated) {
+      applyDemoUserForRole(newRole);
+    }
     if (newRole === 'admin') {
       showToast('ورود به پنل مدیریت آیداد', 'info');
     } else if (newRole === 'lawyer') {
@@ -750,6 +763,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         updateUserRole,
         isAuthenticated,
         setIsAuthenticated,
+        authHydrated,
+        completeAuthHydration,
         applySessionFromApi,
         clearSession,
         updateCurrentUserProfile,

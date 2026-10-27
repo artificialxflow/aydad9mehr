@@ -7,9 +7,10 @@ import { isPublicPath, parsePathname } from '@/lib/navigation';
 
 export function RouteSync() {
   const pathname = usePathname();
-  const { currentRole, syncRoleFromRoute } = useApp();
+  const { authHydrated, currentRole, syncRoleFromRoute } = useApp();
 
   useEffect(() => {
+    if (!authHydrated) return;
     if (isPublicPath(pathname)) return;
 
     const parsed = parsePathname(pathname);
@@ -18,8 +19,7 @@ export function RouteSync() {
     if (parsed.role !== currentRole) {
       syncRoleFromRoute(parsed.role);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- sync role from URL only
-  }, [pathname]);
+  }, [pathname, authHydrated, currentRole, syncRoleFromRoute]);
 
   return null;
 }

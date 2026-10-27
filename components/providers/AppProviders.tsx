@@ -20,8 +20,8 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
   return (
     <ThemeProvider>
       <AppProvider>
-        <RouteSync />
         <AuthBootstrap />
+        <RouteSync />
         {children}
         <SOSConfirmSheet />
         <NewProjectModal />
