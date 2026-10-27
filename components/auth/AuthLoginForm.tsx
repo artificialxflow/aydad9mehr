@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { ChevronLeft } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { authPaths } from '@/lib/navigation';
-import type { User } from '@/types';
+import { requestOtp, verifyOtp } from '@/lib/auth/client';
 import { useFinishAuth } from '@/components/auth/useFinishAuth';
 
 const inputClass =
@@ -13,45 +13,101 @@ const inputClass =
 
 const showDevQuickLogin = process.env.NODE_ENV === 'development';
 
+type Step = 'phone' | 'code';
+
 export function AuthLoginForm() {
   const finishAuth = useFinishAuth();
-  const { users, setCurrentUser, addUser, showToast } = useApp();
+  const { showToast } = useApp();
+  const [step, setStep] = useState<Step>('phone');
   const [loginPhone, setLoginPhone] = useState('');
   const [displayName, setDisplayName] = useState('');
+  const [otpCode, setOtpCode] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleRequestOtp = async (e: React.FormEvent) => {
     e.preventDefault();
     const phone = loginPhone.trim();
     if (!phone) {
       showToast('شماره موبایل را وارد کنید', 'danger');
       return;
     }
-
-    const existing = users.find((u) => u.phone === phone);
-    if (existing) {
-      setCurrentUser(existing);
-      showToast(`خوش آمدید، ${existing.name}`, 'success');
-      finishAuth(existing.role);
-      return;
+    setLoading(true);
+    try {
+      await requestOtp(phone);
+      showToast('کد تأیید ارسال شد', 'success');
+      setStep('code');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'خطا در ارسال کد', 'danger');
+    } finally {
+      setLoading(false);
     }
-
-    const name = displayName.trim() || 'کاربر جدید';
-    const newUser: User = {
-      id: `u-${Date.now()}`,
-      name,
-      phone,
-      role: 'citizen',
-      createdAt: 'امروز',
-      isVerified: true,
-    };
-    addUser(newUser);
-    setCurrentUser(newUser);
-    showToast('حساب شما ایجاد شد. خوش آمدید.', 'success');
-    finishAuth('citizen');
   };
 
+  const handleVerify = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      const user = await verifyOtp(loginPhone.trim(), otpCode.trim(), displayName.trim() || undefined);
+      showToast(`خوش آمدید، ${user.name}`, 'success');
+      finishAuth(user);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'خطا در تأیید کد', 'danger');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (step === 'code') {
+    return (
+      <form onSubmit={handleVerify} className="space-y-4">
+        <p className="text-xs text-muted-2 leading-6">
+          کد ارسال‌شده به <span className="font-mono text-foreground">{loginPhone}</span> را وارد کنید.
+        </p>
+        <div>
+          <label className="text-xs text-muted-2 block mb-1.5 font-medium">کد تأیید</label>
+          <input
+            type="text"
+            inputMode="numeric"
+            value={otpCode}
+            onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+            placeholder="۵ رقمی"
+            dir="ltr"
+            className={`${inputClass} font-mono text-center tracking-widest text-base`}
+            required
+            autoComplete="one-time-code"
+          />
+        </div>
+        <div>
+          <label className="text-xs text-muted-2 block mb-1.5 font-medium">نام (اگر بار اول است)</label>
+          <input
+            type="text"
+            value={displayName}
+            onChange={(e) => setDisplayName(e.target.value)}
+            placeholder="مثال: رویا رضایی"
+            className={inputClass}
+          />
+        </div>
+        <button
+          type="submit"
+          disabled={loading}
+          className="w-full h-12 rounded-full bg-gradient-to-l from-purple-700 via-fuchsia-600 to-pink-500 text-white text-sm font-bold disabled:opacity-60 flex items-center justify-center gap-2"
+        >
+          <span>{loading ? 'در حال بررسی…' : 'ورود'}</span>
+          <ChevronLeft className="w-4 h-4" />
+        </button>
+        <button
+          type="button"
+          className="w-full text-xs text-muted hover:text-foreground"
+          onClick={() => setStep('phone')}
+        >
+          تغییر شماره موبایل
+        </button>
+      </form>
+    );
+  }
+
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form onSubmit={handleRequestOtp} className="space-y-4">
       <div>
         <label className="text-xs text-muted-2 block mb-1.5 font-medium">شماره موبایل</label>
         <input
@@ -65,55 +121,25 @@ export function AuthLoginForm() {
           autoComplete="tel"
         />
         <p className="text-[10px] text-muted mt-1.5 leading-5">
-          اولین ورود با این شماره، ثبت‌نام شهروند است. کد تأیید (OTP) در نسخه بعدی فعال می‌شود.
+          کد یک‌بارمصرف پیامک می‌شود. اولین ورود، ثبت‌نام شهروند است.
         </p>
-      </div>
-
-      <div>
-        <label className="text-xs text-muted-2 block mb-1.5 font-medium">نام (فقط بار اول)</label>
-        <input
-          type="text"
-          value={displayName}
-          onChange={(e) => setDisplayName(e.target.value)}
-          placeholder="مثال: رویا رضایی"
-          className={inputClass}
-        />
       </div>
 
       {showDevQuickLogin && (
         <div className="p-3 rounded-2xl bg-background border border-dashed border-amber-500/30 text-xs">
           <span className="text-amber-200/90 block mb-2 font-medium">دمو توسعه (فقط local)</span>
-          <div className="grid grid-cols-3 gap-2 text-center text-[11px]">
-            <button
-              type="button"
-              onClick={() => setLoginPhone('09303209196')}
-              className="p-2 rounded-xl bg-purple-500/10 text-purple-300 border border-purple-500/20"
-            >
-              شهروند
-            </button>
-            <button
-              type="button"
-              onClick={() => setLoginPhone('09123542940')}
-              className="p-2 rounded-xl bg-blue-500/10 text-blue-300 border border-blue-500/20"
-            >
-              وکیل
-            </button>
-            <button
-              type="button"
-              onClick={() => setLoginPhone('09126723365')}
-              className="p-2 rounded-xl bg-emerald-500/10 text-emerald-300 border border-emerald-500/20"
-            >
-              مدیر
-            </button>
-          </div>
+          <p className="text-[10px] text-muted leading-5">
+            با <code className="text-amber-200">ENABLE_DEV_BYPASS=true</code> از کد master در env استفاده کنید.
+          </p>
         </div>
       )}
 
       <button
         type="submit"
-        className="w-full h-12 rounded-full bg-gradient-to-l from-purple-700 via-fuchsia-600 to-pink-500 text-white text-sm font-bold shadow-[0_12px_40px_rgba(192,38,211,0.3)] hover:brightness-110 transition flex items-center justify-center gap-2"
+        disabled={loading}
+        className="w-full h-12 rounded-full bg-gradient-to-l from-purple-700 via-fuchsia-600 to-pink-500 text-white text-sm font-bold disabled:opacity-60 flex items-center justify-center gap-2"
       >
-        <span>ادامه</span>
+        <span>{loading ? 'در حال ارسال…' : 'دریافت کد'}</span>
         <ChevronLeft className="w-4 h-4" />
       </button>
 

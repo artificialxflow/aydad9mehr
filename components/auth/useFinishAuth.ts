@@ -3,15 +3,14 @@
 import { useRouter } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
 import { roleHomePath } from '@/lib/navigation';
-import type { UserRole } from '@/types';
+import type { ApiAuthUser } from '@/lib/auth/user-map';
 
 export function useFinishAuth() {
   const router = useRouter();
-  const { setIsAuthenticated, syncRoleFromRoute } = useApp();
+  const { applySessionFromApi } = useApp();
 
-  return (role: UserRole) => {
-    setIsAuthenticated(true);
-    syncRoleFromRoute(role);
-    router.push(roleHomePath(role));
+  return (apiUser: ApiAuthUser) => {
+    applySessionFromApi(apiUser);
+    router.push(roleHomePath(apiUser.role));
   };
 }

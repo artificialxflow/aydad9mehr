@@ -16,6 +16,8 @@ import {
   ConsultationSession,
   WalletTransaction,
 } from '@/types';
+import type { ApiAuthUser } from '@/lib/auth/user-map';
+import { apiUserToContextUser } from '@/lib/auth/user-map';
 import {
   initialUsers,
   initialTrustedContacts,
@@ -112,6 +114,8 @@ interface AppContextType {
   updateUserRole: (userId: string, role: UserRole) => void;
   isAuthenticated: boolean;
   setIsAuthenticated: (val: boolean) => void;
+  applySessionFromApi: (user: ApiAuthUser) => void;
+  clearSession: () => void;
   updateCurrentUserProfile: (name: string, phone: string, nationalId?: string) => void;
   trustedContacts: TrustedContact[];
   addTrustedContact: (contact: Omit<TrustedContact, 'id'>) => void;
@@ -584,8 +588,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     showToast('تنظیمات سامانه با موفقیت ذخیره شد', 'success');
   };
 
-  const applyRoleState = (newRole: UserRole) => {
-    setCurrentRole(newRole);
+  const applyDemoUserForRole = (newRole: UserRole) => {
     if (newRole === 'admin') {
       setCurrentUser(users.find((u) => u.role === 'admin') || users[0]);
     } else if (newRole === 'lawyer') {
@@ -596,11 +599,27 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const syncRoleFromRoute = (newRole: UserRole) => {
-    applyRoleState(newRole);
+    setCurrentRole(newRole);
+    if (!isAuthenticated) {
+      applyDemoUserForRole(newRole);
+    }
+  };
+
+  const applySessionFromApi = (apiUser: ApiAuthUser) => {
+    setIsAuthenticated(true);
+    setCurrentUser(apiUserToContextUser(apiUser));
+    setCurrentRole(apiUser.role);
+  };
+
+  const clearSession = () => {
+    setIsAuthenticated(false);
+    setCurrentUser(users.find((u) => u.role === 'citizen') || users[1]);
+    setCurrentRole('citizen');
   };
 
   const handleRoleChange = (newRole: UserRole) => {
-    applyRoleState(newRole);
+    setCurrentRole(newRole);
+    applyDemoUserForRole(newRole);
     if (newRole === 'admin') {
       showToast('ورود به پنل مدیریت آیداد', 'info');
     } else if (newRole === 'lawyer') {
@@ -660,6 +679,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         updateUserRole,
         isAuthenticated,
         setIsAuthenticated,
+        applySessionFromApi,
+        clearSession,
         updateCurrentUserProfile,
         trustedContacts,
         addTrustedContact,

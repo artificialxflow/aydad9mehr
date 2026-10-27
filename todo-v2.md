@@ -67,22 +67,23 @@
 
 ## فاز B3 — پورت لایه مشترک از aydadpre
 
-- [ ] `lib/prisma.ts`
-- [ ] `lib/tabanSms.ts` (همان env)
+- [x] `lib/prisma.ts`
+- [x] `lib/tabanSms.ts` (همان env)
 - [ ] `lib/bale.ts`
-- [ ] `lib/auth/jwt.ts`, `otp.ts`, `server.ts` (cookie `aydad_token`)
+- [x] `lib/auth/jwt.ts`, `otp.ts`, `server.ts` (cookie `aydad_token`)
 - [ ] `lib/emergency/notify.ts`, `smsTemplates.ts`, `clientActions.ts`
-- [ ] `bcryptjs`, `jsonwebtoken` در dependencies
+- [x] `bcryptjs`, `jsonwebtoken` در dependencies
 
 ---
 
 ## فاز B4 — API احراز هویت
 
-- [ ] `POST /api/auth/request-otp`
-- [ ] `POST /api/auth/verify-otp`
-- [ ] `GET /api/auth/me`
-- [ ] `POST /api/auth/logout`
-- [ ] اتصال صفحات [`/auth`](app/(auth)/auth/page.tsx) و [`/auth/lawyer`](app/(auth)/auth/lawyer/page.tsx) به API OTP
+- [x] `POST /api/auth/request-otp`
+- [x] `POST /api/auth/verify-otp`
+- [x] `GET /api/auth/me`
+- [x] `POST /api/auth/logout`
+- [x] `POST /api/consultants/apply` (وکیل)
+- [x] اتصال صفحات [`/auth`](app/(auth)/auth/page.tsx) و [`/auth/lawyer`](app/(auth)/auth/lawyer/page.tsx) به API OTP
 
 ---
 
