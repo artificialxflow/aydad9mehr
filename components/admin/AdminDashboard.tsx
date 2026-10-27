@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { adminPaths } from '@/lib/navigation';
 import { useAdminTab } from '@/hooks/useRouteTabs';
+import { UserAvatar } from '@/components/common/UserAvatar';
 import { useApp } from '@/context/AppContext';
 import {
   EmergencyEvent,
@@ -553,10 +554,10 @@ export const AdminDashboard: React.FC = () => {
                     <div>
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex items-start gap-3">
-                          <img
+                          <UserAvatar
+                            name={sp.name}
                             src={sp.avatar}
-                            alt={sp.name}
-                            className="w-14 h-14 rounded-2xl object-cover border border-purple-500/30"
+                            className="w-14 h-14 rounded-2xl border border-purple-500/30"
                           />
                           <div>
                             <h4 className="text-sm font-bold text-foreground">{sp.name}</h4>
@@ -707,10 +708,10 @@ export const AdminDashboard: React.FC = () => {
                             className="bg-background p-3 rounded-xl border border-border flex items-center justify-between gap-3 text-xs"
                           >
                             <div className="flex items-center gap-2.5">
-                              <img
+                              <UserAvatar
+                                name={b.specialistName}
                                 src={b.specialistAvatar}
-                                alt={b.specialistName}
-                                className="w-8 h-8 rounded-lg object-cover"
+                                className="w-8 h-8 rounded-lg"
                               />
                               <div>
                                 <span className="text-foreground font-bold">{b.specialistName}</span>

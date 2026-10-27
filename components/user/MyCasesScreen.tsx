@@ -15,6 +15,7 @@ import {
   AlertCircle,
   ChevronLeft,
 } from 'lucide-react';
+import { UserAvatar } from '@/components/common/UserAvatar';
 
 export const MyCasesScreen: React.FC = () => {
   const {
@@ -130,10 +131,10 @@ export const MyCasesScreen: React.FC = () => {
                           className="bg-background p-3.5 rounded-2xl border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                         >
                           <div className="flex items-start gap-3">
-                            <img
+                            <UserAvatar
+                              name={prop.specialistName}
                               src={prop.specialistAvatar}
-                              alt={prop.specialistName}
-                              className="w-10 h-10 rounded-xl object-cover border border-border"
+                              className="w-10 h-10 rounded-xl border border-border"
                             />
                             <div className="text-right">
                               <div className="flex items-center gap-2">
@@ -197,10 +198,10 @@ export const MyCasesScreen: React.FC = () => {
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-start gap-3">
-                  <img
+                  <UserAvatar
+                    name={prop.specialistName}
                     src={prop.specialistAvatar}
-                    alt={prop.specialistName}
-                    className="w-12 h-12 rounded-2xl object-cover border border-purple-500/30"
+                    className="w-12 h-12 rounded-2xl border border-purple-500/30"
                   />
                   <div>
                     <h3 className="text-sm font-bold text-foreground">{prop.specialistName}</h3>

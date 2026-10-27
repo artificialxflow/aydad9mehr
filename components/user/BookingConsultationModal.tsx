@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useApp } from '@/context/AppContext';
 import { Specialist } from '@/types';
+import { UserAvatar } from '@/components/common/UserAvatar';
 import {
   Phone,
   Video,
@@ -61,10 +62,10 @@ export const BookingConsultationModal: React.FC = () => {
           <form onSubmit={handleConfirm} className="space-y-4">
             {/* Lawyer Quick Strip */}
             <div className="bg-background rounded-2xl p-3 border border-border flex items-center gap-3">
-              <img
+              <UserAvatar
+                name={lawyer.name}
                 src={lawyer.avatar}
-                alt={lawyer.name}
-                className="w-12 h-12 rounded-xl object-cover border border-purple-500/30"
+                className="w-12 h-12 rounded-xl border border-purple-500/30"
               />
               <div className="text-right">
                 <div className="flex items-center gap-1.5">

@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useApp } from '@/context/AppContext';
 import { ShieldAlert, CheckCircle2, Signal, BatteryFull } from 'lucide-react';
+import { AppImage } from '@/components/common/AppImage';
 
 const HOLD_MS = 3000;
 const TICK_MS = 100;
@@ -124,10 +125,11 @@ export const CitizenSOSHero: React.FC = () => {
       </div>
 
       <div className="absolute inset-0 bg-gradient-to-l from-elevated via-surface/90 to-transparent z-10 pointer-events-none" />
-      <img
+      <AppImage
         src="/images/aydad_woman_hero_1790625713591.jpg"
-        alt="Safety Hero"
+        alt=""
         className="absolute left-0 top-0 bottom-0 w-44 object-cover object-center opacity-40 mix-blend-luminosity filter contrast-125 pointer-events-none"
+        fallbackSrc="/images/default-avatar.svg"
       />
 
       <div className="relative z-20">

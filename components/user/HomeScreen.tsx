@@ -26,6 +26,7 @@ import { CarDangerCard } from './CarDangerCard';
 import { EmergencyQuickActions } from './EmergencyQuickActions';
 import { EmergencyContactsStrip } from './EmergencyContactsStrip';
 import { SafePlacesSection } from './SafePlacesSection';
+import { UserAvatar } from '@/components/common/UserAvatar';
 
 export const HomeScreen: React.FC = () => {
   const router = useRouter();
@@ -41,6 +42,7 @@ export const HomeScreen: React.FC = () => {
     setServiceDetailModalOpen,
     showToast,
     setPersonalInfoModalOpen,
+    currentUser,
   } = useApp();
 
   const [isAiDrawerOpen, setIsAiDrawerOpen] = useState(false);
@@ -93,12 +95,12 @@ export const HomeScreen: React.FC = () => {
           <button
             type="button"
             onClick={() => setPersonalInfoModalOpen(true)}
-            className="w-9 h-9 rounded-2xl overflow-hidden border border-purple-500/30 flex items-center justify-center bg-purple-900/30"
+            className="rounded-2xl border border-purple-500/30"
           >
-            <img
-              src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=150&q=80"
-              alt="پروفایل"
-              className="w-full h-full object-cover"
+            <UserAvatar
+              name={currentUser.name}
+              src={currentUser.avatar}
+              className="w-9 h-9 rounded-2xl"
             />
           </button>
         </div>
@@ -245,7 +247,11 @@ export const HomeScreen: React.FC = () => {
               {specialists.slice(0, 1).map((lawyer) => (
                 <div key={lawyer.id} className="bg-elevated rounded-2xl p-3 border border-border flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <img src={lawyer.avatar} alt={lawyer.name} className="w-10 h-10 rounded-xl object-cover" />
+                    <UserAvatar
+                      name={lawyer.name}
+                      src={lawyer.avatar}
+                      className="w-10 h-10 rounded-xl"
+                    />
                     <div className="min-w-0">
                       <span className="text-xs font-bold text-foreground block truncate">{lawyer.name}</span>
                       <span className="text-[10px] text-muted block truncate">{lawyer.title}</span>

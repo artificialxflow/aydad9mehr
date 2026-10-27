@@ -3,6 +3,8 @@
 import React, { useState } from 'react';
 import { useApp } from '@/context/AppContext';
 import { Specialist, FreelanceProject } from '@/types';
+import { UserAvatar } from '@/components/common/UserAvatar';
+import { AppImage } from '@/components/common/AppImage';
 import {
   Scale,
   Briefcase,
@@ -164,10 +166,11 @@ export const FreelanceLawyersScreen: React.FC = () => {
           </p>
         </div>
 
-        <img
+        <AppImage
           src="/images/aydad_woman_hero_1790625713591.jpg"
-          alt="Banner"
-          className="absolute left-0 top-0 bottom-0 w-36 object-cover object-center opacity-30 mix-blend-luminosity filter contrast-125"
+          alt=""
+          className="absolute left-0 top-0 bottom-0 w-36 object-cover object-center opacity-30 mix-blend-luminosity filter contrast-125 pointer-events-none"
+          fallbackSrc="/images/default-avatar.svg"
         />
       </div>
 
@@ -283,10 +286,10 @@ export const FreelanceLawyersScreen: React.FC = () => {
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-start gap-3">
-                    <img
+                    <UserAvatar
+                      name={lawyer.name}
                       src={lawyer.avatar}
-                      alt={lawyer.name}
-                      className="w-13 h-13 rounded-2xl object-cover border border-purple-500/30 flex-shrink-0"
+                      className="w-13 h-13 rounded-2xl border border-purple-500/30"
                     />
                     <div>
                       <div className="flex items-center gap-1.5 flex-wrap">

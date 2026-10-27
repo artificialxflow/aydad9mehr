@@ -31,6 +31,7 @@ import {
   HelpCircle,
 } from 'lucide-react';
 import { FreelanceProject, Proposal } from '@/types';
+import { UserAvatar } from '@/components/common/UserAvatar';
 
 export const LawyerApp: React.FC = () => {
   const lawyerActiveTab = useLawyerTab();
@@ -112,10 +113,10 @@ export const LawyerApp: React.FC = () => {
       <div className="bg-surface border-b border-purple-500/20 px-4 py-3 sticky top-[57px] z-30 shadow-md">
         <div className="max-w-xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <img
+            <UserAvatar
+              name={currentLawyer.name}
               src={currentLawyer.avatar}
-              alt={currentLawyer.name}
-              className="w-10 h-10 rounded-2xl object-cover border-2 border-purple-500/40"
+              className="w-10 h-10 rounded-2xl border-2 border-purple-500/40"
             />
             <div>
               <div className="flex items-center gap-1.5">

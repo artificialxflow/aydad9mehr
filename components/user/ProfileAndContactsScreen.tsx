@@ -6,6 +6,7 @@ import { roleHomePath } from '@/lib/navigation';
 import type { UserRole } from '@/types';
 import { useApp } from '@/context/AppContext';
 import { ThemeToggle } from '@/components/common/ThemeToggle';
+import { UserAvatar } from '@/components/common/UserAvatar';
 import {
   ChevronLeft,
   ChevronRight,
@@ -87,10 +88,11 @@ export const ProfileAndContactsScreen: React.FC = () => {
       {/* User Avatar & Info matching Screen 9 */}
       <div className="flex flex-col items-center justify-center py-2 text-center">
         <div className="relative w-20 h-20 rounded-full p-1 bg-gradient-to-tr from-purple-600 via-pink-500 to-purple-400 shadow-xl shadow-purple-950/50 mb-2">
-          <img
-            src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=300&q=80"
-            alt={currentUser.name}
-            className="w-full h-full rounded-full object-cover"
+          <UserAvatar
+            name={currentUser.name}
+            src={currentUser.avatar}
+            className="w-full h-full rounded-full"
+            fallbackClassName="w-full h-full rounded-full flex items-center justify-center bg-gradient-to-br from-purple-700 to-fuchsia-600 text-white text-2xl font-black"
           />
         </div>
         <h3 className="text-base font-black text-foreground">{currentUser.name}</h3>
