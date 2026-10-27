@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Shield, LayoutGrid, FileText, User } from 'lucide-react';
+import { Home, LayoutGrid, FileText, User } from 'lucide-react';
+import { useApp } from '@/context/AppContext';
 import { citizenPaths, type CitizenTab } from '@/lib/navigation';
 
 interface BottomNavProps {
@@ -11,7 +12,6 @@ interface BottomNavProps {
 
 const navItems: { id: CitizenTab; label: string; icon: typeof Home; href: string }[] = [
   { id: 'home', label: 'خانه', icon: Home, href: citizenPaths.home },
-  { id: 'safety', label: 'امنیت', icon: Shield, href: citizenPaths.safety },
   { id: 'services', label: 'خدمات', icon: LayoutGrid, href: citizenPaths.services },
   { id: 'cases', label: 'پرونده‌ها', icon: FileText, href: citizenPaths.cases },
   { id: 'profile', label: 'پروفایل', icon: User, href: citizenPaths.profile },
@@ -19,6 +19,11 @@ const navItems: { id: CitizenTab; label: string; icon: typeof Home; href: string
 
 export function BottomNav({ isInsideFrame = false }: BottomNavProps) {
   const pathname = usePathname();
+  const { isSOSActive } = useApp();
+
+  if (isSOSActive) {
+    return null;
+  }
 
   return (
     <nav
@@ -26,11 +31,13 @@ export function BottomNav({ isInsideFrame = false }: BottomNavProps) {
         isInsideFrame ? 'relative w-full' : 'fixed bottom-0 left-0 right-0 z-40'
       } bg-elevated/95 backdrop-blur-xl border-t border-purple-500/15 px-3 py-1.5 shadow-2xl safe-area-bottom`}
     >
-      <div className="max-w-md mx-auto grid grid-cols-5 items-center h-16">
+      <div className="max-w-md mx-auto grid grid-cols-4 items-center h-16">
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive =
-            pathname === item.href || pathname.startsWith(`${item.href}/`);
+            item.id === 'home'
+              ? pathname === citizenPaths.home || pathname === citizenPaths.safety
+              : pathname === item.href || pathname.startsWith(`${item.href}/`);
 
           return (
             <Link

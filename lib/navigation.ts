@@ -68,6 +68,10 @@ export function parsePathname(pathname: string): {
     return { role: "lawyer", lawyerTab: entry?.[0] ?? "cases" };
   }
 
+  if (pathname === citizenPaths.safety) {
+    return { role: "citizen", citizenTab: "home" };
+  }
+
   const entry = (Object.entries(citizenPaths) as [CitizenTab, string][]).find(
     ([, path]) => path === pathname
   );

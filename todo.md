@@ -159,3 +159,11 @@
 - [ ] پورت API اضطراری از `aydadpre`
 - [ ] صفحه `request-status`
 - [ ] PWA install + badge مخاطبین در هدر
+
+## فاز ۱۰ — داشبورد یک‌صفحه شهروند (اضطرار بدون ناوبری)
+
+- [x] ادغام اقدامات اضطراری در `/home` (SOS، toggles، گرید، تماس، مکان امن)
+- [x] حذف تب «امنیت» از bottom nav؛ `/safety` → redirect به `/home#emergency`
+- [x] مخفی شدن bottom nav هنگام SOS فعال
+- [x] بخش جمع‌شونده «سایر خدمات» برای AI، وکیل، خدمات غیرفوری
+- [x] `npm run build` بدون خطا
