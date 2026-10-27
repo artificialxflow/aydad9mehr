@@ -4,7 +4,6 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
 import {
-  ShieldAlert,
   Bell,
   MapPin,
   PhoneCall,
@@ -24,11 +23,11 @@ import {
 } from 'lucide-react';
 import { AIAssistantDrawer } from './AIAssistantDrawer';
 import { DangerReportModal } from './DangerReportModal';
+import { CitizenSOSHero } from './CitizenSOSHero';
 
 export const HomeScreen: React.FC = () => {
   const router = useRouter();
   const {
-    triggerSOS,
     isLiveLocationActive,
     toggleLiveLocation,
     specialists,
@@ -88,39 +87,15 @@ export const HomeScreen: React.FC = () => {
         </div>
       </div>
 
-      {/* Hero Card matching Screen 2 (Night city background with glowing red SOS trigger) */}
-      <div className="relative rounded-[32px] overflow-hidden border border-purple-500/20 shadow-2xl bg-surface p-5 text-right">
-        {/* Ambient background glow and woman image overlay */}
-        <div className="absolute inset-0 bg-gradient-to-l from-elevated via-surface/90 to-transparent z-10" />
-        <img
-          src="/images/aydad_woman_hero_1790625713591.jpg"
-          alt="Safety Hero"
-          className="absolute left-0 top-0 bottom-0 w-44 object-cover object-center opacity-40 mix-blend-luminosity filter contrast-125"
-        />
+      <CitizenSOSHero />
 
-        <div className="relative z-20 flex items-center justify-between">
-          <div className="max-w-[210px]">
-            <span className="text-[11px] font-bold text-red-400 bg-red-500/10 px-2.5 py-0.5 rounded-full border border-red-500/20 inline-block mb-1.5">
-              وضعیت اضطراری
-            </span>
-            <h2 className="text-xl font-black text-foreground leading-tight">
-              کمک فوری در مواقع خطر
-            </h2>
-            <p className="text-xs text-muted mt-1 font-medium">
-              دکمه SOS را فشار دهید
-            </p>
-          </div>
-
-          {/* Glowing Circular SOS Button matching Screen 2 */}
-          <button
-            onClick={triggerSOS}
-            className="w-20 h-20 rounded-full bg-gradient-to-tr from-[#FF003D] via-[#FF2E55] to-[#FF5B5B] shadow-[0_0_30px_rgba(255,0,61,0.6)] flex flex-col items-center justify-center text-white active:scale-90 transition-transform animate-pulse-sos flex-shrink-0"
-          >
-            <ShieldAlert className="w-5 h-5 text-foreground mb-0.5" />
-            <span className="text-xs font-black tracking-widest">SOS</span>
-          </button>
-        </div>
-      </div>
+      <button
+        type="button"
+        onClick={() => router.push('/safety')}
+        className="w-full py-2.5 rounded-2xl border border-red-500/25 bg-red-500/5 text-red-400 text-xs font-bold hover:bg-red-500/10 transition-colors"
+      >
+        همه اقدامات اضطراری
+      </button>
 
       {/* 3 Quick Action Cards Row matching Screen 2 */}
       <div className="grid grid-cols-3 gap-2.5">

@@ -29,6 +29,8 @@ import {
   initialWalletTransactions,
 } from '@/data/mockData';
 
+export type SosPhase = 'idle' | 'holding' | 'dispatched';
+
 interface ToastState {
   id: number;
   message: string;
@@ -66,16 +68,28 @@ interface AppContextType {
   uploadCaseDocument: (projectId: string, fileName: string) => void;
 
   // Emergency & Safety toggles
+  sosPhase: SosPhase;
   isSOSActive: boolean;
   setIsSOSActive: (val: boolean) => void;
+  beginSOSHold: () => void;
+  cancelSOSHold: () => void;
+  commitSOS: () => void;
   triggerSOS: () => void;
   cancelSOS: () => void;
+  sosConfirmSheetOpen: boolean;
+  setSosConfirmSheetOpen: (val: boolean) => void;
+  dismissSosConfirmSheet: () => void;
+  silentSOS: boolean;
+  setSilentSOS: (val: boolean) => void;
+  autoRecordAudioOnSOS: boolean;
+  setAutoRecordAudioOnSOS: (val: boolean) => void;
   isRecordingSecretAudio: boolean;
   toggleSecretAudio: () => void;
   isLiveLocationActive: boolean;
   toggleLiveLocation: () => void;
   isCarDangerActive: boolean;
   toggleCarDanger: () => void;
+  reportCarDanger: (mode: 'accident' | 'threat') => void;
   isShakeSensorActive: boolean;
   toggleShakeSensor: () => void;
   safetyScore: number;
@@ -173,7 +187,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [walletTransactions, setWalletTransactions] = useState<WalletTransaction[]>(initialWalletTransactions);
   const [lawyerAvailability, setLawyerAvailability] = useState<boolean>(true);
   
+  const [sosPhase, setSosPhase] = useState<SosPhase>('idle');
   const [isSOSActive, setIsSOSActive] = useState<boolean>(false);
+  const [sosConfirmSheetOpen, setSosConfirmSheetOpen] = useState<boolean>(false);
+  const [silentSOS, setSilentSOS] = useState<boolean>(false);
+  const [autoRecordAudioOnSOS, setAutoRecordAudioOnSOS] = useState<boolean>(true);
   const [isRecordingSecretAudio, setIsRecordingSecretAudio] = useState<boolean>(false);
   const [isLiveLocationActive, setIsLiveLocationActive] = useState<boolean>(true);
   const [isCarDangerActive, setIsCarDangerActive] = useState<boolean>(false);
@@ -309,14 +327,51 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }, 4000);
   };
 
-  const triggerSOS = () => {
+  const beginSOSHold = () => {
+    if (sosPhase === 'dispatched') return;
+    setSosPhase('holding');
+  };
+
+  const cancelSOSHold = () => {
+    if (sosPhase === 'holding') {
+      setSosPhase('idle');
+    }
+  };
+
+  const commitSOS = () => {
+    if (sosPhase === 'dispatched') return;
+    setSosPhase('dispatched');
     setIsSOSActive(true);
     addEmergencyEvent('SOS', 'هشدار اضطراری (SOS)', 'دکمه اضطراری سرخ توسط کاربر فشرده شد', 'critical');
-    showToast('هشدار اضطراری فعال شد! پیامک به مخاطبین امن در حال ارسال است', 'danger');
+    if (!silentSOS) {
+      showToast('هشدار اضطراری فعال شد! پیامک به مخاطبین امن در حال ارسال است', 'danger');
+    } else {
+      showToast('هشدار بی‌صدا ارسال شد؛ مخاطبین امن مطلع شدند', 'info');
+    }
+    if (autoRecordAudioOnSOS && !isRecordingSecretAudio) {
+      setIsRecordingSecretAudio(true);
+      addEmergencyEvent(
+        'AUDIO',
+        'ضبط مخفی صدا',
+        'شروع خودکار ضبط صوت پس از فعال‌سازی SOS',
+        'high'
+      );
+    }
+    setSosConfirmSheetOpen(true);
+  };
+
+  const triggerSOS = () => {
+    commitSOS();
+  };
+
+  const dismissSosConfirmSheet = () => {
+    setSosConfirmSheetOpen(false);
   };
 
   const cancelSOS = () => {
+    setSosPhase('idle');
     setIsSOSActive(false);
+    setSosConfirmSheetOpen(false);
     showToast('هشدار SOS متوقف شد', 'info');
   };
 
@@ -351,6 +406,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     } else {
       showToast('حالت خطر در خودرو غیرفعال شد', 'info');
     }
+  };
+
+  const reportCarDanger = (mode: 'accident' | 'threat') => {
+    setIsCarDangerActive(true);
+    const label =
+      mode === 'accident'
+        ? 'گزارش تصادف / سانحه در خودرو'
+        : 'گزارش تهدید در خودرو / تاکسی';
+    addEmergencyEvent('THREAT', 'هشدار خطر در خودرو / تاکسی', label, 'critical');
+    showToast('وضعیت اضطراری خودرو ثبت شد؛ موقعیت و مسیر در حال ارسال است', 'danger');
   };
 
   const toggleShakeSensor = () => {
@@ -560,16 +625,28 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setActiveTab,
         adminActiveTab,
         setAdminActiveTab,
+        sosPhase,
         isSOSActive,
         setIsSOSActive,
+        beginSOSHold,
+        cancelSOSHold,
+        commitSOS,
         triggerSOS,
         cancelSOS,
+        sosConfirmSheetOpen,
+        setSosConfirmSheetOpen,
+        dismissSosConfirmSheet,
+        silentSOS,
+        setSilentSOS,
+        autoRecordAudioOnSOS,
+        setAutoRecordAudioOnSOS,
         isRecordingSecretAudio,
         toggleSecretAudio,
         isLiveLocationActive,
         toggleLiveLocation,
         isCarDangerActive,
         toggleCarDanger,
+        reportCarDanger,
         isShakeSensorActive,
         toggleShakeSensor,
         safetyScore,

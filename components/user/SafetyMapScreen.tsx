@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
 import {
   MapPin,
@@ -20,14 +21,17 @@ import {
   CheckCircle,
 } from 'lucide-react';
 import { DangerReportModal } from './DangerReportModal';
+import { EmergencyQuickActions } from './EmergencyQuickActions';
+import { CarDangerCard } from './CarDangerCard';
+import { EmergencyContactsStrip } from './EmergencyContactsStrip';
 
 export const SafetyMapScreen: React.FC = () => {
+  const router = useRouter();
   const {
     isLiveLocationActive,
     toggleLiveLocation,
     isRecordingSecretAudio,
     toggleSecretAudio,
-    triggerSOS,
     showToast,
   } = useApp();
 
@@ -109,6 +113,10 @@ export const SafetyMapScreen: React.FC = () => {
       {/* ======================================================= */}
       {activeTabMode === 'menu' && (
         <div className="space-y-3.5 animate-in fade-in duration-200">
+          <EmergencyQuickActions />
+
+          <CarDangerCard />
+
           {/* Purple Gradient Banner matching Screen 4 */}
           <div className="rounded-3xl p-5 bg-gradient-to-r from-purple-800 via-indigo-800 to-purple-900 border border-purple-400/30 shadow-xl flex items-center justify-between">
             <div className="max-w-[240px]">
@@ -214,7 +222,10 @@ export const SafetyMapScreen: React.FC = () => {
 
             {/* 5. تماس اضطراری */}
             <button
-              onClick={triggerSOS}
+              onClick={() => {
+                showToast('دکمه SOS را در صفحه خانه ۳ ثانیه نگه دارید', 'info');
+                router.push('/home');
+              }}
               className="w-full p-4 rounded-2xl bg-surface hover:bg-surface-2 border border-border flex items-center justify-between transition-colors text-right"
             >
               <div className="flex items-center gap-3.5">
@@ -222,13 +233,15 @@ export const SafetyMapScreen: React.FC = () => {
                   <PhoneCall className="w-5 h-5" />
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold text-foreground">تماس اضطراری</h4>
-                  <p className="text-xs text-muted mt-0.5">دسترسی سریع به شماره‌های ضروری (SOS)</p>
+                  <h4 className="text-sm font-bold text-foreground">کمک فوری (SOS)</h4>
+                  <p className="text-xs text-muted mt-0.5">فعال‌سازی از صفحه خانه با لمس طولانی</p>
                 </div>
               </div>
               <ChevronLeft className="w-5 h-5 text-muted" />
             </button>
           </div>
+
+          <EmergencyContactsStrip />
         </div>
       )}
 

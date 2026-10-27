@@ -114,3 +114,48 @@
 - [ ] Auth / middleware واقعی
 - [ ] Gemini واقعی
 - [ ] Persistence
+
+## فاز ۹ — SOS یک‌مرحله + parity ظاهری aydadpre
+
+هدف: لمس طولانی ۳ ثانیه روی خانه، bottom sheet تأیید، اقدامات اضطراری در تب امنیت (mock).
+
+### E1 — Context و state ماشین SOS
+
+- [x] `sosPhase` و `beginSOSHold` / `cancelSOSHold` / `commitSOS` / `cancelSOS`
+- [x] `silentSOS` و `autoRecordAudioOnSOS` در Context
+- [x] `commitSOS`: رویداد، toast، ضبط خودکار در صورت تنظیم
+- [x] `sosConfirmSheetOpen` + `setSosConfirmSheetOpen` / `dismissSosConfirmSheet`
+
+### E2 — CitizenSOSHero روی خانه
+
+- [x] کامپوننت `CitizenSOSHero.tsx` (hold ۳ث + progress)
+- [x] نوار GPS / باطری
+- [x] حالت dispatched روی کارت هیرو
+- [x] یکپارچه‌سازی `HomeScreen` + CTA «همه اقدامات اضطراری» → `/safety`
+
+### E3 — SOSConfirmSheet
+
+- [x] refactor `SOSModal` → bottom sheet (بدون countdown دوم)
+- [x] به‌روزرسانی `AppProviders`
+
+### E4 — تب امنیت (parity)
+
+- [x] `EmergencyQuickActions.tsx` (لوکیشن، مدیا، پرریسک، سایر)
+- [x] `CarDangerCard.tsx`
+- [x] `EmergencyContactsStrip.tsx`
+- [x] به‌روزرسانی `SafetyMapScreen` (حذف `triggerSOS` از ردیف تماس)
+
+### E5 — تنظیمات امنیت
+
+- [x] `SecuritySettingsModal` متصل به Context برای silent / auto-record
+
+### E6 — QA
+
+- [x] تم روز/شب و `viewDeviceFrame` / z-index
+- [ ] `npm run build` بدون خطا
+
+### E7 — خارج از اسکوپ (بعداً)
+
+- [ ] پورت API اضطراری از `aydadpre`
+- [ ] صفحه `request-status`
+- [ ] PWA install + badge مخاطبین در هدر

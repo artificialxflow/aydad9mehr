@@ -10,11 +10,12 @@ export const SecuritySettingsModal: React.FC = () => {
     setSecuritySettingsModalOpen,
     isShakeSensorActive,
     toggleShakeSensor,
+    silentSOS,
+    setSilentSOS,
+    autoRecordAudioOnSOS,
+    setAutoRecordAudioOnSOS,
     showToast,
   } = useApp();
-
-  const [autoRecordAudio, setAutoRecordAudio] = useState(true);
-  const [silentSOS, setSilentSOS] = useState(false);
   const [pinLock, setPinLock] = useState(false);
   const [sensitivity, setSensitivity] = useState(3);
 
@@ -62,9 +63,9 @@ export const SecuritySettingsModal: React.FC = () => {
               <span className="text-[10px] text-muted block mt-0.5">شروع خودکار ضبط صدای محیط به مدت ۲ دقیقه</span>
             </div>
             <button
-              onClick={() => setAutoRecordAudio(!autoRecordAudio)}
+              onClick={() => setAutoRecordAudioOnSOS(!autoRecordAudioOnSOS)}
               className={`w-10 h-5 rounded-full transition-colors flex items-center p-0.5 ${
-                autoRecordAudio ? 'bg-purple-600 justify-start' : 'bg-surface-2 justify-end'
+                autoRecordAudioOnSOS ? 'bg-purple-600 justify-start' : 'bg-surface-2 justify-end'
               }`}
             >
               <div className="w-4 h-4 rounded-full bg-white shadow-sm" />
