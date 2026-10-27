@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { Shield, ChevronRight } from 'lucide-react';
+import { AuthPageGuard } from '@/components/auth/AuthPageGuard';
 
 type AuthShellProps = {
   title: string;
@@ -33,7 +34,7 @@ export function AuthShell({ title, subtitle, children }: AuthShellProps) {
         <div className="w-full max-w-md bg-surface rounded-[1.75rem] p-5 sm:p-6 border border-purple-500/25 shadow-[0_30px_80px_rgba(0,0,0,0.45)] text-right">
           <h1 className="text-lg font-bold text-foreground mb-1">{title}</h1>
           <p className="text-xs text-muted-2 mb-5 leading-6">{subtitle}</p>
-          {children}
+          <AuthPageGuard>{children}</AuthPageGuard>
         </div>
       </main>
     </div>

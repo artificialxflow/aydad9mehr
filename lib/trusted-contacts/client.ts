@@ -26,10 +26,12 @@ export function apiContactToUi(c: ApiTrustedContact): TrustedContact {
   const rel = RELATIONS.includes(c.relation as TrustedContact["relationship"])
     ? (c.relation as TrustedContact["relationship"])
     : "سایر";
+  const bale = String(c.baleUsername || "").trim();
   return {
     id: c.id,
     name: c.name,
     phone: c.phone,
+    baleChatId: bale || null,
     relationship: rel,
     priority: c.priority,
     receiveSOS: c.receiveSos && c.isActive,
@@ -59,6 +61,7 @@ export async function createTrustedContactApi(
     body: JSON.stringify({
       name: contact.name,
       phone: contact.phone,
+      baleUsername: contact.baleChatId?.trim() || undefined,
       relation: contact.relationship,
       receiveSos: contact.receiveSOS,
       priority: contact.priority,
@@ -87,4 +90,33 @@ export async function toggleTrustedContactSosApi(
   if (!res.ok) throw new Error(await parseError(res));
   const data = (await res.json()) as { contact: ApiTrustedContact };
   return apiContactToUi(data.contact);
+}
+
+export async function alertTrustedContactApi(contactId: string): Promise<void> {
+  const loc = await new Promise<GeolocationPosition | null>((resolve) => {
+    if (!("geolocation" in navigator)) {
+      resolve(null);
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (p) => resolve(p),
+      () => resolve(null),
+      { timeout: 8000 },
+    );
+  });
+
+  const body: Record<string, unknown> = { type: "SILENT" };
+  if (loc) {
+    body.latitude = loc.coords.latitude;
+    body.longitude = loc.coords.longitude;
+    body.accuracy = loc.coords.accuracy;
+  }
+
+  const res = await fetch(`/api/trusted-contacts/${contactId}/alert`, {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error(await parseError(res));
 }

@@ -19,7 +19,9 @@ Cursor (کد) → git push → Runflare deploy → prisma migrate deploy (یا d
 | Migration | ترجیحاً فولدر `prisma/migrations` در git + `migrate deploy` روی shell سرور |
 | QA | پرامپت Copilot انتهای هر **بخش** — اسکرین‌شات + `qa-reports/part-N-YYYY-MM-DD.md` (قالب: [qa-reports/TEMPLATE.md](qa-reports/TEMPLATE.md)) |
 
-**وضعیت کلی (خط پایه):** B0، B1، B4 انجام شده؛ B3 نیمه‌کاره؛ B2 و بخش‌های ۱–۳ باز؛ UI هنوز عمدتاً [data/mockData.ts](data/mockData.ts) + [context/AppContext.tsx](context/AppContext.tsx).
+**وضعیت کلی (خط پایه):** B0، B1، B3، B4 انجام شده؛ B2 باز (migration در git)؛ **بخش ۱ — بک‌اند emergency/Bale** در repo ✅؛ **بخش ۱ — UI/راهنمای بله و webhook** باز؛ بخش ۲–۳ باز. UI هنوز بخشی از [data/mockData.ts](data/mockData.ts) + [context/AppContext.tsx](context/AppContext.tsx) (mock برای مهمان).
+
+**تازه در کد (قبل از deploy):** ماندن لاگین بعد از رفرش (`authHydrated`، `AuthBootstrap` قبل از `RouteSync`)؛ ریدایرکت `/citizen` → `/home` در [next.config.ts](next.config.ts).
 
 ---
 
@@ -92,6 +94,9 @@ Cursor (کد) → git push → Runflare deploy → prisma migrate deploy (یا d
 - [x] `POST /api/auth/request-otp`, `verify-otp`, `GET /api/auth/me`, `POST /api/auth/logout`
 - [x] `POST /api/consultants/apply`
 - [x] صفحات [`/auth`](app/(auth)/auth/page.tsx), [`/auth/lawyer`](app/(auth)/auth/lawyer/page.tsx)
+- [x] کلاینت: `credentials: 'include'` روی verify/me؛ bootstrap `/api/auth/me` در [AuthBootstrap.tsx](components/providers/AuthBootstrap.tsx)
+- [x] رفرش صفحه: بدون بازنویسی کاربر دمو توسط `RouteSync` (فقط پس از `authHydrated` و فقط برای مهمان)
+- [x] اگر لاگین است و `/auth` باز شود → ریدایرکت به خانه نقش ([AuthSessionRedirect.tsx](components/providers/AuthSessionRedirect.tsx) + [AuthPageGuard.tsx](components/auth/AuthPageGuard.tsx))
 
 ---
 
@@ -113,23 +118,41 @@ Cursor (کد) → git push → Runflare deploy → prisma migrate deploy (یا d
 
 # بخش ۱ — امنیت شهروند: Emergency، مخاطبین، Bale
 
-**هدف:** رویدادهای اضطراری و مخاطبین از DB + SMS/Bale؛ حذف mock مربوط برای کاربر لاگین‌شده.
+**هدف:** رویدادهای اضطراری و مخاطبین از DB + **SMS (تابان) سپس بله**؛ حذف mock برای کاربر لاگین‌شده؛ UX راهنمای بله مطابق [aydadpre](aydadpre/).
 
-### چک‌لیست پیاده‌سازی
+**سازوکار بله (مرجع aydadpre — جزئیات [پیوست G](#پیوست-g--بله-سازکار-env-و-qa)):**  
+`lib/bale.ts` → `tapi.bale.ai`؛ هشدار به **شناسه عددی چت** هر مخاطب (`TrustedContact.baleUsername`، regex `^\d{5,15}$`) — نه `@username` و نه `BALE_CHAT_ID` به‌عنوان گیرندهٔ اضطراری. SMS کوتاه + لینک بازو (`NEXT_PUBLIC_BALE_BOT_URL`). رسانه: SMS/notify با `skipBale`، سپس `sendBaleMedia` به هر chat id.
 
-- [ ] Env روی Runflare: `BALE_*`, `TABANSMS_EMERGENCY_*`, `UPLOAD_ROOT`, `MAX_UPLOAD_BYTES`, `PUBLIC_FILES_BASE_URL` (تأیید دستی)
-- [x] `lib/bale.ts` + `lib/emergency/*` (شامل **`VIDEO`**)
+### چک‌لیست پیاده‌سازی — بک‌اند
+
+- [ ] Env روی Runflare (دستی): `BALE_BOT_TOKEN`, `BALE_ENABLED=true`, `NEXT_PUBLIC_BALE_BOT_URL`, `TABANSMS_EMERGENCY_*`, `UPLOAD_ROOT`, `MAX_UPLOAD_BYTES`, `PUBLIC_FILES_BASE_URL`
+- [ ] در پنل بله: webhook → `https://aydad.ir/api/bale/webhook` (بعد از پورت route)
+- [x] `lib/bale.ts` + `lib/emergency/*` (شامل **`VIDEO`**، fallback ویدئو → `document`)
 - [x] `POST /api/emergency/sos`, `location`, `notify`, `media`
-- [x] `GET/POST` `/api/trusted-contacts` + `[id]` + `toggle` — **سقف ۵**
-- [ ] (اختیاری) `POST /api/bale/webhook` ← aydadpre
-- [x] اتصال UI: `EmergencyQuickActions`, SOS در `AppContext`, Profile مخاطبین (API)
+- [x] `GET/POST` `/api/trusted-contacts` + `[id]` + `toggle` — **سقف ۵**؛ فیلد `baleUsername` در API
+- [x] `POST /api/bale/webhook` ← [aydadpre/app/api/bale/webhook/route.ts](aydadpre/app/api/bale/webhook/route.ts) (بازو → برگرداندن chat id برای مخاطب)
+- [x] `POST /api/trusted-contacts/[id]/alert` ← aydadpre (هشدار تکی به یک مخاطب)
+- [x] اتصال UI: `EmergencyQuickActions`, SOS در `AppContext`, Profile مخاطبین (API بدون فیلد بله)
 - [x] `AppContext`: `trustedContacts` از API وقتی `isAuthenticated`؛ SOS از API
 - [ ] پاکسازی کامل mock رویدادها / `HiddenAudioCard` آپلود واقعی (باقی‌مانده جزئی)
 
+### چک‌لیست پیاده‌سازی — UI و راهنما (پورت از aydadpre)
+
+مرجع UX: [aydadpre/components/TrustedContactForm.tsx](aydadpre/components/TrustedContactForm.tsx), [how-it-works](aydadpre/app/how-it-works/page.tsx).
+
+- [x] [lib/trusted-contacts/client.ts](lib/trusted-contacts/client.ts): ارسال `baleUsername`؛ `baleChatId` در `apiContactToUi` / نوع `TrustedContact`
+- [x] [ProfileAndContactsScreen.tsx](components/user/ProfileAndContactsScreen.tsx): فیلد بله، لینک بازو، راهنما، هشدار آزمایشی per مخاطب
+- [x] badge در لیست مخاطب: «بله فعال» / «بدون شناسه بله»
+- [x] [HelpSupportModal.tsx](components/user/HelpSupportModal.tsx): FAQ بله
+- [ ] (اختیاری) لندینگ یا لینک «چگونه کار می‌کند» با همان FAQ؛ یا مسیر `/how-it-works`
+- [ ] دکمه «هشدار به همه» (تکی ✅ در پروفایل؛ جمعی: `POST /api/emergency/notify`)
+
 ### چک‌لیست QA (بعد از deploy)
 
-- [ ] ورود شهروند با `09126723365` (OTP دستی)
-- [ ] مخاطبین + SOS + یک quick action (موقعیت یا رسانه)
+- [ ] ورود با `09126723365`؛ رفرش `/home` و `/profile` — نام/نقش واقعی بماند (نه کاربر دمو)
+- [ ] مخاطب با شناسه بله + SOS + quick action (موقعیت یا رسانه)
+- [ ] SMS هشدار شامل لینک بازو؛ پیام بله با لینک گوگل‌مپ (اگر chat id درست است)
+- [ ] (پس از webhook) مخاطب `/start` در بازو → عدد در فرم ذخیره شود
 - [ ] گزارش Copilot ذخیره شد
 
 ### دادهٔ تست پیشنهادی (به Copilot بدهید)
@@ -137,21 +160,22 @@ Cursor (کد) → git push → Runflare deploy → prisma migrate deploy (یا d
 | فیلد | مقدار |
 |------|--------|
 | شماره لاگین | `09126723365` |
-| مخاطب ۱ | نام: `تست امن یک`، موبایل: شمارهٔ ثانویهٔ خودتان یا `09121111111`، اولویت ۱، SOS فعال |
-| مخاطب ۲ | نام: `تست بله`، `baleUsername` مطابق مخاطب واقعی با Bale (اگر SMS تست ندارید) |
+| مخاطب ۱ | نام: `تست امن یک`، موبایل واقعی، SOS فعال |
+| مخاطب ۲ | نام: `تست بله`، همان موبایل یا دوم؛ **`baleUsername` = chat id عددی** (از بازو پس از استارت؛ نه نام کاربری) |
+| بازو | لینک از `NEXT_PUBLIC_BALE_BOT_URL` یا داخل SMS اضطراری |
 
 ### پرامپت تست Copilot (بخش ۱) — کپی کنید
 
 ```text
 تو در VS Code Simple Browser روی https://aydad.ir کار می‌کنی. کاربر OTP را دستی وارد می‌کند؛ بعد از لاگین ادامه بده.
 
-1) برو https://aydad.ir/auth — منتظر بمان تا کاربر با 09126723365 وارد شود.
-2) برو https://aydad.ir/citizen (یا تب خانه شهروند). اسکرین‌شات: داشبورد.
-3) پروفایل → مخاطبین امن: دو مخاطب با نام «تست امن یک» و «تست امن دو» (شماره‌هایی که کاربر در چت داده) اضافه کن؛ سقف ۵ را تست نکن مگر درخواست شود. اسکرین‌شات لیست.
-4) SOS: نگه‌داشتن دکمه SOS تا dispatch (یا flow موجود UI). اسکرین‌شات toast/وضعیت.
-5) یک اقدام سریع: «ارسال موقعیت» یا «ارسال تصویر/ویدئو» با فایل کوچک تست. اسکرین‌شات نتیجه.
-6) هر خطا: URL، انتظار، واقعیت، متن toast یا Network 4xx/5xx.
-7) خروجی: فایل qa-reports/part-1-YYYY-MM-DD.md + نام فایل اسکرین‌شات‌ها.
+1) https://aydad.ir/auth — ورود 09126723365.
+2) https://aydad.ir/home — اسکرین داشبورد. F5 — کاربر همان شخص بماند.
+3) پروفایل → مخاطبین امن: «تست امن یک» + «تست بله» با شناسه عددی بله (کاربر در چت می‌دهد). اسکرین فرم/لیست.
+4) SOS یا اقدام سریع (موقعیت یا تصویر/ویدئو کوچک). اسکرین toast؛ در Network پاسخ media اگر baleError دارد ثبت کن.
+5) /citizen باید به /home ریدایرکت شود.
+6) خطاها: URL، انتظار، واقعیت، toast یا 4xx/5xx.
+7) qa-reports/part-1-YYYY-MM-DD.md + اسکرین‌شات‌ها.
 ```
 
 ---
@@ -165,6 +189,7 @@ Cursor (کد) → git push → Runflare deploy → prisma migrate deploy (یا d
 - [ ] `GET /api/settings/public`, `PATCH /api/admin/settings`
 - [ ] `GET /api/consultants`, `GET/PATCH /api/consultant/me`, `status` (هم‌تراز apply موجود)
 - [ ] `GET/POST /api/consultation/requests` (+ `[id]` در صورت نیاز)
+- [ ] `lib/consultation/notifyConsultant.ts` ← aydadpre (SMS + بله به `User.baleUsername` وکیل پس از درخواست مشاوره)
 - [ ] `GET /api/blog`, `GET /api/blog/[slug]`; admin blog CRUD
 - [ ] `GET /api/admin/events`, `[id]`, `users`, `stats` (+ `analytics` اگر در UI هست)
 - [ ] `GET/POST /api/admin/consultants`, `applications`
@@ -268,6 +293,14 @@ User, UserSecuritySettings, ConsultantProfile, SiteSettings, OtpCode, TrustedCon
 | HARASSMENT | HARASSMENT | سفارشی |
 | ACCIDENT | ACCIDENT | ACCIDENT |
 
+**جریان ارسال (aydadpre / notify.ts):**
+
+| مرحله | SMS | Bale |
+|--------|-----|------|
+| SOS / notify / sos | پترن `TABANSMS_EMERGENCY_*` یا متن + لینک بازو | متن `getEmergencyBaleTemplate` به chat id هر مخاطب فعال |
+| `location` تکراری | همان | `skipBale: true` (فقط SMS در interval) |
+| `media` | notify با `skipBale: true` | فایل + کپشن به هر chat id؛ ویدئو → `video` یا fallback `document` |
+
 ---
 
 ## پیوست C — نقش کاربر
@@ -284,16 +317,17 @@ User, UserSecuritySettings, ConsultantProfile, SiteSettings, OtpCode, TrustedCon
 
 ## پیوست D — نقشه API (مرجع aydadpre → هدف aydad9mehr)
 
-**پیاده‌شده در aydad9mehr:** `auth/*`, `consultants/apply`.
+**پیاده‌شده در aydad9mehr:** `auth/*`, `consultants/apply`, emergency + trusted-contacts (بدون webhook/alert).
 
 | مسیر (aydadpre) | بخش |
 |-----------------|-----|
 | `POST/GET` `/api/auth/request-otp`, `verify-otp`, `me`, `logout` | B4 ✅ |
-| `POST` `/api/bale/webhook` | ۱ |
-| `POST` `/api/emergency/sos`, `location`, `notify`, `media` | ۱ |
-| `GET/POST` `/api/trusted-contacts` | ۱ |
-| `PATCH/DELETE` `/api/trusted-contacts/[id]` | ۱ |
-| `POST` `/api/trusted-contacts/[id]/toggle`, `alert` | ۱ |
+| `POST` `/api/bale/webhook` | ۱ ✅ |
+| `POST` `/api/emergency/sos`, `location`, `notify`, `media` | ۱ ✅ |
+| `GET/POST` `/api/trusted-contacts` | ۱ ✅ |
+| `PUT/DELETE` `/api/trusted-contacts/[id]` | ۱ ✅ |
+| `POST` `/api/trusted-contacts/[id]/toggle` | ۱ ✅ |
+| `POST` `/api/trusted-contacts/[id]/alert` | ۱ ✅ |
 | `GET` `/api/settings/public` | ۲ |
 | `PATCH` `/api/admin/settings` | ۲ |
 | `GET` `/api/consultants` | ۲ |
@@ -389,7 +423,41 @@ Base: https://aydad.ir — بعد از لاگین OTP (شماره را کارب�
 2. Shell: `npx prisma migrate deploy` (یا `db push` فقط اگر عمداً بدون history).
 3. `npm run db:seed-settings`؛ یک‌بار `npm run db:promote-admin` (بعد از OTP با `09126723365`).
 4. بررسی volume/path: `UPLOAD_ROOT` برای emergency media.
-5. smoke: `https://aydad.ir/api/settings/public`, `https://aydad.ir/auth`.
+5. Bale: `BALE_BOT_TOKEN`, `BALE_ENABLED`, `NEXT_PUBLIC_BALE_BOT_URL`؛ پس از deploy webhook → `/api/bale/webhook`.
+6. smoke: `https://aydad.ir/api/auth/me` (با کوکی), `https://aydad.ir/auth`, `https://aydad.ir/home`.
+
+---
+
+## پیوست G — بله: سازکار، env و QA
+
+### Env (هم‌تراز [aydadpre/env.example](aydadpre/env.example))
+
+| متغیر | نقش |
+|--------|------|
+| `BALE_BOT_TOKEN` | توکن بازوی آیداد |
+| `BALE_ENABLED` | `true` / `1` برای ارسال؛ غیرفعال → `skipped` در لاگ |
+| `BALE_CHAT_ID` | فقط fallback وقتی `targetChatId` ندهید — **اضطراری از chat id مخاطب است** |
+| `NEXT_PUBLIC_BALE_BOT_URL` | لینک وب‌چت بازو در SMS و دکمه UI (مثال aydadpre: `https://web.bale.ai/chat?uid=…`) |
+| `TABANSMS_EMERGENCY_PATTERN_CODE` + `TABANSMS_EMERGENCY_VAR_*` | SMS کوتاه هشدار (جدا از متن بله) |
+
+### فایل‌های مرجع aydadpre → aydad9mehr
+
+| aydadpre | وضعیت در aydad9mehr |
+|----------|---------------------|
+| [lib/bale.ts](aydadpre/lib/bale.ts) | ✅ پورت شده |
+| [lib/emergency/notify.ts](aydadpre/lib/emergency/notify.ts) | ✅ |
+| [lib/emergency/smsTemplates.ts](aydadpre/lib/emergency/smsTemplates.ts) | ✅ (`BALE_BOT_URL` در SMS) |
+| [app/api/bale/webhook/route.ts](aydadpre/app/api/bale/webhook/route.ts) | ✅ |
+| [components/TrustedContactForm.tsx](aydadpre/components/TrustedContactForm.tsx) | ✅ (پروفایل شهروند) |
+| [app/how-it-works/page.tsx](aydadpre/app/how-it-works/page.tsx) | 🔶 FAQ در HelpSupport؛ صفحه جدا ⏳ |
+| [lib/consultation/notifyConsultant.ts](aydadpre/lib/consultation/notifyConsultant.ts) | ⏳ بخش ۲ |
+
+### QA دستی بله (production)
+
+1. مخاطب بازو را باز کند (`/start`) — پس از webhook، عدد chat را بگیرد و در فرم مخاطب ذخیره کند.  
+2. کاربر SOS بزند — مخاطب SMS + پیام بله با لینک مپ بگیرد.  
+3. ارسال تصویر/ویدئو — در بله فایل + کپشن؛ اگر `baleError` در JSON، در گزارش QA ثبت شود.  
+4. بدون شناسه عددی — فقط SMS (متن شامل لینک بازو)؛ بله به آن مخاطب نمی‌رود.
 
 ---
 

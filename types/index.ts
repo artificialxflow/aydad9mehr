@@ -19,6 +19,8 @@ export interface TrustedContact {
   name: string;
   relationship: 'مادر' | 'پدر' | 'همسر' | 'خواهر' | 'برادر' | 'دوست' | 'وکیل' | 'سایر';
   phone: string;
+  /** شناسه عددی چت بله (۵–۱۵ رقم) — نه @username */
+  baleChatId?: string | null;
   priority: number;
   receiveSOS: boolean;
 }
