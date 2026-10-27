@@ -12,6 +12,7 @@ import {
   MapPin,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import { formatFaRating } from '@/lib/format/fa';
 
 const safePlacesList: {
   id: string;
@@ -133,10 +134,10 @@ export const SafePlacesSection: React.FC = () => {
                     <div>
                       <h5 className="text-xs font-bold text-foreground">{place.name}</h5>
                       <span className="text-[10px] text-muted">{place.category}</span>
-                      <div className="flex items-center gap-2 mt-0.5 text-[10px] text-purple-400 font-mono">
+                      <div className="flex items-center gap-2 mt-0.5 text-[10px] text-purple-400 tabular-nums">
                         <span>{place.distance}</span>
                         <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
-                        <span>{place.rating}</span>
+                        <span>{formatFaRating(place.rating)}</span>
                       </div>
                     </div>
                   </div>

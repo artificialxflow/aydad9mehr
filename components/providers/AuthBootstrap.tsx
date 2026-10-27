@@ -5,7 +5,7 @@ import { useApp } from '@/context/AppContext';
 import { fetchSessionUser } from '@/lib/auth/client';
 
 export function AuthBootstrap() {
-  const { applySessionFromApi, completeAuthHydration } = useApp();
+  const { applySessionFromApi, applyGuestDemoState, completeAuthHydration } = useApp();
 
   useEffect(() => {
     let cancelled = false;
@@ -13,19 +13,24 @@ export function AuthBootstrap() {
     fetchSessionUser()
       .then((user) => {
         if (cancelled) return;
-        if (user) applySessionFromApi(user);
+        if (user) {
+          applySessionFromApi(user);
+        } else {
+          applyGuestDemoState();
+        }
+        completeAuthHydration();
       })
       .catch(() => {
-        /* ignore */
-      })
-      .finally(() => {
-        if (!cancelled) completeAuthHydration();
+        if (!cancelled) {
+          applyGuestDemoState();
+          completeAuthHydration();
+        }
       });
 
     return () => {
       cancelled = true;
     };
-  }, [applySessionFromApi, completeAuthHydration]);
+  }, [applySessionFromApi, applyGuestDemoState, completeAuthHydration]);
 
   return null;
 }

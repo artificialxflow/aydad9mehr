@@ -125,6 +125,7 @@ interface AppContextType {
   authHydrated: boolean;
   completeAuthHydration: () => void;
   applySessionFromApi: (user: ApiAuthUser) => void;
+  applyGuestDemoState: () => void;
   clearSession: () => void;
   updateCurrentUserProfile: (name: string, phone: string, nationalId?: string) => void;
   trustedContacts: TrustedContact[];
@@ -184,7 +185,13 @@ const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [users, setUsers] = useState<User[]>(initialUsers);
-  const [currentUser, setCurrentUser] = useState<User>(initialUsers[1]); // Sara Mohammadi (citizen)
+  const [currentUser, setCurrentUser] = useState<User>({
+    id: 'pending',
+    name: '',
+    phone: '',
+    role: 'citizen',
+    createdAt: '',
+  });
   const [currentRole, setCurrentRole] = useState<UserRole>('citizen');
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
   const [authHydrated, setAuthHydrated] = useState(false);
@@ -215,7 +222,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   
   const [events, setEvents] = useState<EmergencyEvent[]>(initialEmergencyEvents);
   const [specialists, setSpecialists] = useState<Specialist[]>(initialSpecialists);
-  const [trustedContacts, setTrustedContacts] = useState<TrustedContact[]>(initialTrustedContacts);
+  const [trustedContacts, setTrustedContacts] = useState<TrustedContact[]>([]);
   const [projects, setProjects] = useState<FreelanceProject[]>(initialProjects);
   const [proposals, setProposals] = useState<Proposal[]>(initialProposals);
   const [blogPosts, setBlogPosts] = useState<BlogPost[]>(initialBlogPosts);
@@ -692,6 +699,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       });
   }, []);
 
+  const applyGuestDemoState = useCallback(() => {
+    setIsAuthenticated(false);
+    setCurrentUser(users.find((u) => u.role === 'citizen') || users[1]);
+    setCurrentRole('citizen');
+    setTrustedContacts(initialTrustedContacts);
+  }, [users]);
+
   const clearSession = useCallback(() => {
     setIsAuthenticated(false);
     setCurrentUser(users.find((u) => u.role === 'citizen') || users[1]);
@@ -766,6 +780,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         authHydrated,
         completeAuthHydration,
         applySessionFromApi,
+        applyGuestDemoState,
         clearSession,
         updateCurrentUserProfile,
         trustedContacts,

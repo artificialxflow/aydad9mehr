@@ -42,6 +42,7 @@ export const ProfileAndContactsScreen: React.FC = () => {
     toggleContactSOS,
     setPersonalInfoModalOpen,
     showToast,
+    authHydrated,
   } = useApp();
 
   const switchRole = (role: UserRole) => {
@@ -98,6 +99,14 @@ export const ProfileAndContactsScreen: React.FC = () => {
       .catch((err: Error) => showToast(err.message, 'danger'))
       .finally(() => setAlertBusyId(null));
   };
+
+  if (!authHydrated) {
+    return (
+      <div className="pb-28 md:pb-12 max-w-md mx-auto px-3.5 pt-8 text-center">
+        <p className="text-xs text-muted" aria-live="polite">در حال بارگذاری پروفایل...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4 pb-28 md:pb-12 max-w-md mx-auto px-3.5 pt-2 text-right">

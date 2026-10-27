@@ -32,3 +32,8 @@ export function formatFaPhone(phone: string): string {
 export function formatFaCount(n: number): string {
   return formatFaNumber(n);
 }
+
+/** امتیاز اعشاری (مثلاً ۴.۹) — فقط نمایش. */
+export function formatFaRating(n: number, decimals = 1): string {
+  return toFaDigits(n.toFixed(decimals));
+}
