@@ -14,6 +14,13 @@ import {
   Footprints,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import {
+  OTHER_TYPE_MAP,
+  RISK_TYPE_MAP,
+  sendEmergencyLocation,
+  sendEmergencyNotifyType,
+  uploadEmergencyMedia,
+} from '@/lib/emergency/clientActions';
 
 interface ActionDef {
   id: string;
@@ -41,37 +48,66 @@ const otherActions: ActionDef[] = [
 ];
 
 export const EmergencyQuickActions: React.FC = () => {
-  const { addEmergencyEvent, showToast, setSilentSOS } = useApp();
+  const { addEmergencyEvent, showToast, setSilentSOS, isAuthenticated } = useApp();
   const [busy, setBusy] = useState<string | null>(null);
   const cameraRef = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLInputElement>(null);
 
-  const withBusy = async (id: string, fn: () => void) => {
+  const withBusy = async (id: string, fn: () => Promise<void> | void) => {
     if (busy) return;
     setBusy(id);
     try {
-      fn();
+      await fn();
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'خطا در ارسال', 'danger');
     } finally {
       setTimeout(() => setBusy(null), 600);
     }
   };
 
-  const handleMedia = (kind: 'camera' | 'video', file?: File) => {
-    if (!file) return;
-    addEmergencyEvent(
+  const recordLocalEvent = (
+    type: Parameters<typeof addEmergencyEvent>[0],
+    label: string,
+    details: string,
+    severity: 'critical' | 'high' | 'medium' = 'high',
+  ) => {
+    addEmergencyEvent(type, label, details, severity);
+    showToast('هشدار ثبت شد؛ مخاطبین امن از طریق پیامک مطلع شدند', 'success');
+  };
+
+  const handleMedia = async (kind: 'camera' | 'video', file: File) => {
+    if (isAuthenticated) {
+      const mediaType = kind === 'camera' ? 'IMAGE' : 'VIDEO';
+      const result = await uploadEmergencyMedia(file, mediaType, file.name);
+      if (result.baleError) {
+        showToast(`پیامک ارسال شد؛ بله: ${result.baleError}`, 'info');
+      } else {
+        showToast('رسانه اضطراری ارسال شد', 'success');
+      }
+      return;
+    }
+    recordLocalEvent(
       kind === 'camera' ? 'IMAGE' : 'AUDIO',
       kind === 'camera' ? 'ارسال تصویر اضطراری' : 'ارسال ویدئو اضطراری',
-      `فایل mock: ${file.name}`,
-      'high'
+      `فایل: ${file.name}`,
+      'high',
     );
-    showToast('هشدار ثبت شد؛ مخاطبین امن از طریق پیامک مطلع شدند', 'success');
   };
 
   const runAction = (id: string) => {
     if (id === 'location') {
-      withBusy(id, () => {
-        addEmergencyEvent('LOCATION', 'ارسال موقعیت مکانی', 'موقعیت فعلی به مخاطبین امن ارسال شد', 'high');
-        showToast('موقعیت مکانی ارسال شد', 'success');
+      void withBusy(id, async () => {
+        if (isAuthenticated) {
+          await sendEmergencyLocation();
+          showToast('موقعیت مکانی ارسال شد', 'success');
+        } else {
+          recordLocalEvent(
+            'LOCATION',
+            'ارسال موقعیت مکانی',
+            'موقعیت فعلی به مخاطبین امن ارسال شد',
+            'high',
+          );
+        }
       });
       return;
     }
@@ -83,46 +119,52 @@ export const EmergencyQuickActions: React.FC = () => {
       videoRef.current?.click();
       return;
     }
-    if (id === 'elderly') {
-      withBusy(id, () => {
-        addEmergencyEvent('THREAT', 'کمک فوری سالمندان', 'درخواست کمک برای سالمند', 'critical');
-        showToast('هشدار کمک سالمندان ثبت شد', 'danger');
-      });
-      return;
-    }
-    if (id === 'women') {
-      withBusy(id, () => {
-        addEmergencyEvent('THREAT', 'بانوان (خشونت خانگی)', 'درخواست کمک اضطراری بانوان', 'critical');
-        showToast('هشدار بانوان ثبت شد', 'danger');
-      });
-      return;
-    }
-    if (id === 'students') {
-      withBusy(id, () => {
-        addEmergencyEvent('THREAT', 'کمک دانش‌آموزان', 'درخواست کمک برای دانش‌آموز', 'critical');
-        showToast('هشدار دانش‌آموزان ثبت شد', 'danger');
+    if (id === 'elderly' || id === 'women' || id === 'students') {
+      void withBusy(id, async () => {
+        const apiType = RISK_TYPE_MAP[id];
+        if (isAuthenticated && apiType) {
+          await sendEmergencyNotifyType(apiType);
+          showToast('هشدار ثبت و ارسال شد', 'danger');
+        } else if (id === 'elderly') {
+          recordLocalEvent('THREAT', 'کمک فوری سالمندان', 'درخواست کمک برای سالمند', 'critical');
+        } else if (id === 'women') {
+          recordLocalEvent('THREAT', 'بانوان (خشونت خانگی)', 'درخواست کمک اضطراری بانوان', 'critical');
+        } else {
+          recordLocalEvent('THREAT', 'کمک دانش‌آموزان', 'درخواست کمک برای دانش‌آموز', 'critical');
+        }
       });
       return;
     }
     if (id === 'silent') {
-      withBusy(id, () => {
+      void withBusy(id, async () => {
         setSilentSOS(true);
-        addEmergencyEvent('SOS', 'هشدار بی‌صدا', 'فعال‌سازی حالت بی‌صدا برای هشدار بعدی', 'medium');
+        if (isAuthenticated) {
+          await sendEmergencyNotifyType(OTHER_TYPE_MAP.silent);
+        } else {
+          addEmergencyEvent('SOS', 'هشدار بی‌صدا', 'فعال‌سازی حالت بی‌صدا برای هشدار بعدی', 'medium');
+        }
         showToast('حالت هشدار بی‌صدا برای SOS بعدی فعال شد', 'info');
       });
       return;
     }
     if (id === 'evidence') {
-      withBusy(id, () => {
-        addEmergencyEvent('AUDIO', 'ثبت مدرک', 'ثبت مدرک و مستندات در وضعیت اضطراری', 'high');
-        showToast('مدرک در پرونده امنیتی ثبت شد', 'success');
+      void withBusy(id, async () => {
+        if (isAuthenticated) {
+          await sendEmergencyNotifyType(OTHER_TYPE_MAP.evidence);
+        } else {
+          recordLocalEvent('AUDIO', 'ثبت مدرک', 'ثبت مدرک و مستندات در وضعیت اضطراری', 'high');
+        }
       });
       return;
     }
     if (id === 'stalking') {
-      withBusy(id, () => {
-        addEmergencyEvent('THREAT', 'من تعقیب می‌شوم', 'کاربر وضعیت تعقیب را اعلام کرد', 'critical');
-        showToast('هشدار تعقیب ثبت و به مخاطبین ارسال شد', 'danger');
+      void withBusy(id, async () => {
+        if (isAuthenticated) {
+          await sendEmergencyNotifyType(OTHER_TYPE_MAP.stalking);
+          showToast('هشدار تعقیب ثبت و به مخاطبین ارسال شد', 'danger');
+        } else {
+          recordLocalEvent('THREAT', 'من تعقیب می‌شوم', 'کاربر وضعیت تعقیب را اعلام کرد', 'critical');
+        }
       });
     }
   };
@@ -163,7 +205,7 @@ export const EmergencyQuickActions: React.FC = () => {
         onChange={(e) => {
           const file = e.target.files?.[0];
           e.target.value = '';
-          if (file) withBusy('video', () => handleMedia('video', file));
+          if (file) void withBusy('video', () => handleMedia('video', file));
         }}
       />
       <input
@@ -175,7 +217,7 @@ export const EmergencyQuickActions: React.FC = () => {
         onChange={(e) => {
           const file = e.target.files?.[0];
           e.target.value = '';
-          if (file) withBusy('camera', () => handleMedia('camera', file));
+          if (file) void withBusy('camera', () => handleMedia('camera', file));
         }}
       />
       {renderGrid('دکمه‌های اضطراری', sendActions)}

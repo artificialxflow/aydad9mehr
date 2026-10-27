@@ -79,8 +79,8 @@ Cursor (کد) → git push → Runflare deploy → prisma migrate deploy (یا d
 
 - [x] `lib/prisma.ts`, `lib/tabanSms.ts`
 - [x] `lib/auth/jwt.ts`, `otp.ts`, `server.ts` (cookie `aydad_token`)
-- [ ] `lib/bale.ts` ← [aydadpre/lib/bale.ts](aydadpre/lib/bale.ts)
-- [ ] `lib/emergency/notify.ts`, `smsTemplates.ts`, `clientActions.ts` ← `aydadpre/lib/emergency/`
+- [x] `lib/bale.ts` ← [aydadpre/lib/bale.ts](aydadpre/lib/bale.ts)
+- [x] `lib/emergency/notify.ts`, `smsTemplates.ts`, `clientActions.ts` ← `aydadpre/lib/emergency/`
 - [x] `bcryptjs`, `jsonwebtoken`
 
 *(تیک Bale/emergency در پایان **بخش ۱** زده شود.)*
@@ -117,14 +117,14 @@ Cursor (کد) → git push → Runflare deploy → prisma migrate deploy (یا d
 
 ### چک‌لیست پیاده‌سازی
 
-- [ ] Env روی Runflare: `BALE_*`, `TABANSMS_EMERGENCY_*`, `UPLOAD_ROOT`, `MAX_UPLOAD_BYTES`, `PUBLIC_FILES_BASE_URL`
-- [ ] `lib/bale.ts` + `lib/emergency/*` (شامل نوع **`VIDEO`** مطابق [aydadpre/todo-v4.md](aydadpre/todo-v4.md) فاز ۰)
-- [ ] `POST /api/emergency/sos`, `location`, `notify`, `media`
-- [ ] `GET/POST/PATCH/DELETE /api/trusted-contacts` (+ toggle/alert در صورت نیاز UI) — **سقف ۵**
+- [ ] Env روی Runflare: `BALE_*`, `TABANSMS_EMERGENCY_*`, `UPLOAD_ROOT`, `MAX_UPLOAD_BYTES`, `PUBLIC_FILES_BASE_URL` (تأیید دستی)
+- [x] `lib/bale.ts` + `lib/emergency/*` (شامل **`VIDEO`**)
+- [x] `POST /api/emergency/sos`, `location`, `notify`, `media`
+- [x] `GET/POST` `/api/trusted-contacts` + `[id]` + `toggle` — **سقف ۵**
 - [ ] (اختیاری) `POST /api/bale/webhook` ← aydadpre
-- [ ] اتصال UI: `CitizenSOSHero`, `EmergencyQuickActions`, Profile مخاطبین، ویدئو/تصویر/صوت مخفی
-- [ ] `AppContext`: بارگذاری `trustedContacts` و `events` از API وقتی `isAuthenticated`
-- [ ] پاکسازی mock: `initialTrustedContacts`, `initialEmergencyEvents` برای session واقعی
+- [x] اتصال UI: `EmergencyQuickActions`, SOS در `AppContext`, Profile مخاطبین (API)
+- [x] `AppContext`: `trustedContacts` از API وقتی `isAuthenticated`؛ SOS از API
+- [ ] پاکسازی کامل mock رویدادها / `HiddenAudioCard` آپلود واقعی (باقی‌مانده جزئی)
 
 ### چک‌لیست QA (بعد از deploy)
 

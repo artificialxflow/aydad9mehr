@@ -18,6 +18,13 @@ import {
 } from '@/types';
 import type { ApiAuthUser } from '@/lib/auth/user-map';
 import { apiUserToContextUser } from '@/lib/auth/user-map';
+import { sendEmergencySos } from '@/lib/emergency/clientActions';
+import {
+  createTrustedContactApi,
+  deleteTrustedContactApi,
+  fetchTrustedContactsApi,
+  toggleTrustedContactSosApi,
+} from '@/lib/trusted-contacts/client';
 import {
   initialUsers,
   initialTrustedContacts,
@@ -336,11 +343,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   };
 
-  const commitSOS = () => {
-    if (sosPhase === 'dispatched') return;
+  const finishSosDispatch = (
+    meta?: { eventId?: string; notified?: number; total?: number },
+  ) => {
     setSosPhase('dispatched');
     setIsSOSActive(true);
-    addEmergencyEvent('SOS', 'هشدار اضطراری (SOS)', 'دکمه اضطراری سرخ توسط کاربر فشرده شد', 'critical');
+    addEmergencyEvent(
+      'SOS',
+      'هشدار اضطراری (SOS)',
+      'دکمه اضطراری سرخ توسط کاربر فشرده شد',
+      'critical',
+      meta,
+    );
     if (!silentSOS) {
       showToast('هشدار اضطراری فعال شد! پیامک به مخاطبین امن در حال ارسال است', 'danger');
     } else {
@@ -352,10 +366,31 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         'AUDIO',
         'ضبط مخفی صدا',
         'شروع خودکار ضبط صوت پس از فعال‌سازی SOS',
-        'high'
+        'high',
       );
     }
     setSosConfirmSheetOpen(true);
+  };
+
+  const commitSOS = () => {
+    if (sosPhase === 'dispatched') return;
+
+    if (isAuthenticated) {
+      void sendEmergencySos()
+        .then((res) => {
+          finishSosDispatch({
+            eventId: res.eventId,
+            notified: res.notificationsSent,
+            total: res.notificationsTotal,
+          });
+        })
+        .catch((err: Error) => {
+          showToast(err.message || 'خطا در ارسال SOS', 'danger');
+        });
+      return;
+    }
+
+    finishSosDispatch();
   };
 
   const triggerSOS = () => {
@@ -430,10 +465,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     type: EventType,
     labelFa: string,
     details?: string,
-    severity: 'critical' | 'high' | 'medium' = 'medium'
+    severity: 'critical' | 'high' | 'medium' = 'medium',
+    meta?: { eventId?: string; notified?: number; total?: number },
   ) => {
     const newEvent: EmergencyEvent = {
-      id: `ev-${Date.now()}`,
+      id: meta?.eventId || `ev-${Date.now()}`,
       type,
       typeLabelFa: labelFa,
       userPhone: currentUser.phone,
@@ -446,8 +482,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         lng: 51.4012 + (Math.random() - 0.5) * 0.05,
         address: 'تهران، موقعیت شناسایی شده زنده با GPS',
       },
-      notifiedContactsCount: trustedContacts.filter((c) => c.receiveSOS).length,
-      totalContactsCount: trustedContacts.length,
+      notifiedContactsCount:
+        meta?.notified ?? trustedContacts.filter((c) => c.receiveSOS).length,
+      totalContactsCount: meta?.total ?? trustedContacts.length,
       details,
       severity,
     };
@@ -504,6 +541,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const addTrustedContact = (contact: Omit<TrustedContact, 'id'>) => {
+    if (isAuthenticated) {
+      void createTrustedContactApi(contact)
+        .then((created) => {
+          setTrustedContacts((prev) => [...prev, created]);
+          showToast(`مخاطب امن «${contact.name}» با موفقیت افزوده شد`, 'success');
+        })
+        .catch((err: Error) => showToast(err.message, 'danger'));
+      return;
+    }
     const newContact: TrustedContact = {
       id: `tc-${Date.now()}`,
       ...contact,
@@ -513,13 +559,32 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const deleteTrustedContact = (id: string) => {
+    if (isAuthenticated) {
+      void deleteTrustedContactApi(id)
+        .then(() => {
+          setTrustedContacts((prev) => prev.filter((c) => c.id !== id));
+          showToast('مخاطب امن حذف شد', 'info');
+        })
+        .catch((err: Error) => showToast(err.message, 'danger'));
+      return;
+    }
     setTrustedContacts((prev) => prev.filter((c) => c.id !== id));
     showToast('مخاطب امن حذف شد', 'info');
   };
 
   const toggleContactSOS = (id: string) => {
+    if (isAuthenticated) {
+      void toggleTrustedContactSosApi(id)
+        .then((updated) => {
+          setTrustedContacts((prev) =>
+            prev.map((c) => (c.id === id ? updated : c)),
+          );
+        })
+        .catch((err: Error) => showToast(err.message, 'danger'));
+      return;
+    }
     setTrustedContacts((prev) =>
-      prev.map((c) => (c.id === id ? { ...c, receiveSOS: !c.receiveSOS } : c))
+      prev.map((c) => (c.id === id ? { ...c, receiveSOS: !c.receiveSOS } : c)),
     );
   };
 
@@ -609,12 +674,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setIsAuthenticated(true);
     setCurrentUser(apiUserToContextUser(apiUser));
     setCurrentRole(apiUser.role);
+    void fetchTrustedContactsApi()
+      .then((list) => setTrustedContacts(list))
+      .catch(() => {
+        /* keep empty or prior */
+      });
   };
 
   const clearSession = () => {
     setIsAuthenticated(false);
     setCurrentUser(users.find((u) => u.role === 'citizen') || users[1]);
     setCurrentRole('citizen');
+    setTrustedContacts(initialTrustedContacts);
   };
 
   const handleRoleChange = (newRole: UserRole) => {
