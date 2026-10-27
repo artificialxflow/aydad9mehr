@@ -20,6 +20,11 @@
 # production
 /build
 
+# QA screenshots (keep .md reports)
+qa-reports/*.png
+qa-reports/*.jpg
+qa-reports/*.webp
+
 # misc
 .DS_Store
 *.pem

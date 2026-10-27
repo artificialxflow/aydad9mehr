@@ -1,9 +1,39 @@
-# بک‌اند آیداد (aydad9mehr) — فازبندی v2
+# بک‌اند آیداد (aydad9mehr) — فازبندی v2 (production + سه بخش)
 
-مرجع پیاده‌سازی آینده: [aydadpre/](aydadpre/) (SMS تابان، Bale، OTP، emergency API).  
-اسکیما هدف: [prisma/schema.prisma](prisma/schema.prisma) — سازگار با Postgres production موجود + جداول جدید additive.
+مرجع پیاده‌سازی: [aydadpre/](aydadpre/) (SMS تابان، Bale، OTP، emergency API، ادمین).  
+اسکیما: [prisma/schema.prisma](prisma/schema.prisma) — Postgres production + جداول additive.
 
-**خارج از اسکوپ این سند تا پایان B2:** پیاده‌سازی `app/api/*` و اتصال فرانت به API.
+**آدرس تست (همیشه):** [https://aydad.ir/](https://aydad.ir/) — مرورگر VS Code + Copilot؛ OTP را **شما دستی** وارد می‌کنید.
+
+---
+
+## جریان کار (بدون تست لوکال)
+
+```text
+Cursor (کد) → git push → Runflare deploy → prisma migrate deploy (یا db push طبق تصمیم) → تست Copilot روی aydad.ir → گزارش qa-reports/ → فیکس در Cursor
+```
+
+| مرحله | یادداشت |
+|--------|---------|
+| Env | فقط Runflare / production — `.env` محلی الزامی نیست |
+| Migration | ترجیحاً فولدر `prisma/migrations` در git + `migrate deploy` روی shell سرور |
+| QA | پرامپت Copilot انتهای هر **بخش** — اسکرین‌شات + `qa-reports/part-N-YYYY-MM-DD.md` (قالب: [qa-reports/TEMPLATE.md](qa-reports/TEMPLATE.md)) |
+
+**وضعیت کلی (خط پایه):** B0، B1، B4 انجام شده؛ B3 نیمه‌کاره؛ B2 و بخش‌های ۱–۳ باز؛ UI هنوز عمدتاً [data/mockData.ts](data/mockData.ts) + [context/AppContext.tsx](context/AppContext.tsx).
+
+---
+
+## براورد زمان
+
+| مرحله | محتوا | جلسات Agent (تخمینی) | چرخه push + Copilot شما |
+|--------|--------|-------------------------|---------------------------|
+| پیش‌نیاز | B2 در repo + seed تنظیمات + promote ادمین | ۱ | ۱ |
+| **بخش ۱** | Emergency، Bale، مخاطبین، wire شهروند | ۳–۴ | ۱–۲ |
+| **بخش ۲** | تنظیمات، مشاوران، مشاوره، بلاگ، ادمین | ۴–۵ | ۲–۳ |
+| **بخش ۳** | فریلنس، کیف پول، مکان امن، اعلان، AI، middleware | ۳–۴ | ۲ |
+| **جمع** | | **~۱۱–۱۴** | **~۶–۸** |
+
+ریسک: `UPLOAD_ROOT` روی Runflare، env Bale/SMS، refactor تدریجی `AppContext` (mock per-domain حذف شود، نه یک‌باره).
 
 ---
 
@@ -18,112 +48,200 @@
 
 ## فاز B1 — Env و Prisma bootstrap
 
-- [x] [env.example](env.example) (فقط نام متغیرها، بدون `#`)
-- [ ] `.env` محلی از روی `env.example` (دستی — در git نیاید)
-- [x] وابستگی `prisma` / `@prisma/client` و اسکریپت‌ها در [package.json](package.json)
+- [x] [env.example](env.example)
+- [x] ~~`.env` محلی~~ — **N/A** (فقط env سرور)
+- [x] `prisma` / `@prisma/client` و اسکریپت‌ها در [package.json](package.json)
 - [x] [prisma/schema.prisma](prisma/schema.prisma)
-- [x] `npx prisma validate`
-- [x] `npx prisma generate`
+- [x] `npx prisma validate` / `generate`
 
-### متغیرهای env (همان aydadpre)
-
-`HOST`, `PORT`, `NODE_ENV`, `NEXT_PUBLIC_SITE_URL`, `DATABASE_URL`, `DATABASE_URL_REMOTE`,  
-`TABANSMS_*` (OTP + emergency pattern), `AUTH_SECRET`, `JWT_SECRET`, `JWT_EXPIRES_IN`,  
-`PRISMA_CLIENT_ENGINE_TYPE`, `OTP_EXPIRATION_MINUTES`, `BCRYPT_SALT_ROUNDS`,  
-`ENABLE_DEV_BYPASS`, `MASTER_OTP_CODE`, `BALE_*`, `TELEGRAM_*`, `NEXT_PUBLIC_*`.
-
-**بعداً (AI):** `GEMINI_API_KEY` — هنگام پیاده‌سازی دستیار هوشمند.
-
-**امنیت:** مقادیر [aydadpre/.env.production](aydadpre/.env.production) را commit نکنید.
+متغیرهای env: همان [env.example](env.example) و aydadpre (`TABANSMS_*`, `BALE_*`, `UPLOAD_*`, `JWT_*`, …).  
+**بعداً (بخش ۳):** `GEMINI_API_KEY`.  
+**امنیت:** مقادیر production را commit نکنید.
 
 ---
 
-## فاز B2 — Migration additive روی DB production
+## فاز B2 — Migration additive (production)
 
-**قبل از اجرا:** بکاپ DB؛ ترجیحاً ابتدا روی `DATABASE_URL_REMOTE` یا staging.
+**قبل از اجرا:** بکاپ DB.
 
 - [ ] `npx prisma migrate diff --from-url "$DATABASE_URL" --to-schema-datamodel prisma/schema.prisma --script > prisma/migrations/_draft_additive.sql`
-- [ ] بازبینی SQL: فقط `ADD COLUMN` / `CREATE TABLE` — بدون `DROP` روی ستون‌های در حال استفاده
-- [ ] `npx prisma migrate dev --name aydad9mehr_additive` (محلی) یا `migrate deploy` (سرور) پس از تأیید
-- [ ] `npx prisma db pull` و مقایسه با schema (sanity)
-- [ ] seed اختیاری: `SiteSettings` id=`default`, `SafePlace` از mock UI
-- [ ] مستند کردن rollback در صورت شکست migration
+- [ ] بازبینی SQL: فقط `CREATE` / `ADD` — بدون `DROP` مخاطب
+- [ ] `npx prisma migrate dev --name aydad9mehr_additive` (commit) سپس روی سرور: `npx prisma migrate deploy`
+- [ ] (اختیاری) `npx prisma db pull` برای sanity
+- [ ] Seed **حداقلی:** `SiteSettings` با `id=default` — اسکریپت [scripts/seed-site-settings.ts](scripts/seed-site-settings.ts) (`npm run db:seed-settings` روی سرور)
+- [x] یادداشت rollback در [prisma/migrations/README.md](prisma/migrations/README.md)
 
-**ستون‌های جدید روی جداول موجود (خلاصه):**
-
-| جدول | فیلدهای جدید |
-|------|----------------|
-| User | role, displayName, nationalId, avatarUrl, isVerified |
-| TrustedContact | priority, receiveSos, @@unique(userId, phone) |
-| EmergencyEvent | typeLabelFa, details, severity, media URLs, counts, resolvedAt, updatedAt |
-| SiteSettings | policePhone, socialEmergencyPhone, emergencyPhone, sms/ai/commission |
-| Post | author, views, readTimeMinutes |
-| ConsultantProfile | email, barLicenseNumber, hourlyRate, consultationFeeFlat, experienceYears, completedCasesCount, specialties, documentName |
-| ConsultationRequest | consultationType, scheduledAt, fee, notes |
-
-**جداول جدید:** UserSecuritySettings, FreelanceProject, Proposal, WalletTransaction, SafePlace, SafePlaceFavorite, AppNotification.
+**ستون‌ها / جداول جدید:** همان جدول خلاصهٔ نسخهٔ قبلی (User، TrustedContact، EmergencyEvent، SiteSettings، Post، ConsultantProfile، ConsultationRequest + UserSecuritySettings، FreelanceProject، Proposal، WalletTransaction، SafePlace، SafePlaceFavorite، AppNotification).
 
 ---
 
-## فاز B3 — پورت لایه مشترک از aydadpre
+## فاز B3 — لایه مشترک (پورت aydadpre)
 
-- [x] `lib/prisma.ts`
-- [x] `lib/tabanSms.ts` (همان env)
-- [ ] `lib/bale.ts`
+- [x] `lib/prisma.ts`, `lib/tabanSms.ts`
 - [x] `lib/auth/jwt.ts`, `otp.ts`, `server.ts` (cookie `aydad_token`)
-- [ ] `lib/emergency/notify.ts`, `smsTemplates.ts`, `clientActions.ts`
-- [x] `bcryptjs`, `jsonwebtoken` در dependencies
+- [ ] `lib/bale.ts` ← [aydadpre/lib/bale.ts](aydadpre/lib/bale.ts)
+- [ ] `lib/emergency/notify.ts`, `smsTemplates.ts`, `clientActions.ts` ← `aydadpre/lib/emergency/`
+- [x] `bcryptjs`, `jsonwebtoken`
+
+*(تیک Bale/emergency در پایان **بخش ۱** زده شود.)*
 
 ---
 
 ## فاز B4 — API احراز هویت
 
-- [x] `POST /api/auth/request-otp`
-- [x] `POST /api/auth/verify-otp`
-- [x] `GET /api/auth/me`
-- [x] `POST /api/auth/logout`
-- [x] `POST /api/consultants/apply` (وکیل)
-- [x] اتصال صفحات [`/auth`](app/(auth)/auth/page.tsx) و [`/auth/lawyer`](app/(auth)/auth/lawyer/page.tsx) به API OTP
+- [x] `POST /api/auth/request-otp`, `verify-otp`, `GET /api/auth/me`, `POST /api/auth/logout`
+- [x] `POST /api/consultants/apply`
+- [x] صفحات [`/auth`](app/(auth)/auth/page.tsx), [`/auth/lawyer`](app/(auth)/auth/lawyer/page.tsx)
 
 ---
 
-## فاز B5 — API اضطرار و مخاطبین
+## پیش‌نیاز — ادمین اصلی `09126723365`
 
-- [ ] `POST /api/emergency/sos`
-- [ ] `POST /api/emergency/location`
-- [ ] `POST /api/emergency/notify`
-- [ ] `POST /api/emergency/media`
-- [ ] CRUD `/api/trusted-contacts` (سقف ۵ مخاطب)
-- [ ] اتصال CitizenSOSHero, EmergencyQuickActions, Profile
+بعد از اولین ورود OTP با این شماره، روی **shell سرور** (یک‌بار یا پس از هر reset نقش):
+
+- [x] اسکریپت [scripts/promote-primary-admin.ts](scripts/promote-primary-admin.ts) (`npm run db:promote-admin` یا `npx tsx scripts/promote-primary-admin.ts`)
+  - `User`: `phone=09126723365`, `role=ADMIN`, `displayName` (پیش‌فرض: «مهندس حیدری»؛ env: `PRIMARY_ADMIN_PHONE`, `PRIMARY_ADMIN_DISPLAY_NAME`)
+  - `Admin`: `upsert` با `userId`
+- [ ] اجرا روی **سرور** بعد از اولین OTP (یک‌بار)
+- [ ] تأیید: `GET https://aydad.ir/api/auth/me` → نقش admin؛ UI `/admin` در دسترس
+
+| نقش | DB |
+|-----|-----|
+| ادمین اصلی | `09126723365` + `User.role=ADMIN` + رکورد `Admin` |
 
 ---
 
-## فاز B6 — تنظیمات، مشاوره، بلاگ، ادمین
+# بخش ۱ — امنیت شهروند: Emergency، مخاطبین، Bale
+
+**هدف:** رویدادهای اضطراری و مخاطبین از DB + SMS/Bale؛ حذف mock مربوط برای کاربر لاگین‌شده.
+
+### چک‌لیست پیاده‌سازی
+
+- [ ] Env روی Runflare: `BALE_*`, `TABANSMS_EMERGENCY_*`, `UPLOAD_ROOT`, `MAX_UPLOAD_BYTES`, `PUBLIC_FILES_BASE_URL`
+- [ ] `lib/bale.ts` + `lib/emergency/*` (شامل نوع **`VIDEO`** مطابق [aydadpre/todo-v4.md](aydadpre/todo-v4.md) فاز ۰)
+- [ ] `POST /api/emergency/sos`, `location`, `notify`, `media`
+- [ ] `GET/POST/PATCH/DELETE /api/trusted-contacts` (+ toggle/alert در صورت نیاز UI) — **سقف ۵**
+- [ ] (اختیاری) `POST /api/bale/webhook` ← aydadpre
+- [ ] اتصال UI: `CitizenSOSHero`, `EmergencyQuickActions`, Profile مخاطبین، ویدئو/تصویر/صوت مخفی
+- [ ] `AppContext`: بارگذاری `trustedContacts` و `events` از API وقتی `isAuthenticated`
+- [ ] پاکسازی mock: `initialTrustedContacts`, `initialEmergencyEvents` برای session واقعی
+
+### چک‌لیست QA (بعد از deploy)
+
+- [ ] ورود شهروند با `09126723365` (OTP دستی)
+- [ ] مخاطبین + SOS + یک quick action (موقعیت یا رسانه)
+- [ ] گزارش Copilot ذخیره شد
+
+### دادهٔ تست پیشنهادی (به Copilot بدهید)
+
+| فیلد | مقدار |
+|------|--------|
+| شماره لاگین | `09126723365` |
+| مخاطب ۱ | نام: `تست امن یک`، موبایل: شمارهٔ ثانویهٔ خودتان یا `09121111111`، اولویت ۱، SOS فعال |
+| مخاطب ۲ | نام: `تست بله`، `baleUsername` مطابق مخاطب واقعی با Bale (اگر SMS تست ندارید) |
+
+### پرامپت تست Copilot (بخش ۱) — کپی کنید
+
+```text
+تو در VS Code Simple Browser روی https://aydad.ir کار می‌کنی. کاربر OTP را دستی وارد می‌کند؛ بعد از لاگین ادامه بده.
+
+1) برو https://aydad.ir/auth — منتظر بمان تا کاربر با 09126723365 وارد شود.
+2) برو https://aydad.ir/citizen (یا تب خانه شهروند). اسکرین‌شات: داشبورد.
+3) پروفایل → مخاطبین امن: دو مخاطب با نام «تست امن یک» و «تست امن دو» (شماره‌هایی که کاربر در چت داده) اضافه کن؛ سقف ۵ را تست نکن مگر درخواست شود. اسکرین‌شات لیست.
+4) SOS: نگه‌داشتن دکمه SOS تا dispatch (یا flow موجود UI). اسکرین‌شات toast/وضعیت.
+5) یک اقدام سریع: «ارسال موقعیت» یا «ارسال تصویر/ویدئو» با فایل کوچک تست. اسکرین‌شات نتیجه.
+6) هر خطا: URL، انتظار، واقعیت، متن toast یا Network 4xx/5xx.
+7) خروجی: فایل qa-reports/part-1-YYYY-MM-DD.md + نام فایل اسکرین‌شات‌ها.
+```
+
+---
+
+# بخش ۲ — پلتفرم: تنظیمات، مشاوران، مشاوره، بلاگ، ادمین
+
+**هدف:** `SiteSettings` و پنل ادمین داینامیک؛ مشاوران از DB.
+
+### چک‌لیست پیاده‌سازی
 
 - [ ] `GET /api/settings/public`, `PATCH /api/admin/settings`
-- [ ] `GET /api/consultants`, consultant apply/status, admin consultants
-- [ ] `/api/consultation/requests`
-- [ ] `/api/blog`, `/api/admin/blog`, events, users, stats
-- [ ] اتصال پنل [AdminDashboard](components/admin/AdminDashboard.tsx)
+- [ ] `GET /api/consultants`, `GET/PATCH /api/consultant/me`, `status` (هم‌تراز apply موجود)
+- [ ] `GET/POST /api/consultation/requests` (+ `[id]` در صورت نیاز)
+- [ ] `GET /api/blog`, `GET /api/blog/[slug]`; admin blog CRUD
+- [ ] `GET /api/admin/events`, `[id]`, `users`, `stats` (+ `analytics` اگر در UI هست)
+- [ ] `GET/POST /api/admin/consultants`, `applications`
+- [ ] Wire: [AdminDashboard](components/admin/AdminDashboard.tsx)، مشاوره شهروند، footer/about
+- [ ] `AppContext`: `siteSettings`, `specialists`, `blogPosts`, `users` (ادمین) از API
+- [ ] پاکسازی mock: `initialSiteSettings`, `initialSpecialists`, `initialBlogPosts`, لیست users ادمین
+
+### چک‌لیست QA
+
+- [ ] promote ادمین انجام شده
+- [ ] تنظیمات ادمین → نمایش در سایت
+- [ ] تأیید درخواست وکیل (ثبت‌نام از `/auth/lawyer` با شمارهٔ دوم)
+- [ ] CRUD بلاگ + مشاهده عمومی
+- [ ] گزارش Copilot
+
+### دادهٔ تست پیشنهادی
+
+| سناریو | داده |
+|--------|------|
+| ادمین | `09126723365` |
+| وکیل تست | شمارهٔ دوم شما؛ نام نمایشی: `وکیل تست آیداد` |
+| تنظیمات | تغییر `supportPhoneDisplay` به مقدار قابل تشخیص (مثلاً `۰۲۱-تست-۱۲۳`) |
+| بلاگ | عنوان: `پست تست QA بخش ۲`, slug: `qa-part-2` |
+
+### پرامپت تست Copilot (بخش ۲)
+
+```text
+Base: https://aydad.ir — OTP دستی.
+
+1) ورود ادمین 09126723365 → https://aydad.ir/admin — اسکرین داشبورد ادمین.
+2) تب تنظیمات: تغییر supportPhoneDisplay به «۰۲۱-تست-بخش۲»، ذخیره. برو صفحه اصلی/فوتر — همان مقدار را ببین. اسکرین‌شات.
+3) تب مشاوران/درخواست‌ها: اگر درخواست pending هست تأیید کن؛ اگر نیست به کاربر بگو از /auth/lawyer با شماره دوم ثبت‌نام کند سپس تأیید کن.
+4) بلاگ ادمین: پست جدید با عنوان «پست تست QA بخش ۲» و slug qa-part-2. مشاهده در مسیر عمومی بلاگ سایت.
+5) تب رویدادها: لیست از API (خالی یا پس از بخش ۱). اسکرین‌شات.
+6) گزارش: qa-reports/part-2-YYYY-MM-DD.md + اسکرین‌شات‌ها.
+```
 
 ---
 
-## فاز B7 — مارکت‌پلیس فریلنس و کیف پول
+# بخش ۳ — فریلنس، کیف پول، مکان امن، اعلان، AI، middleware
+
+**هدف:** مارکت‌پلیس و تکمیلی‌ها؛ حذف mock برای لاگین؛ محافظت مسیر.
+
+### چک‌لیست پیاده‌سازی
 
 - [ ] `/api/freelance/projects`, proposals, accept
-- [ ] `/api/lawyer/wallet` (WalletTransaction)
-- [ ] اتصال [FreelanceLawyersScreen](components/user/FreelanceLawyersScreen.tsx), [LawyerApp](components/lawyer/LawyerApp.tsx)
-
----
-
-## فاز B8 — تکمیلی
-
+- [ ] `/api/lawyer/wallet` (+ درخواست تسویه MVP)
 - [ ] `GET /api/safe-places` + favorites
-- [ ] `AppNotification` API + NotificationsDrawer
-- [ ] `UserSecuritySettings` sync با SecuritySettingsModal
-- [ ] `GEMINI_API_KEY` + AIAssistantDrawer
-- [ ] حذف mock از [data/mockData.ts](data/mockData.ts) به‌تدریج
-- [ ] middleware محافظت مسیرهای citizen/lawyer/admin
+- [ ] API `AppNotification` + `NotificationsDrawer`
+- [ ] `UserSecuritySettings` ↔ `SecuritySettingsModal`
+- [ ] `GEMINI_API_KEY` + `AIAssistantDrawer` (graceful اگر env خالی)
+- [ ] [middleware.ts](middleware.ts): محافظت `/citizen`, `/lawyer`, `/admin` — redirect `/auth`
+- [ ] حذف وابستگی عملیاتی به [data/mockData.ts](data/mockData.ts) در `AppContext` برای `isAuthenticated`
+- [ ] (اختیاری) mock فقط برای landing بدون لاگین
+
+### چک‌لیست QA
+
+- [ ] پروژه فریلنس شهروند
+- [ ] وکیل تأیید‌شده: پیشنهاد + کیف پول
+- [ ] مکان امن + favorite
+- [ ] اعلان‌ها
+- [ ] `/admin` بدون کوکی → redirect
+- [ ] گزارش Copilot
+
+### پرامپت تست Copilot (بخش ۳)
+
+```text
+Base: https://aydad.ir — OTP دستی.
+
+1) شهروند 09126723365: بخش فریلنس/خدمات — ایجاد پروژه «پروژه QA بخش۳» با توضیح کوتاه. اسکرین لیست.
+2) خروج؛ ورود با شماره وکیل تأیید‌شده (کاربر می‌دهد): پیشنهاد روی پروژه؛ تب کیف پول. اسکرین‌شات.
+3) تب امنیت/مکان امن: لیست مکان‌ها، یک favorite. اسکرین‌شات.
+4) باز کردن اعلان‌ها (drawer). اسکرین‌شات.
+5) بدون لاگین باز کن https://aydad.ir/admin — باید به /auth هدایت شود. اسکرین‌شات.
+6) (اگر AI فعال است) یک سوال حقوقی کوتاه در دستیار. اسکرین‌شات.
+7) qa-reports/part-3-YYYY-MM-DD.md
+```
 
 ---
 
@@ -133,45 +251,107 @@ User, UserSecuritySettings, ConsultantProfile, SiteSettings, OtpCode, TrustedCon
 
 ---
 
-## پیوست B — mapping نوع رویداد (فرانت ↔ DB ↔ SMS)
+## پیوست B — mapping رویداد (فرانت ↔ DB ↔ SMS/Bale)
 
-| فرانت `EventType` | DB `EmergencyEvent.type` | SMS/Bale (aydadpre) |
-|-------------------|--------------------------|---------------------|
+| فرانت `EventType` | DB | SMS/Bale |
+|-------------------|-----|----------|
 | SOS | SOS | SOS |
 | LOCATION | LOCATION | LOCATION |
 | IMAGE | IMAGE | IMAGE |
 | AUDIO | AUDIO | AUDIO |
-| THREAT | THREAT / CAR_THREAT | THREAT / CAR_THREAT |
+| VIDEO | VIDEO | VIDEO |
+| THREAT | THREAT / CAR_THREAT | THREAT |
 | HELP_WOMEN | HELP_WOMEN | HELP_WOMEN |
 | HELP_ELDERLY | HELP_ELDERLY | HELP_ELDERLY |
 | SHAKE | SHAKE | SHAKE |
 | STALKING | STALKING | STALKING |
-| HARASSMENT | HARASSMENT | (متن سفارشی) |
+| HARASSMENT | HARASSMENT | سفارشی |
 | ACCIDENT | ACCIDENT | ACCIDENT |
-
-ویدئو در API aydadpre: `VIDEO` — در فرانت mock به‌صورت AUDIO/IMAGE نگه داشته شده؛ در API یکسان‌سازی شود.
 
 ---
 
 ## پیوست C — نقش کاربر
 
-| فرانت `UserRole` | DB |
-|------------------|-----|
-| citizen | User.role=CITIZEN |
-| lawyer | User.role=LAWYER + ConsultantProfile |
-| admin | User.role=ADMIN + Admin |
+| فرانت | DB |
+|--------|-----|
+| citizen | `User.role=CITIZEN` |
+| lawyer | `LAWYER` + `ConsultantProfile` |
+| admin | `ADMIN` + `Admin` |
+
+**ادمین اصلی production:** `09126723365` (پس از `promote-primary-admin`).
 
 ---
 
-## پیوست D — نقشه API مرجع (aydadpre)
+## پیوست D — نقشه API (مرجع aydadpre → هدف aydad9mehr)
 
-| دامنه | مسیر |
-|--------|------|
-| Auth | `/api/auth/*` |
-| Emergency | `/api/emergency/*` |
-| Contacts | `/api/trusted-contacts/*` |
-| Settings | `/api/settings/public`, `/api/admin/settings` |
-| Consultants | `/api/consultants`, `/api/consultant/*`, `/api/admin/consultants` |
-| Consultation | `/api/consultation/requests` |
-| Blog | `/api/blog`, `/api/admin/blog` |
-| Admin | `/api/admin/events`, `/api/admin/users`, `/api/admin/stats` |
+**پیاده‌شده در aydad9mehr:** `auth/*`, `consultants/apply`.
+
+| مسیر (aydadpre) | بخش |
+|-----------------|-----|
+| `POST/GET` `/api/auth/request-otp`, `verify-otp`, `me`, `logout` | B4 ✅ |
+| `POST` `/api/bale/webhook` | ۱ |
+| `POST` `/api/emergency/sos`, `location`, `notify`, `media` | ۱ |
+| `GET/POST` `/api/trusted-contacts` | ۱ |
+| `PATCH/DELETE` `/api/trusted-contacts/[id]` | ۱ |
+| `POST` `/api/trusted-contacts/[id]/toggle`, `alert` | ۱ |
+| `GET` `/api/settings/public` | ۲ |
+| `PATCH` `/api/admin/settings` | ۲ |
+| `GET` `/api/consultants` | ۲ |
+| `POST` `/api/consultant/apply`, `GET me`, `GET status` | B4 + ۲ |
+| `GET/POST` `/api/admin/consultants`, `applications` | ۲ |
+| `GET/POST` `/api/consultation/requests`, `[id]` | ۲ |
+| `GET` `/api/blog`, `/api/blog/[slug]` | ۲ |
+| `GET/POST/PATCH/DELETE` `/api/admin/blog`, `[id]` | ۲ |
+| `GET` `/api/admin/events`, `PATCH [id]` | ۲ |
+| `GET` `/api/admin/users`, `PATCH [id]` | ۲ |
+| `GET` `/api/admin/stats`, `analytics` | ۲ |
+| `freelance/projects`, proposals, accept | ۳ |
+| `lawyer/wallet` | ۳ |
+| `safe-places` + favorites | ۳ |
+| notifications API | ۳ |
+
+---
+
+## پیوست E — قالب گزارش QA (Copilot)
+
+متغیرها برای پرامپت سفارشی: `BASE_URL=https://aydad.ir`, `ADMIN_PHONE=09126723365`, `PHASE=N`, `PATHS[]` از چک‌لیست بخش.
+
+فایل: `qa-reports/part-{N}-{YYYY-MM-DD}.md` — کپی از [qa-reports/TEMPLATE.md](qa-reports/TEMPLATE.md)
+
+```markdown
+# QA بخش N — aydad.ir — {date}
+- محیط: production
+- مرورگر: VS Code Simple Browser
+- کاربران تست: ...
+
+## سناریو 1 — {عنوان}
+- URL: ...
+- مراحل: ...
+- نتیجه: PASS | FAIL
+- اسکرین‌شات: screenshot-1.png
+- خطا (در صورت FAIL): ...
+
+## خلاصه
+- PASS: n / FAIL: m
+```
+
+---
+
+## پیوست F — Deploy Runflare (خلاصه)
+
+1. `git push` → build روی Runflare با env کامل ([env.example](env.example)).
+2. Shell: `npx prisma migrate deploy` (یا `db push` فقط اگر عمداً بدون history).
+3. `npm run db:seed-settings`؛ یک‌بار `npm run db:promote-admin` (بعد از OTP با `09126723365`).
+4. بررسی volume/path: `UPLOAD_ROOT` برای emergency media.
+5. smoke: `https://aydad.ir/api/settings/public`, `https://aydad.ir/auth`.
+
+---
+
+## نگاشت قدیم B5–B8 → سه بخش
+
+| قبلی | بخش جدید |
+|------|-----------|
+| B5 emergency + contacts | **بخش ۱** |
+| B6 settings + consultants + blog + admin | **بخش ۲** |
+| B7 freelance + wallet | **بخش ۳** |
+| B8 safe-places + notifications + security + AI + mock + middleware | **بخش ۳** |

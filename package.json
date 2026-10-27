@@ -10,7 +10,9 @@
     "postinstall": "prisma generate",
     "db:generate": "prisma generate",
     "db:validate": "prisma validate",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "db:seed-settings": "tsx scripts/seed-site-settings.ts",
+    "db:promote-admin": "tsx scripts/promote-primary-admin.ts"
   },
   "dependencies": {
     "@prisma/client": "6.19.1",
@@ -32,6 +34,7 @@
   },
   "devDependencies": {
     "eslint": "^9",
-    "eslint-config-next": "16.3.8"
+    "eslint-config-next": "16.3.8",
+    "tsx": "^4.19.4"
   }
 }
