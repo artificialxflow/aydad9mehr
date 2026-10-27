@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useApp } from '@/context/AppContext';
 import { ShieldAlert, CheckCircle2, Signal, BatteryFull } from 'lucide-react';
 import { AppImage } from '@/components/common/AppImage';
+import { formatFaNumber } from '@/lib/format/fa';
 
 const HOLD_MS = 3000;
 const TICK_MS = 100;
@@ -119,7 +120,7 @@ export const CitizenSOSHero: React.FC = () => {
           <span>GPS: {gpsLabel}</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <span>باطری: {batteryPercent.toLocaleString('fa-IR')}٪</span>
+          <span>باطری: {formatFaNumber(batteryPercent)}٪</span>
           <BatteryFull className="w-3.5 h-3.5 text-emerald-400" />
         </div>
       </div>

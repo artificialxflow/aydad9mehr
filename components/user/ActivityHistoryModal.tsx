@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { useApp } from '@/context/AppContext';
+import { toFaDigits } from '@/lib/format/fa';
 import { Clock, X, MapPin, Volume2, ShieldAlert, CheckCircle, Play, Pause } from 'lucide-react';
 
 export const ActivityHistoryModal: React.FC = () => {
@@ -48,7 +49,7 @@ export const ActivityHistoryModal: React.FC = () => {
                 >
                   {ev.typeLabelFa || ev.type}
                 </span>
-                <span className="text-[10px] text-muted font-mono">{ev.timestamp}</span>
+                <span className="text-[10px] text-muted tabular-nums">{toFaDigits(ev.timestamp)}</span>
               </div>
 
               <div className="flex items-center gap-1.5 text-xs text-muted-2">
@@ -67,7 +68,7 @@ export const ActivityHistoryModal: React.FC = () => {
                     </button>
                     <span className="text-purple-300 text-[11px]">صوت ضبط‌شده محیط</span>
                   </div>
-                  <span className="text-muted font-mono text-[10px]">{ev.audioDuration || '01:12'}</span>
+                  <span className="text-muted tabular-nums text-[10px]">{toFaDigits(ev.audioDuration || '01:12')}</span>
                 </div>
               )}
             </div>

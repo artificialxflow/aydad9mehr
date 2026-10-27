@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { useApp } from '@/context/AppContext';
+import { formatFaPhone } from '@/lib/format/fa';
 import { HelpCircle, X, PhoneCall, MessageCircle, ChevronDown, ShieldAlert } from 'lucide-react';
 
 export const HelpSupportModal: React.FC = () => {
@@ -42,7 +43,7 @@ export const HelpSupportModal: React.FC = () => {
         <div className="p-3.5 rounded-2xl bg-elevated border border-border flex items-center justify-between mb-4">
           <div>
             <span className="text-xs font-bold text-foreground block">مرکز پشتیبانی شبانه‌روزی</span>
-            <span className="text-[11px] text-purple-300 font-mono" dir="ltr">{siteSettings.displayPhone}</span>
+            <span className="text-[11px] text-purple-300 tabular-nums" dir="ltr">{formatFaPhone(siteSettings.displayPhone)}</span>
           </div>
           <a
             href={`tel:${siteSettings.emergencyPhone}`}

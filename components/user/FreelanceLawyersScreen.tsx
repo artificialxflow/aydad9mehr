@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { useApp } from '@/context/AppContext';
+import { formatFaCount, formatFaNumber, toFaDigits } from '@/lib/format/fa';
 import { Specialist, FreelanceProject } from '@/types';
 import { UserAvatar } from '@/components/common/UserAvatar';
 import { AppImage } from '@/components/common/AppImage';
@@ -232,7 +233,7 @@ export const FreelanceLawyersScreen: React.FC = () => {
                 : 'text-muted hover:text-foreground'
             }`}
           >
-            وکلا و متخصصان ({filteredSpecialists.length})
+            وکلا و متخصصان ({formatFaCount(filteredSpecialists.length)})
           </button>
           <button
             onClick={() => setActiveSubTab('projects')}
@@ -242,7 +243,7 @@ export const FreelanceLawyersScreen: React.FC = () => {
                 : 'text-muted hover:text-foreground'
             }`}
           >
-            پروژه‌ها و استعلام‌ها ({projects.length})
+            پروژه‌ها و استعلام‌ها ({formatFaCount(projects.length)})
           </button>
         </div>
 
@@ -294,23 +295,23 @@ export const FreelanceLawyersScreen: React.FC = () => {
                     <div>
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <h4 className="text-xs font-bold text-foreground">{lawyer.name}</h4>
-                        <span className="text-[9px] text-emerald-400 bg-emerald-500/10 px-1.5 py-0.2 rounded border border-emerald-500/20 font-mono">
-                          {lawyer.barLicenseNumber}
+                        <span className="text-[9px] text-emerald-400 bg-emerald-500/10 px-1.5 py-0.2 rounded border border-emerald-500/20 tabular-nums">
+                          {toFaDigits(lawyer.barLicenseNumber)}
                         </span>
                       </div>
                       <p className="text-[11px] text-muted mt-0.5 truncate max-w-[190px]">{lawyer.title}</p>
                       <div className="flex items-center gap-2 mt-1 text-[10px] text-muted-2">
-                        <span className="text-amber-400 font-mono">★ {lawyer.rating}</span>
+                        <span className="text-amber-400 tabular-nums">★ {toFaDigits(lawyer.rating)}</span>
                         <span>·</span>
-                        <span>{lawyer.completedCasesCount} پرونده</span>
+                        <span>{formatFaCount(lawyer.completedCasesCount)} پرونده</span>
                       </div>
                     </div>
                   </div>
 
                   <div className="text-left bg-elevated px-2.5 py-1.5 rounded-xl border border-border">
                     <span className="text-[9px] text-muted block">مشاوره:</span>
-                    <span className="text-xs font-bold text-emerald-400 font-mono">
-                      {lawyer.consultationFee.toLocaleString('fa-IR')}
+                    <span className="text-xs font-bold text-emerald-400 tabular-nums">
+                      {formatFaNumber(lawyer.consultationFee)}
                     </span>
                   </div>
                 </div>
@@ -354,20 +355,20 @@ export const FreelanceLawyersScreen: React.FC = () => {
                       <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300">
                         {proj.category}
                       </span>
-                      <span className="text-[10px] text-muted font-mono">{proj.createdAt}</span>
+                      <span className="text-[10px] text-muted tabular-nums">{toFaDigits(proj.createdAt)}</span>
                     </div>
                     <h4 className="text-xs font-bold text-foreground mt-1">{proj.title}</h4>
                   </div>
 
-                  <span className="text-xs font-mono font-bold text-emerald-400 bg-elevated px-2.5 py-1 rounded-xl">
-                    {proj.budget.toLocaleString('fa-IR')} ت
+                  <span className="text-xs tabular-nums font-bold text-emerald-400 bg-elevated px-2.5 py-1 rounded-xl">
+                    {formatFaNumber(proj.budget)} ت
                   </span>
                 </div>
 
                 <p className="text-xs text-muted-2 mt-2 leading-relaxed">{proj.description}</p>
 
                 <div className="flex items-center justify-between text-[11px] text-muted mt-3 pt-2.5 border-t border-border">
-                  <span>{proj.proposalsCount} پیشنهاد وکیل</span>
+                  <span>{formatFaCount(proj.proposalsCount)} پیشنهاد وکیل</span>
                   {currentRole === 'lawyer' ? (
                     <button
                       onClick={() => handleOpenBid(proj)}

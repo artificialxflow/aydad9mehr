@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { roleHomePath } from '@/lib/navigation';
 import type { UserRole } from '@/types';
 import { useApp } from '@/context/AppContext';
+import { formatFaCount, formatFaPhone } from '@/lib/format/fa';
 import { ThemeToggle } from '@/components/common/ThemeToggle';
 import { UserAvatar } from '@/components/common/UserAvatar';
 import {
@@ -104,8 +105,8 @@ export const ProfileAndContactsScreen: React.FC = () => {
         <div className="text-right">
           <span className="text-xs text-muted font-medium block">امتیاز امنیت</span>
           <div className="flex items-baseline gap-1 my-1">
-            <span className="text-3xl font-black text-foreground font-mono">۸۷</span>
-            <span className="text-xs text-muted font-mono">/ ۱۰۰</span>
+            <span className="text-3xl font-black text-foreground tabular-nums">۸۷</span>
+            <span className="text-xs text-muted tabular-nums">/ ۱۰۰</span>
           </div>
           <p className="text-[11px] text-purple-300">با رعایت نکات ایمنی، امتیاز خود را افزایش دهید</p>
         </div>
@@ -156,7 +157,7 @@ export const ProfileAndContactsScreen: React.FC = () => {
             </div>
             <div>
               <span className="text-xs font-bold text-foreground block">مخاطبین اضطراری</span>
-              <span className="text-[10px] text-purple-300 font-mono mt-0.5 block">{trustedContacts.length} مخاطب معتمد</span>
+              <span className="text-[10px] text-purple-300 tabular-nums mt-0.5 block">{formatFaCount(trustedContacts.length)} مخاطب معتمد</span>
             </div>
           </div>
           <ChevronLeft className={`w-4 h-4 text-muted transition-transform ${showContactsManager ? '-rotate-90' : ''}`} />
@@ -183,7 +184,7 @@ export const ProfileAndContactsScreen: React.FC = () => {
               >
                 <div>
                   <span className="text-foreground font-bold">{c.name} ({c.relationship})</span>
-                  <span className="text-muted font-mono text-[10px] block" dir="ltr">{c.phone}</span>
+                  <span className="text-muted tabular-nums text-[10px] block" dir="ltr">{formatFaPhone(c.phone)}</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <button

@@ -312,6 +312,52 @@ User, UserSecuritySettings, ConsultantProfile, SiteSettings, OtpCode, TrustedCon
 
 ---
 
+## چک‌لیست QA — استایل و اعداد فارسی (production)
+
+**ابزار:** VS Code Simple Browser روی `https://aydad.ir` + Copilot.  
+**کد:** [lib/format/fa.ts](lib/format/fa.ts) (`toFaDigits`, `formatFaNumber`, `formatFaPhone` — فقط نمایش؛ input/API لاتین).
+
+### چک‌لیست پیاده‌سازی
+
+- [x] ماژول `lib/format/fa.ts`
+- [x] شهروند: Home، Profile/مخاطبین، Safety، Cases/Services، SOS Hero
+- [x] ادمین: کارت آمار، نمودارها، جداول، مبالغ
+- [x] وکیل: کیف پول، پیشنهاد، رتبه، روز تحویل
+- [x] `pb-28 md:pb-12` صفحات موبایل شهروند/وکیل؛ padding پایین ادمین
+- [ ] بازبینی دستی پس از deploy (چک‌لیست Copilot پایین)
+
+### چک‌لیست بازبینی تصویری (هر مسیر)
+
+| مسیر | تم / RTL | padding پایین | اعداد فارسی | border/surface |
+|------|----------|---------------|-------------|----------------|
+| `/`, `/auth` | | N/A | OTP input لاتین OK | |
+| `/home`, `/safety`, `/profile`, `/cases`, `/services` | | | | |
+| `/lawyer/*` | | | | |
+| `/admin` و تب‌ها | | | | |
+
+**گزارش:** `updates/todo-v2/qa-reports/ui-style-YYYY-MM-DD.md` + اسکرین‌شات هر مسیر.
+
+### پرامپت Copilot — ارزیابی استایل و اعداد
+
+```text
+Base: https://aydad.ir — بعد از لاگین OTP (شماره را کاربر وارد می‌کند).
+
+برای هر URL زیر: اسکرین‌شات بگیر و در گزارش ui-style-YYYY-MM-DD.md ثبت کن:
+- /home, /safety, /profile, /cases, /services
+- /admin (داشبورد + یک تب رویدادها)
+- /lawyer/wallet (اگر نقش وکیل دارید)
+
+در هر صفحه بررسی کن:
+1) آیا اعداد نمایشی (تعداد، مبلغ، درصد، رتبه) با ارقام ۰-۹ فارسی هستند؟ (شماره input لاگین لاتین مجاز است)
+2) آیا متن فارسی با font-mono نمایش داده نشده؟
+3) آیا محتوا با نوار پایین موبایل overlap ندارد؟
+4) یکدستی bg-surface / border-border / text-muted
+
+ستون «اعداد لاتین دیده شد» را با محل دقیق (selector یا متن) پر کن.
+```
+
+---
+
 ## پیوست E — قالب گزارش QA (Copilot)
 
 متغیرها برای پرامپت سفارشی: `BASE_URL=https://aydad.ir`, `ADMIN_PHONE=09126723365`, `PHASE=N`, `PATHS[]` از چک‌لیست بخش.

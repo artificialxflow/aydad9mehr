@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { toFaDigits } from '@/lib/format/fa';
 import { useRouter } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
 import {
@@ -336,11 +337,11 @@ export const SafetyMapScreen: React.FC = () => {
                       <h5 className="text-xs font-bold text-foreground">{place.name}</h5>
                       <span className="text-[10px] text-muted block mt-0.5">{place.category}</span>
                       <div className="flex items-center gap-2 mt-1 text-[10px]">
-                        <span className="text-purple-400 font-bold font-mono">{place.distance}</span>
+                        <span className="text-purple-400 font-bold tabular-nums">{toFaDigits(place.distance)}</span>
                         <span>·</span>
                         <span className="text-amber-400 flex items-center gap-0.5">
                           <Star className="w-3 h-3 fill-amber-400" />
-                          <span className="font-mono">{place.rating}</span>
+                          <span className="tabular-nums">{toFaDigits(place.rating)}</span>
                         </span>
                       </div>
                     </div>

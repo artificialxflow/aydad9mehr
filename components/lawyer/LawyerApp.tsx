@@ -6,6 +6,12 @@ import { lawyerPaths } from '@/lib/navigation';
 import { useLawyerTab } from '@/hooks/useRouteTabs';
 import { useApp } from '@/context/AppContext';
 import {
+  formatFaCount,
+  formatFaNumber,
+  formatFaPhone,
+  toFaDigits,
+} from '@/lib/format/fa';
+import {
   Briefcase,
   FolderKanban,
   PhoneCall,
@@ -126,8 +132,8 @@ export const LawyerApp: React.FC = () => {
                   <span>تأیید کانون</span>
                 </span>
               </div>
-              <span className="text-[10px] text-muted font-mono">
-                پروانه: {currentLawyer.barLicenseNumber}
+              <span className="text-[10px] text-muted tabular-nums">
+                پروانه: {toFaDigits(currentLawyer.barLicenseNumber)}
               </span>
             </div>
           </div>
@@ -203,15 +209,15 @@ export const LawyerApp: React.FC = () => {
                           <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300">
                             {p.category}
                           </span>
-                          <span className="text-[10px] text-muted font-mono">{p.createdAt}</span>
+                          <span className="text-[10px] text-muted tabular-nums">{toFaDigits(p.createdAt)}</span>
                         </div>
                         <h3 className="text-sm font-bold text-foreground mt-1.5">{p.title}</h3>
                       </div>
 
                       <div className="text-left bg-elevated px-2.5 py-1.5 rounded-xl border border-border flex-shrink-0">
                         <span className="text-[9px] text-muted block">بودجه موکل:</span>
-                        <span className="text-xs font-bold text-emerald-400 font-mono">
-                          {p.budget.toLocaleString('fa-IR')} ت
+                        <span className="text-xs font-bold text-emerald-400 tabular-nums">
+                          {formatFaNumber(p.budget)} ت
                         </span>
                       </div>
                     </div>
@@ -227,7 +233,7 @@ export const LawyerApp: React.FC = () => {
 
                       {myProposal ? (
                         <span className="text-emerald-400 font-bold text-xs bg-emerald-500/10 px-2.5 py-1 rounded-xl border border-emerald-500/20">
-                          پیشنهاد شما ثبت شده ({myProposal.price.toLocaleString('fa-IR')} ت)
+                          پیشنهاد شما ثبت شده ({formatFaNumber(myProposal.price)} ت)
                         </span>
                       ) : (
                         <button
@@ -274,8 +280,8 @@ export const LawyerApp: React.FC = () => {
                       <p className="text-xs text-muted mt-0.5">موکل: {proj.clientName} ({proj.clientPhone})</p>
                     </div>
 
-                    <span className="text-xs font-mono font-bold text-emerald-400 bg-elevated px-2.5 py-1 rounded-xl">
-                      {proj.budget.toLocaleString('fa-IR')} تومان (امانی)
+                    <span className="text-xs tabular-nums font-bold text-emerald-400 bg-elevated px-2.5 py-1 rounded-xl">
+                      {formatFaNumber(proj.budget)} تومان (امانی)
                     </span>
                   </div>
 
@@ -338,13 +344,13 @@ export const LawyerApp: React.FC = () => {
                           {sess.status === 'upcoming' ? 'در انتظار برگزاری' : 'انجام شده'}
                         </span>
                       </div>
-                      <span className="text-[11px] text-muted font-mono block mt-0.5" dir="ltr">
-                        {sess.clientPhone}
+                      <span className="text-[11px] text-muted tabular-nums block mt-0.5" dir="ltr">
+                        {formatFaPhone(sess.clientPhone)}
                       </span>
                     </div>
 
-                    <div className="text-left bg-elevated px-2.5 py-1 rounded-xl text-xs font-mono font-bold text-emerald-400">
-                      {sess.fee.toLocaleString('fa-IR')} ت
+                    <div className="text-left bg-elevated px-2.5 py-1 rounded-xl text-xs tabular-nums font-bold text-emerald-400">
+                      {formatFaNumber(sess.fee)} ت
                     </div>
                   </div>
 
@@ -397,8 +403,8 @@ export const LawyerApp: React.FC = () => {
             <div className="bg-gradient-to-r from-purple-900 via-indigo-900 to-surface rounded-3xl p-5 border border-purple-500/30 text-right shadow-xl">
               <span className="text-xs text-purple-200 font-medium block mb-1">موجودی آماده تسویه:</span>
               <div className="flex items-baseline gap-2 mb-4">
-                <span className="text-3xl font-black text-foreground font-mono">
-                  {(3850000).toLocaleString('fa-IR')}
+                <span className="text-3xl font-black text-foreground tabular-nums">
+                  {formatFaNumber(3850000)}
                 </span>
                 <span className="text-xs text-purple-200">تومان</span>
               </div>
@@ -434,17 +440,17 @@ export const LawyerApp: React.FC = () => {
                       </div>
                       <div>
                         <span className="text-foreground font-bold block">{tx.title}</span>
-                        <span className="text-[10px] text-muted font-mono mt-0.5 block">{tx.date}</span>
+                        <span className="text-[10px] text-muted tabular-nums mt-0.5 block">{toFaDigits(tx.date)}</span>
                       </div>
                     </div>
 
-                    <div className="text-left font-mono">
+                    <div className="text-left tabular-nums">
                       <span
                         className={`font-bold block ${
                           tx.type === 'credit' ? 'text-emerald-400' : 'text-muted-2'
                         }`}
                       >
-                        {tx.type === 'credit' ? '+' : '-'} {tx.amount.toLocaleString('fa-IR')} ت
+                        {tx.type === 'credit' ? '+' : '-'} {formatFaNumber(tx.amount)} ت
                       </span>
                       <span className="text-[9px] text-muted">
                         {tx.status === 'successful' ? 'موفق' : 'در حال بررسی'}

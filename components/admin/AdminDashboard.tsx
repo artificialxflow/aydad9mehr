@@ -7,6 +7,12 @@ import { useAdminTab } from '@/hooks/useRouteTabs';
 import { UserAvatar } from '@/components/common/UserAvatar';
 import { useApp } from '@/context/AppContext';
 import {
+  formatFaCount,
+  formatFaNumber,
+  formatFaPhone,
+  toFaDigits,
+} from '@/lib/format/fa';
+import {
   EmergencyEvent,
   Specialist,
   User,
@@ -145,8 +151,8 @@ export const AdminDashboard: React.FC = () => {
               <AlertTriangle className="w-4 h-4" />
               <span>رویدادهای اضطراری</span>
               {activeEventsCount > 0 && (
-                <span className="w-5 h-5 rounded-full bg-red-500 text-white text-[10px] font-mono flex items-center justify-center font-bold">
-                  {activeEventsCount}
+                <span className="w-5 h-5 rounded-full bg-red-500 text-white text-[10px] tabular-nums flex items-center justify-center font-bold">
+                  {formatFaCount(activeEventsCount)}
                 </span>
               )}
             </Link>
@@ -161,8 +167,8 @@ export const AdminDashboard: React.FC = () => {
               <Scale className="w-4 h-4" />
               <span>تأیید مدارک وکلا و متخصصان</span>
               {pendingSpecialistsCount > 0 && (
-                <span className="px-1.5 py-0.2 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-mono border border-amber-500/30">
-                  {pendingSpecialistsCount} جدید
+                <span className="px-1.5 py-0.2 rounded-full bg-amber-500/20 text-amber-300 text-[10px] tabular-nums border border-amber-500/30">
+                  {formatFaCount(pendingSpecialistsCount)} جدید
                 </span>
               )}
             </Link>
@@ -212,13 +218,13 @@ export const AdminDashboard: React.FC = () => {
             </Link>
           </div>
 
-          <div className="text-left text-xs text-muted font-mono hidden md:block whitespace-nowrap">
-            مدیر سیستم: {users[0]?.phone}
+          <div className="text-left text-xs text-muted tabular-nums hidden md:block whitespace-nowrap">
+            مدیر سیستم: {users[0]?.phone ? formatFaPhone(users[0].phone) : ''}
           </div>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto p-4 sm:p-6 space-y-6">
+      <div className="max-w-7xl mx-auto p-4 sm:p-6 pb-28 md:pb-8 space-y-6">
         {/* ============================================================ */}
         {/* VIEW 1: DASHBOARD OVERVIEW */}
         {/* ============================================================ */}
@@ -235,7 +241,7 @@ export const AdminDashboard: React.FC = () => {
                   </div>
                 </div>
                 <div className="mt-3 flex items-baseline gap-2">
-                  <span className="text-3xl font-black font-mono text-foreground">19</span>
+                  <span className="text-3xl font-black tabular-nums text-foreground">{formatFaCount(19)}</span>
                   <span className="text-xs text-emerald-400 font-medium">+۲ کاربر در ۷ روز اخیر</span>
                 </div>
               </div>
@@ -249,8 +255,8 @@ export const AdminDashboard: React.FC = () => {
                   </div>
                 </div>
                 <div className="mt-3 flex items-baseline gap-2">
-                  <span className="text-3xl font-black font-mono text-red-400">{events.length}</span>
-                  <span className="text-xs text-muted font-medium">{activeEventsCount} رویداد فعال هم‌اکنون</span>
+                  <span className="text-3xl font-black tabular-nums text-red-400">{formatFaCount(events.length)}</span>
+                  <span className="text-xs text-muted font-medium">{formatFaCount(activeEventsCount)} رویداد فعال هم‌اکنون</span>
                 </div>
               </div>
 
@@ -263,10 +269,10 @@ export const AdminDashboard: React.FC = () => {
                   </div>
                 </div>
                 <div className="mt-3 flex items-baseline gap-2">
-                  <span className="text-3xl font-black font-mono text-purple-400">
-                    {specialists.filter((s) => s.status === 'active').length}
+                  <span className="text-3xl font-black tabular-nums text-purple-400">
+                    {formatFaCount(specialists.filter((s) => s.status === 'active').length)}
                   </span>
-                  <span className="text-xs text-amber-400 font-medium">{pendingSpecialistsCount} در انتظار بررسی</span>
+                  <span className="text-xs text-amber-400 font-medium">{formatFaCount(pendingSpecialistsCount)} در انتظار بررسی</span>
                 </div>
               </div>
 
@@ -279,8 +285,8 @@ export const AdminDashboard: React.FC = () => {
                   </div>
                 </div>
                 <div className="mt-3 flex items-baseline gap-2">
-                  <span className="text-2xl font-black font-mono text-emerald-400">
-                    {(7250000).toLocaleString('fa-IR')}
+                  <span className="text-2xl font-black tabular-nums text-emerald-400">
+                    {formatFaNumber(7250000)}
                   </span>
                   <span className="text-xs text-muted font-medium">تومان امانی</span>
                 </div>
@@ -296,7 +302,7 @@ export const AdminDashboard: React.FC = () => {
                     <TrendingUp className="w-4 h-4 text-purple-400" />
                     <span>روند رویدادهای اضطراری (۳۰ روز گذشته)</span>
                   </h3>
-                  <span className="text-xs text-muted">مجموع: {events.length} رویداد</span>
+                  <span className="text-xs text-muted">مجموع: {formatFaCount(events.length)} رویداد</span>
                 </div>
 
                 {/* Simulated SVG Bar Chart */}
@@ -313,8 +319,8 @@ export const AdminDashboard: React.FC = () => {
                     { label: '۳ مهر', count: 6, height: '30%' },
                   ].map((bar, i) => (
                     <div key={i} className="flex-1 flex flex-col items-center gap-1.5 group cursor-pointer">
-                      <span className="text-[10px] font-mono text-purple-300 opacity-0 group-hover:opacity-100 transition-opacity">
-                        {bar.count}
+                      <span className="text-[10px] tabular-nums text-purple-300 opacity-0 group-hover:opacity-100 transition-opacity">
+                        {formatFaCount(bar.count)}
                       </span>
                       <div
                         style={{ height: bar.height }}
@@ -354,14 +360,14 @@ export const AdminDashboard: React.FC = () => {
                     { hour: '22:00', count: 4, height: '20%' },
                   ].map((bar, i) => (
                     <div key={i} className="flex-1 flex flex-col items-center gap-1 group cursor-pointer">
-                      <span className="text-[10px] font-mono text-blue-300 opacity-0 group-hover:opacity-100 transition-opacity">
-                        {bar.count}
+                      <span className="text-[10px] tabular-nums text-blue-300 opacity-0 group-hover:opacity-100 transition-opacity">
+                        {formatFaCount(bar.count)}
                       </span>
                       <div
                         style={{ height: bar.height }}
                         className="w-full bg-gradient-to-t from-blue-700 to-cyan-500 rounded-t-xl group-hover:from-blue-600 group-hover:to-cyan-400 transition-all shadow-md"
                       />
-                      <span className="text-[9px] text-muted font-mono mt-1">{bar.hour}</span>
+                      <span className="text-[9px] text-muted tabular-nums mt-1">{toFaDigits(bar.hour)}</span>
                     </div>
                   ))}
                 </div>
@@ -385,8 +391,8 @@ export const AdminDashboard: React.FC = () => {
                   { label: 'دانش‌آموزان (HELP_STUDENTS)', count: 1, color: 'text-violet-400' },
                 ].map((item, i) => (
                   <div key={i} className="p-4 rounded-2xl bg-background border border-border">
-                    <span className={`text-2xl font-black font-mono ${item.color} block`}>
-                      {item.count}
+                    <span className={`text-2xl font-black tabular-nums ${item.color} block`}>
+                      {formatFaCount(item.count)}
                     </span>
                     <span className="text-[11px] text-muted-2 mt-1 block font-medium">{item.label}</span>
                   </div>
@@ -411,7 +417,7 @@ export const AdminDashboard: React.FC = () => {
               </div>
 
               <div className="flex items-center gap-2">
-                <span className="text-xs text-muted">تعداد کل: {events.length}</span>
+                <span className="text-xs text-muted">تعداد کل: {formatFaCount(events.length)}</span>
               </div>
             </div>
 
@@ -450,7 +456,7 @@ export const AdminDashboard: React.FC = () => {
 
                         <td className="py-3.5 px-4">
                           <div className="font-bold text-foreground">{ev.userName}</div>
-                          <span className="font-mono text-[11px] text-muted" dir="ltr">{ev.userPhone}</span>
+                          <span className="tabular-nums text-[11px] text-muted" dir="ltr">{formatFaPhone(ev.userPhone)}</span>
                         </td>
 
                         <td className="py-3.5 px-4 text-muted-2">
@@ -471,8 +477,8 @@ export const AdminDashboard: React.FC = () => {
                           </span>
                         </td>
 
-                        <td className="py-3.5 px-4 text-center font-mono font-bold text-muted-2">
-                          {ev.notifiedContactsCount}/{ev.totalContactsCount}
+                        <td className="py-3.5 px-4 text-center tabular-nums font-bold text-muted-2">
+                          {formatFaCount(ev.notifiedContactsCount)}/{formatFaCount(ev.totalContactsCount)}
                         </td>
 
                         <td className="py-3.5 px-4 text-center">
@@ -562,7 +568,7 @@ export const AdminDashboard: React.FC = () => {
                           <div>
                             <h4 className="text-sm font-bold text-foreground">{sp.name}</h4>
                             <p className="text-xs text-muted-2 mt-0.5">{sp.title}</p>
-                            <span className="text-[11px] font-mono text-purple-300 block mt-1">
+                            <span className="text-[11px] tabular-nums text-purple-300 block mt-1">
                               پروانه: {sp.barLicenseNumber}
                             </span>
                           </div>
@@ -582,9 +588,9 @@ export const AdminDashboard: React.FC = () => {
                       </div>
 
                       <div className="bg-background rounded-2xl p-3 my-3 border border-border text-xs text-muted-2 space-y-1">
-                        <div>تلفن تماس: <span className="font-mono text-foreground" dir="ltr">{sp.phone}</span></div>
-                        <div>کد ملی: <span className="font-mono text-foreground">{sp.nationalId}</span></div>
-                        <div>تعرفه هر جلسه: <span className="font-mono text-emerald-400 font-bold">{sp.consultationFee.toLocaleString('fa-IR')} تومان</span></div>
+                        <div>تلفن تماس: <span className="tabular-nums text-foreground" dir="ltr">{formatFaPhone(sp.phone)}</span></div>
+                        <div>کد ملی: <span className="tabular-nums text-foreground">{toFaDigits(sp.nationalId)}</span></div>
+                        <div>تعرفه هر جلسه: <span className="tabular-nums text-emerald-400 font-bold">{formatFaNumber(sp.consultationFee)} تومان</span></div>
                         <div>فایل ضمیمه: <span className="text-blue-400 underline">{sp.documentName || 'پروانه_وکالت.pdf'}</span></div>
                       </div>
 
@@ -676,19 +682,19 @@ export const AdminDashboard: React.FC = () => {
                           <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300">
                             {proj.category}
                           </span>
-                          <span className="text-xs text-muted-2 font-mono">{proj.createdAt}</span>
+                          <span className="text-xs text-muted-2 tabular-nums">{proj.createdAt}</span>
                           <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-foreground/5 text-muted-2">
                             وضعیت: {proj.status === 'open' ? 'مناقصه باز' : 'در حال اجرا'}
                           </span>
                         </div>
                         <h4 className="text-base font-bold text-foreground mt-1.5">{proj.title}</h4>
-                        <p className="text-xs text-muted mt-1">کارفرما: {proj.clientName} ({proj.clientPhone})</p>
+                        <p className="text-xs text-muted mt-1">کارفرما: {proj.clientName} ({formatFaPhone(proj.clientPhone)})</p>
                       </div>
 
                       <div className="bg-background p-3 rounded-2xl border border-border text-left flex-shrink-0">
                         <span className="text-[10px] text-muted block">بودجه تعیین شده:</span>
-                        <span className="text-sm font-bold text-emerald-400 font-mono">
-                          {proj.budget.toLocaleString('fa-IR')} تومان
+                        <span className="text-sm font-bold text-emerald-400 tabular-nums">
+                          {formatFaNumber(proj.budget)} تومان
                         </span>
                       </div>
                     </div>
@@ -698,7 +704,7 @@ export const AdminDashboard: React.FC = () => {
                     {/* Proposals overview */}
                     <div className="mt-4 pt-3 border-t border-border">
                       <span className="text-xs text-muted font-medium block mb-2">
-                        پیشنهادهای ارسالی وکلای فریلنسر ({projectBids.length}):
+                        پیشنهادهای ارسالی وکلای فریلنسر ({formatFaCount(projectBids.length)}):
                       </span>
 
                       <div className="space-y-2">
@@ -720,8 +726,8 @@ export const AdminDashboard: React.FC = () => {
                             </div>
 
                             <div className="flex items-center gap-3">
-                              <span className="text-emerald-400 font-mono font-bold">
-                                {b.price.toLocaleString('fa-IR')} تومان
+                              <span className="text-emerald-400 tabular-nums font-bold">
+                                {formatFaNumber(b.price)} تومان
                               </span>
                               <span className="text-[10px] px-2 py-0.5 rounded bg-foreground/10 text-muted-2">
                                 {b.status === 'accepted' ? 'پذیرفته شده' : 'در انتظار'}
@@ -791,8 +797,8 @@ export const AdminDashboard: React.FC = () => {
                       )
                       .map((u) => (
                         <tr key={u.id} className="hover:bg-foreground/[0.02] transition-colors">
-                          <td className="py-3.5 px-4 font-mono font-bold text-foreground" dir="ltr">
-                            {u.phone}
+                          <td className="py-3.5 px-4 tabular-nums font-bold text-foreground" dir="ltr">
+                            {formatFaPhone(u.phone)}
                           </td>
                           <td className="py-3.5 px-4 font-medium text-slate-200">
                             {u.name}
@@ -800,11 +806,11 @@ export const AdminDashboard: React.FC = () => {
                           <td className="py-3.5 px-4 text-muted">
                             {u.createdAt}
                           </td>
-                          <td className="py-3.5 px-4 text-center font-mono font-bold text-blue-400">
-                            {u.emergencyContactsCount || 1}
+                          <td className="py-3.5 px-4 text-center tabular-nums font-bold text-blue-400">
+                            {formatFaCount(u.emergencyContactsCount || 1)}
                           </td>
-                          <td className="py-3.5 px-4 text-center font-mono font-bold text-red-400">
-                            {u.eventsCount || 0}
+                          <td className="py-3.5 px-4 text-center tabular-nums font-bold text-red-400">
+                            {formatFaCount(u.eventsCount || 0)}
                           </td>
                           <td className="py-3.5 px-4 text-center">
                             <select
@@ -925,7 +931,7 @@ export const AdminDashboard: React.FC = () => {
                     value={settingsForm.emergencyPhone}
                     onChange={(e) => setSettingsForm({ ...settingsForm, emergencyPhone: e.target.value })}
                     dir="ltr"
-                    className="w-full bg-background border border-border rounded-xl px-3 py-2 text-xs text-foreground focus:outline-none focus:border-purple-400 font-mono text-left"
+                    className="w-full bg-background border border-border rounded-xl px-3 py-2 text-xs text-foreground focus:outline-none focus:border-purple-400 tabular-nums text-left"
                   />
                 </div>
 
@@ -1018,7 +1024,7 @@ export const AdminDashboard: React.FC = () => {
                 >
                   {selectedEventForDetail.typeLabelFa}
                 </span>
-                <span className="text-xs text-muted font-mono">{selectedEventForDetail.timestampFull}</span>
+                <span className="text-xs text-muted tabular-nums">{selectedEventForDetail.timestampFull}</span>
               </div>
               <button
                 onClick={() => setSelectedEventForDetail(null)}
@@ -1034,8 +1040,8 @@ export const AdminDashboard: React.FC = () => {
                 <span className="text-xs text-muted block mb-1">اطلاعات فرستنده هشدار:</span>
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-bold text-foreground">{selectedEventForDetail.userName}</span>
-                  <span className="font-mono text-sm text-purple-400" dir="ltr">
-                    {selectedEventForDetail.userPhone}
+                  <span className="tabular-nums text-sm text-purple-400" dir="ltr">
+                    {formatFaPhone(selectedEventForDetail.userPhone)}
                   </span>
                 </div>
               </div>
@@ -1047,8 +1053,8 @@ export const AdminDashboard: React.FC = () => {
                   <span>موقعیت مکانی مخابره شده:</span>
                 </div>
                 <p className="text-xs font-medium text-foreground">{selectedEventForDetail.location.address}</p>
-                <div className="text-[11px] font-mono text-muted mt-1" dir="ltr">
-                  LAT: {selectedEventForDetail.location.lat.toFixed(4)}, LNG: {selectedEventForDetail.location.lng.toFixed(4)}
+                <div className="text-[11px] tabular-nums text-muted mt-1" dir="ltr">
+                  LAT: {toFaDigits(selectedEventForDetail.location.lat.toFixed(4))}, LNG: {toFaDigits(selectedEventForDetail.location.lng.toFixed(4))}
                 </div>
               </div>
 
@@ -1060,7 +1066,7 @@ export const AdminDashboard: React.FC = () => {
                       <Volume2 className="w-4 h-4 text-purple-400" />
                       <span>صوت ضبط شده محیط:</span>
                     </span>
-                    <span className="text-xs font-mono text-muted">{selectedEventForDetail.audioDuration || '01:12'}</span>
+                    <span className="text-xs tabular-nums text-muted">{toFaDigits(selectedEventForDetail.audioDuration || '01:12')}</span>
                   </div>
 
                   {/* Audio wave bar simulation */}

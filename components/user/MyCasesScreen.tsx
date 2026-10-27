@@ -16,6 +16,7 @@ import {
   ChevronLeft,
 } from 'lucide-react';
 import { UserAvatar } from '@/components/common/UserAvatar';
+import { formatFaCount, formatFaNumber, toFaDigits } from '@/lib/format/fa';
 
 export const MyCasesScreen: React.FC = () => {
   const {
@@ -59,7 +60,7 @@ export const MyCasesScreen: React.FC = () => {
               : 'text-muted-2 hover:text-foreground'
           }`}
         >
-          درخواست‌های من ({projects.length})
+          درخواست‌های من ({formatFaCount(projects.length)})
         </button>
 
         <button
@@ -70,7 +71,7 @@ export const MyCasesScreen: React.FC = () => {
               : 'text-muted-2 hover:text-foreground'
           }`}
         >
-          پیشنهادهای وکلا ({proposals.length})
+          پیشنهادهای وکلا ({formatFaCount(proposals.length)})
         </button>
       </div>
 
@@ -96,13 +97,13 @@ export const MyCasesScreen: React.FC = () => {
                       >
                         {proj.status === 'open' ? 'در انتظار پیشنهاد وکلا' : 'در حال انجام توسط وکیل'}
                       </span>
-                      <span className="text-[11px] text-muted font-mono">{proj.createdAt}</span>
+                      <span className="text-[11px] text-muted tabular-nums">{toFaDigits(proj.createdAt)}</span>
                     </div>
                     <h3 className="text-base font-bold text-foreground mt-1.5">{proj.title}</h3>
                   </div>
 
-                  <span className="text-xs font-mono font-bold text-emerald-400 bg-background px-2.5 py-1 rounded-xl border border-border">
-                    {proj.budget.toLocaleString('fa-IR')} تومان
+                  <span className="text-xs tabular-nums font-bold text-emerald-400 bg-background px-2.5 py-1 rounded-xl border border-border">
+                    {formatFaNumber(proj.budget)} تومان
                   </span>
                 </div>
 
@@ -112,7 +113,7 @@ export const MyCasesScreen: React.FC = () => {
                 <div className="mt-4 pt-3 border-t border-border">
                   <div className="flex items-center justify-between text-xs text-muted-2 mb-2">
                     <span className="font-semibold text-foreground">
-                      پیشنهادهای ارسالی وکلا ({projectProposals.length}):
+                      پیشنهادهای ارسالی وکلا ({formatFaCount(projectProposals.length)}):
                     </span>
                     {projectProposals.length > 0 && (
                       <span className="text-purple-400 text-[11px]">جهت انتخاب وکیل کلیک کنید</span>
@@ -146,10 +147,10 @@ export const MyCasesScreen: React.FC = () => {
                                 «{prop.coverLetter}»
                               </p>
                               <div className="flex items-center gap-3 mt-1.5 text-[11px]">
-                                <span className="text-emerald-400 font-bold font-mono">
-                                  {prop.price.toLocaleString('fa-IR')} تومان
+                                <span className="text-emerald-400 font-bold tabular-nums">
+                                  {formatFaNumber(prop.price)} تومان
                                 </span>
-                                <span className="text-muted font-mono">· تحویل در {prop.estimatedDays} روز</span>
+                                <span className="text-muted tabular-nums">· تحویل در {formatFaCount(prop.estimatedDays)} روز</span>
                               </div>
                             </div>
                           </div>
@@ -209,15 +210,15 @@ export const MyCasesScreen: React.FC = () => {
                     <div className="flex items-center gap-2 mt-1 text-[11px] text-amber-400">
                       <span>امتیاز: {prop.specialistRating} ★</span>
                       <span className="text-muted">·</span>
-                      <span className="text-muted-2 font-mono">ثبت شده در {prop.createdAt}</span>
+                      <span className="text-muted-2 tabular-nums">ثبت شده در {toFaDigits(prop.createdAt)}</span>
                     </div>
                   </div>
                 </div>
 
                 <div className="text-left bg-background p-2.5 rounded-xl border border-border">
                   <span className="text-[10px] text-muted block">مبلغ پیشنهادی:</span>
-                  <span className="text-sm font-bold text-emerald-400 font-mono">
-                    {prop.price.toLocaleString('fa-IR')} تومان
+                  <span className="text-sm font-bold text-emerald-400 tabular-nums">
+                    {formatFaNumber(prop.price)} تومان
                   </span>
                 </div>
               </div>
@@ -228,7 +229,7 @@ export const MyCasesScreen: React.FC = () => {
 
               <div className="flex items-center justify-between mt-3 pt-3 border-t border-border">
                 <span className="text-xs text-muted">
-                  زمان انجام تخمینی: <strong className="text-foreground">{prop.estimatedDays} روز کاری</strong>
+                  زمان انجام تخمینی: <strong className="text-foreground">{formatFaCount(prop.estimatedDays)} روز کاری</strong>
                 </span>
 
                 <div className="flex items-center gap-2">

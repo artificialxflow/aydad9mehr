@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { useApp } from '@/context/AppContext';
+import { toFaDigits } from '@/lib/format/fa';
 import { Bell, X, Check, ShieldAlert, Scale, Info } from 'lucide-react';
 
 export const NotificationsDrawer: React.FC = () => {
@@ -50,7 +51,7 @@ export const NotificationsDrawer: React.FC = () => {
                   {n.type === 'system' && <Info className="w-3.5 h-3.5 text-purple-400" />}
                   <span>{n.title}</span>
                 </span>
-                <span className="text-[10px] text-muted font-mono">{n.time}</span>
+                <span className="text-[10px] text-muted tabular-nums">{toFaDigits(n.time)}</span>
               </div>
               <p className="text-xs text-muted-2 leading-relaxed">{n.message}</p>
             </div>

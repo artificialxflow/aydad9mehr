@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useApp } from '@/context/AppContext';
 import { Specialist } from '@/types';
 import { UserAvatar } from '@/components/common/UserAvatar';
+import { formatFaNumber, toFaDigits } from '@/lib/format/fa';
 import {
   Phone,
   Video,
@@ -70,11 +71,11 @@ export const BookingConsultationModal: React.FC = () => {
               <div className="text-right">
                 <div className="flex items-center gap-1.5">
                   <span className="text-xs font-bold text-foreground">{lawyer.name}</span>
-                  <span className="text-[10px] text-emerald-400 font-mono">({lawyer.barLicenseNumber})</span>
+                  <span className="text-[10px] text-emerald-400 tabular-nums">({toFaDigits(lawyer.barLicenseNumber)})</span>
                 </div>
                 <p className="text-[11px] text-muted-2 truncate max-w-xs">{lawyer.title}</p>
-                <span className="text-xs text-emerald-400 font-bold font-mono mt-0.5 block">
-                  تعرفه: {lawyer.consultationFee.toLocaleString('fa-IR')} تومان
+                <span className="text-xs text-emerald-400 font-bold tabular-nums mt-0.5 block">
+                  تعرفه: {formatFaNumber(lawyer.consultationFee)} تومان
                 </span>
               </div>
             </div>
@@ -133,7 +134,7 @@ export const BookingConsultationModal: React.FC = () => {
                     type="button"
                     key={slot}
                     onClick={() => setSelectedSlot(slot)}
-                    className={`py-2 px-2.5 rounded-xl border text-center transition-colors font-mono ${
+                    className={`py-2 px-2.5 rounded-xl border text-center transition-colors tabular-nums ${
                       selectedSlot === slot
                         ? 'bg-purple-600/30 text-purple-300 border-purple-500 font-bold'
                         : 'bg-background text-muted border-border hover:border-border-strong'
@@ -161,8 +162,8 @@ export const BookingConsultationModal: React.FC = () => {
             {/* Summary & Price */}
             <div className="p-3 rounded-2xl bg-background border border-border flex items-center justify-between text-xs">
               <span className="text-muted">مبلغ قابل پرداخت (با ضمانت برگشت):</span>
-              <span className="text-emerald-400 font-black text-sm font-mono">
-                {lawyer.consultationFee.toLocaleString('fa-IR')} تومان
+              <span className="text-emerald-400 font-black text-sm tabular-nums">
+                {formatFaNumber(lawyer.consultationFee)} تومان
               </span>
             </div>
 
