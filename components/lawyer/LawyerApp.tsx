@@ -140,7 +140,7 @@ export const LawyerApp: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-elevated text-foreground flex flex-col text-right pb-28 md:pb-12">
+    <div className="min-h-screen bg-elevated text-foreground flex flex-col text-right pb-[calc(8rem+env(safe-area-inset-bottom,0px))] md:pb-12">
       {/* Top Lawyer Header */}
       <div className="bg-surface border-b border-purple-500/20 px-4 py-3 sticky top-[57px] z-30 shadow-md">
         <div className="max-w-xl mx-auto flex items-center justify-between">
@@ -185,7 +185,7 @@ export const LawyerApp: React.FC = () => {
         {/* TAB 1: OPEN CASES MARKETPLACE (مناقصات و پرونده‌های باز) */}
         {/* ======================================================== */}
         {lawyerActiveTab === 'cases' && (
-          <div className="space-y-4 animate-in fade-in duration-150">
+          <div className="space-y-4 animate-in fade-in duration-150 pb-6">
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="text-base font-bold text-foreground flex items-center gap-1.5">

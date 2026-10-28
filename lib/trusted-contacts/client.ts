@@ -72,6 +72,34 @@ export async function createTrustedContactApi(
   return apiContactToUi(data.contact);
 }
 
+export type UpdateTrustedContactPayload = Partial<
+  Pick<TrustedContact, "name" | "phone" | "baleChatId" | "relationship" | "receiveSOS">
+>;
+
+export async function updateTrustedContactApi(
+  id: string,
+  patch: UpdateTrustedContactPayload,
+): Promise<TrustedContact> {
+  const body: Record<string, unknown> = {};
+  if (patch.name !== undefined) body.name = patch.name;
+  if (patch.phone !== undefined) body.phone = patch.phone;
+  if (patch.relationship !== undefined) body.relation = patch.relationship;
+  if (patch.receiveSOS !== undefined) body.receiveSos = patch.receiveSOS;
+  if (patch.baleChatId !== undefined) {
+    body.baleUsername = patch.baleChatId?.trim() || null;
+  }
+
+  const res = await fetch(`/api/trusted-contacts/${id}`, {
+    method: "PUT",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error(await parseError(res));
+  const data = (await res.json()) as { contact: ApiTrustedContact };
+  return apiContactToUi(data.contact);
+}
+
 export async function deleteTrustedContactApi(id: string): Promise<void> {
   const res = await fetch(`/api/trusted-contacts/${id}`, {
     method: "DELETE",

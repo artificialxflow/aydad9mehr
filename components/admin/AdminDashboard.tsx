@@ -125,31 +125,34 @@ export const AdminDashboard: React.FC = () => {
   const pendingSpecialistsCount = specialists.filter((s) => s.status === 'pending').length;
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen bg-background text-foreground min-w-0 overflow-x-clip">
       {/* Sub Header Navigation for Admin */}
-      <div className="bg-surface-2 border-b border-border sticky top-[57px] z-30 px-4 py-2.5 shadow-md">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-3 overflow-x-auto scrollbar-none">
-          <div className="flex items-center gap-1.5 text-xs font-medium">
+      <div className="bg-surface-2 border-b border-border sticky top-[57px] z-30 px-3 sm:px-4 py-2.5 shadow-md min-w-0">
+        <div className="max-w-7xl mx-auto w-full min-w-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div className="w-full min-w-0 overflow-x-auto overscroll-x-contain scrollbar-none -mx-1 px-1">
+            <div className="flex items-center gap-1.5 text-xs font-medium flex-nowrap w-max max-w-none sm:w-auto sm:max-w-full">
             <Link href={adminPaths.dashboard}
-              className={`px-3 py-2 rounded-xl flex items-center gap-1.5 transition-all whitespace-nowrap ${
+              className={`px-2.5 sm:px-3 py-2 rounded-xl flex items-center gap-1.5 transition-all whitespace-nowrap shrink-0 ${
                 adminActiveTab === 'dashboard'
                   ? 'bg-purple-600 text-white font-bold shadow-md'
                   : 'text-muted-2 hover:text-foreground hover:bg-foreground/5'
               }`}
             >
-              <Activity className="w-4 h-4" />
-              <span>داشبورد و آمار کل</span>
+              <Activity className="w-4 h-4 shrink-0" />
+              <span className="sm:hidden">داشبورد</span>
+              <span className="hidden sm:inline">داشبورد و آمار کل</span>
             </Link>
 
             <Link href={adminPaths.events}
-              className={`px-3 py-2 rounded-xl flex items-center gap-1.5 transition-all whitespace-nowrap relative ${
+              className={`px-2.5 sm:px-3 py-2 rounded-xl flex items-center gap-1.5 transition-all whitespace-nowrap relative shrink-0 ${
                 adminActiveTab === 'events'
                   ? 'bg-purple-600 text-white font-bold shadow-md'
                   : 'text-muted-2 hover:text-foreground hover:bg-foreground/5'
               }`}
             >
-              <AlertTriangle className="w-4 h-4" />
-              <span>رویدادهای اضطراری</span>
+              <AlertTriangle className="w-4 h-4 shrink-0" />
+              <span className="sm:hidden">رویدادها</span>
+              <span className="hidden sm:inline">رویدادهای اضطراری</span>
               {activeEventsCount > 0 && (
                 <span className="w-5 h-5 rounded-full bg-red-500 text-white text-[10px] tabular-nums flex items-center justify-center font-bold">
                   {formatFaCount(activeEventsCount)}
@@ -158,14 +161,15 @@ export const AdminDashboard: React.FC = () => {
             </Link>
 
             <Link href={adminPaths.specialists}
-              className={`px-3 py-2 rounded-xl flex items-center gap-1.5 transition-all whitespace-nowrap ${
+              className={`px-2.5 sm:px-3 py-2 rounded-xl flex items-center gap-1.5 transition-all whitespace-nowrap shrink-0 ${
                 adminActiveTab === 'specialists'
                   ? 'bg-purple-600 text-white font-bold shadow-md'
                   : 'text-muted-2 hover:text-foreground hover:bg-foreground/5'
               }`}
             >
-              <Scale className="w-4 h-4" />
-              <span>تأیید مدارک وکلا و متخصصان</span>
+              <Scale className="w-4 h-4 shrink-0" />
+              <span className="sm:hidden">مدارک</span>
+              <span className="hidden sm:inline">تأیید مدارک وکلا و متخصصان</span>
               {pendingSpecialistsCount > 0 && (
                 <span className="px-1.5 py-0.2 rounded-full bg-amber-500/20 text-amber-300 text-[10px] tabular-nums border border-amber-500/30">
                   {formatFaCount(pendingSpecialistsCount)} جدید
@@ -174,51 +178,56 @@ export const AdminDashboard: React.FC = () => {
             </Link>
 
             <Link href={adminPaths.freelance}
-              className={`px-3 py-2 rounded-xl flex items-center gap-1.5 transition-all whitespace-nowrap ${
+              className={`px-2.5 sm:px-3 py-2 rounded-xl flex items-center gap-1.5 transition-all whitespace-nowrap shrink-0 ${
                 adminActiveTab === 'freelance'
                   ? 'bg-purple-600 text-white font-bold shadow-md'
                   : 'text-muted-2 hover:text-foreground hover:bg-foreground/5'
               }`}
             >
-              <Briefcase className="w-4 h-4" />
-              <span>پروژه‌ها و قراردادهای فریلنسری</span>
+              <Briefcase className="w-4 h-4 shrink-0" />
+              <span className="sm:hidden">پروژه‌ها</span>
+              <span className="hidden sm:inline">پروژه‌ها و قراردادهای فریلنسری</span>
             </Link>
 
             <Link href={adminPaths.users}
-              className={`px-3 py-2 rounded-xl flex items-center gap-1.5 transition-all whitespace-nowrap ${
+              className={`px-2.5 sm:px-3 py-2 rounded-xl flex items-center gap-1.5 transition-all whitespace-nowrap shrink-0 ${
                 adminActiveTab === 'users'
                   ? 'bg-purple-600 text-white font-bold shadow-md'
                   : 'text-muted-2 hover:text-foreground hover:bg-foreground/5'
               }`}
             >
-              <Users className="w-4 h-4" />
-              <span>کاربران و شهروندان</span>
+              <Users className="w-4 h-4 shrink-0" />
+              <span className="sm:hidden">کاربران</span>
+              <span className="hidden sm:inline">کاربران و شهروندان</span>
             </Link>
 
             <Link href={adminPaths.blog}
-              className={`px-3 py-2 rounded-xl flex items-center gap-1.5 transition-all whitespace-nowrap ${
+              className={`px-2.5 sm:px-3 py-2 rounded-xl flex items-center gap-1.5 transition-all whitespace-nowrap shrink-0 ${
                 adminActiveTab === 'blog'
                   ? 'bg-purple-600 text-white font-bold shadow-md'
                   : 'text-muted-2 hover:text-foreground hover:bg-foreground/5'
               }`}
             >
-              <FileText className="w-4 h-4" />
-              <span>مدیریت وبلاگ و آموزش</span>
+              <FileText className="w-4 h-4 shrink-0" />
+              <span className="sm:hidden">وبلاگ</span>
+              <span className="hidden sm:inline">مدیریت وبلاگ و آموزش</span>
             </Link>
 
             <Link href={adminPaths.settings}
-              className={`px-3 py-2 rounded-xl flex items-center gap-1.5 transition-all whitespace-nowrap ${
+              className={`px-2.5 sm:px-3 py-2 rounded-xl flex items-center gap-1.5 transition-all whitespace-nowrap shrink-0 ${
                 adminActiveTab === 'settings'
                   ? 'bg-purple-600 text-white font-bold shadow-md'
                   : 'text-muted-2 hover:text-foreground hover:bg-foreground/5'
               }`}
             >
-              <Settings className="w-4 h-4" />
-              <span>تنظیمات سامانه</span>
+              <Settings className="w-4 h-4 shrink-0" />
+              <span className="sm:hidden">تنظیمات</span>
+              <span className="hidden sm:inline">تنظیمات سامانه</span>
             </Link>
+            </div>
           </div>
 
-          <div className="text-left text-xs text-muted tabular-nums hidden md:block whitespace-nowrap">
+          <div className="text-left text-xs text-muted tabular-nums hidden md:block whitespace-nowrap shrink-0">
             مدیر سیستم: {users[0]?.phone ? formatFaPhone(users[0].phone) : ''}
           </div>
         </div>

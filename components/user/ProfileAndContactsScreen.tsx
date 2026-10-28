@@ -3,11 +3,12 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { roleHomePath, citizenPaths } from '@/lib/navigation';
-import type { UserRole } from '@/types';
+import type { UserRole, TrustedContact } from '@/types';
 import { useApp } from '@/context/AppContext';
 import { formatFaCount, formatFaPhone } from '@/lib/format/fa';
 import { ThemeToggle } from '@/components/common/ThemeToggle';
 import { UserAvatar } from '@/components/common/UserAvatar';
+import { TrustedContactFormModal } from '@/components/user/TrustedContactFormModal';
 import {
   ChevronLeft,
   ChevronRight,
@@ -19,13 +20,17 @@ import {
   Plus,
   Trash2,
   Bell,
-  Bot,
+  Pencil,
   SunMoon,
 } from 'lucide-react';
 import { AppIcon } from '@/components/ui/AppIcon';
-import { BALE_BOT_WEB_URL, isValidBaleChatId } from '@/lib/constants/bale';
+import { isValidBaleChatId } from '@/lib/constants/bale';
 import { alertTrustedContactApi } from '@/lib/trusted-contacts/client';
-import { MAX_TRUSTED_CONTACTS } from '@/lib/constants/trustedContacts';
+
+type ContactModalState =
+  | { kind: 'closed' }
+  | { kind: 'add' }
+  | { kind: 'edit'; contact: TrustedContact; focusBale?: boolean };
 
 export const ProfileAndContactsScreen: React.FC = () => {
   const router = useRouter();
@@ -35,6 +40,7 @@ export const ProfileAndContactsScreen: React.FC = () => {
     setCurrentRole,
     trustedContacts,
     addTrustedContact,
+    updateTrustedContact,
     deleteTrustedContact,
     toggleContactSOS,
     setPersonalInfoModalOpen,
@@ -51,12 +57,7 @@ export const ProfileAndContactsScreen: React.FC = () => {
   };
 
   const [showContactsManager, setShowContactsManager] = useState(true);
-  const [showAddContactModal, setShowAddContactModal] = useState(false);
-  const [newContactName, setNewContactName] = useState('');
-  const [newContactPhone, setNewContactPhone] = useState('');
-  const [newContactRel, setNewContactRel] = useState<'مادر' | 'پدر' | 'همسر' | 'خواهر' | 'برادر' | 'دوست' | 'وکیل'>('مادر');
-  const [newContactReceiveSOS, setNewContactReceiveSOS] = useState(true);
-  const [newContactBaleId, setNewContactBaleId] = useState('');
+  const [contactModal, setContactModal] = useState<ContactModalState>({ kind: 'closed' });
   const [alertBusyId, setAlertBusyId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -64,6 +65,11 @@ export const ProfileAndContactsScreen: React.FC = () => {
       setShowContactsManager(true);
     }
   }, [authHydrated, trustedContacts.length]);
+
+  const openAddContact = () => setContactModal({ kind: 'add' });
+  const openEditContact = (contact: TrustedContact, focusBale = false) =>
+    setContactModal({ kind: 'edit', contact, focusBale });
+  const closeContactModal = () => setContactModal({ kind: 'closed' });
 
   const handleAlertContact = (contactId: string, name: string) => {
     if (!window.confirm(`هشدار آزمایشی به «${name}» ارسال شود؟`)) return;
@@ -75,34 +81,34 @@ export const ProfileAndContactsScreen: React.FC = () => {
   };
 
   const contactsExpandedBlock = (
-    <div className="p-3.5 rounded-2xl bg-elevated border border-purple-500/20 space-y-2.5">
-      <div className="flex items-center justify-between">
-        <span className="text-[11px] text-muted font-bold">فهرست دریافت‌کنندگان پیامک اضطراری:</span>
+    <div className="p-3.5 rounded-2xl bg-elevated border border-purple-500/20 space-y-2.5 min-w-0">
+      <div className="flex items-center justify-between gap-2 min-w-0">
+        <span className="text-[11px] text-muted font-bold min-w-0">فهرست دریافت‌کنندگان پیامک اضطراری:</span>
         <button
           type="button"
-          onClick={() => setShowAddContactModal(true)}
-          className="px-2.5 py-1 rounded-lg bg-purple-600 text-white text-[10px] font-bold flex items-center gap-1"
+          onClick={openAddContact}
+          className="px-2.5 py-1 rounded-lg bg-purple-600 text-white text-[10px] font-bold flex items-center gap-1 shrink-0"
         >
-          <Plus className="w-3 h-3" />
+          <AppIcon icon={Plus} size="xs" />
           <span>افزودن</span>
         </button>
       </div>
 
       {trustedContacts.length === 0 && (
         <p className="text-[11px] text-amber-400/95 leading-relaxed rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2">
-          حداقل یک مخاطب با شماره موبایل اضافه کنید. برای پیام بله، شناسه عددی چت را از بازو بگیرید (راهنما
-          پایین فرم افزودن).
+          حداقل یک مخاطب با شماره موبایل اضافه کنید. برای پیام بله، شناسه عددی را از بازو بگیرید (راهنما داخل
+          فرم افزودن/ویرایش).
         </p>
       )}
 
       {trustedContacts.map((c) => (
         <div
           key={c.id}
-          className="p-2.5 rounded-xl bg-surface border border-border flex flex-col gap-2 text-xs"
+          className="p-2.5 rounded-xl bg-surface border border-border flex flex-col gap-2 text-xs min-w-0"
         >
-          <div className="flex items-center justify-between">
-            <div>
-              <span className="text-foreground font-bold">
+          <div className="flex items-start justify-between gap-2 min-w-0">
+            <div className="min-w-0">
+              <span className="text-foreground font-bold block truncate">
                 {c.name} ({c.relationship})
               </span>
               <span className="text-muted tabular-nums text-[10px] block" dir="ltr">
@@ -111,10 +117,24 @@ export const ProfileAndContactsScreen: React.FC = () => {
               {c.baleChatId && isValidBaleChatId(c.baleChatId) ? (
                 <span className="text-[10px] text-sky-400 mt-0.5 inline-block">بله فعال</span>
               ) : (
-                <span className="text-[10px] text-amber-500/90 mt-0.5 inline-block">بدون شناسه بله</span>
+                <button
+                  type="button"
+                  onClick={() => openEditContact(c, true)}
+                  className="text-[10px] text-amber-500/95 mt-0.5 inline-block underline-offset-2 hover:underline text-right"
+                >
+                  بدون شناسه بله — افزودن شناسه
+                </button>
               )}
             </div>
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                onClick={() => openEditContact(c)}
+                className="p-1.5 rounded-lg text-muted hover:text-purple-400 hover:bg-purple-500/10"
+                aria-label={`ویرایش ${c.name}`}
+              >
+                <AppIcon icon={Pencil} size="xs" />
+              </button>
               <button
                 type="button"
                 onClick={() => toggleContactSOS(c.id)}
@@ -128,8 +148,9 @@ export const ProfileAndContactsScreen: React.FC = () => {
                 type="button"
                 onClick={() => deleteTrustedContact(c.id)}
                 className="p-1 text-muted hover:text-red-400"
+                aria-label={`حذف ${c.name}`}
               >
-                <Trash2 className="w-3.5 h-3.5" />
+                <AppIcon icon={Trash2} size="xs" />
               </button>
             </div>
           </div>
@@ -138,9 +159,9 @@ export const ProfileAndContactsScreen: React.FC = () => {
               type="button"
               disabled={alertBusyId === c.id}
               onClick={() => handleAlertContact(c.id, c.name)}
-              className="flex items-center justify-center gap-1 rounded-lg border border-amber-500/40 bg-amber-500/10 py-1.5 text-[10px] font-bold text-amber-400 disabled:opacity-50"
+              className="flex items-center justify-center gap-1 rounded-lg border border-amber-500/40 bg-amber-500/10 py-1.5 text-[10px] font-bold text-amber-400 disabled:opacity-50 w-full min-w-0"
             >
-              <Bell className="w-3 h-3" />
+              <AppIcon icon={Bell} size="xs" />
               {alertBusyId === c.id ? 'در حال ارسال...' : 'ارسال هشدار آزمایشی'}
             </button>
           )}
@@ -149,48 +170,23 @@ export const ProfileAndContactsScreen: React.FC = () => {
     </div>
   );
 
-  const handleSaveContact = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newContactName.trim() || !newContactPhone.trim()) {
-      showToast('لطفاً نام و شماره تلفن را وارد کنید', 'danger');
-      return;
-    }
-    const baleTrim = newContactBaleId.trim();
-    if (baleTrim && !isValidBaleChatId(baleTrim)) {
-      showToast('شناسه بله باید فقط عدد (۵ تا ۱۵ رقم) باشد', 'danger');
-      return;
-    }
-    if (trustedContacts.length >= MAX_TRUSTED_CONTACTS) {
-      showToast(`حداکثر ${MAX_TRUSTED_CONTACTS} مخاطب امن مجاز است`, 'danger');
-      return;
-    }
-
-    addTrustedContact({
-      name: newContactName,
-      relationship: newContactRel,
-      phone: newContactPhone,
-      baleChatId: baleTrim || null,
-      priority: trustedContacts.length + 1,
-      receiveSOS: newContactReceiveSOS,
-    });
-
-    setNewContactName('');
-    setNewContactPhone('');
-    setNewContactBaleId('');
-    setShowAddContactModal(false);
-  };
-
   if (!authHydrated) {
     return (
       <div className="pb-28 md:pb-12 max-w-md mx-auto px-3.5 pt-8 text-center">
-        <p className="text-xs text-muted" aria-live="polite">در حال بارگذاری پروفایل...</p>
+        <p className="text-xs text-muted" aria-live="polite">
+          در حال بارگذاری پروفایل...
+        </p>
       </div>
     );
   }
 
+  const modalOpen = contactModal.kind !== 'closed';
+  const modalMode = contactModal.kind === 'edit' ? 'edit' : 'add';
+  const modalInitial = contactModal.kind === 'edit' ? contactModal.contact : null;
+  const modalFocusBale = contactModal.kind === 'edit' ? contactModal.focusBale : false;
+
   return (
-    <div className="space-y-4 pb-28 md:pb-12 max-w-md mx-auto px-3.5 pt-2 text-right">
-      {/* Header matching Screen 9 */}
+    <div className="space-y-4 pb-28 md:pb-12 max-w-md mx-auto px-3.5 pt-2 text-right min-w-0">
       <div className="flex items-center justify-between pb-1">
         <button
           type="button"
@@ -221,12 +217,11 @@ export const ProfileAndContactsScreen: React.FC = () => {
         <p className="text-[10px] text-purple-300 mt-0.5">برای ویرایش نام و شماره ضربه بزنید</p>
       </button>
 
-      {/* ۱. مخاطبین اضطراری — اولویت */}
-      <div className="space-y-2">
+      <div className="space-y-2 min-w-0">
         <button
           type="button"
           onClick={() => setShowContactsManager(!showContactsManager)}
-          className={`w-full p-4 rounded-2xl border flex items-center justify-between transition-colors text-right ${
+          className={`w-full p-4 rounded-2xl border flex items-center justify-between transition-colors text-right min-w-0 ${
             trustedContacts.length === 0
               ? 'bg-amber-500/10 border-amber-500/40 hover:bg-amber-500/15'
               : 'bg-surface hover:bg-surface-2 border-border'
@@ -253,9 +248,8 @@ export const ProfileAndContactsScreen: React.FC = () => {
         {showContactsManager && contactsExpandedBlock}
       </div>
 
-      {/* Safety Score Card */}
-      <div className="bg-surface rounded-3xl p-5 border border-purple-500/25 shadow-xl relative overflow-hidden flex items-center justify-between">
-        <div className="text-right">
+      <div className="bg-surface rounded-3xl p-5 border border-purple-500/25 shadow-xl relative overflow-hidden flex items-center justify-between min-w-0">
+        <div className="text-right min-w-0">
           <span className="text-xs text-muted font-medium block">امتیاز امنیت</span>
           <div className="flex items-baseline gap-1 my-1">
             <span className="text-3xl font-black text-foreground tabular-nums">۸۷</span>
@@ -265,11 +259,10 @@ export const ProfileAndContactsScreen: React.FC = () => {
         </div>
 
         <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-purple-600 to-pink-500/80 flex items-center justify-center text-white shadow-lg shadow-purple-900/40 flex-shrink-0">
-          <Shield className="w-7 h-7" />
+          <AppIcon icon={Shield} size="lg" className="text-white" />
         </div>
       </div>
 
-      {/* Settings Menu Rows */}
       <div className="space-y-2">
         <button
           type="button"
@@ -285,8 +278,8 @@ export const ProfileAndContactsScreen: React.FC = () => {
           <AppIcon icon={ChevronLeft} size="sm" className="text-muted" />
         </button>
 
-        {/* 4. تاریخچه فعالیت‌ها */}
         <button
+          type="button"
           onClick={() => showToast('تاریخچه ثبت SOS و اشتراک موقعیت ثبت شده است', 'info')}
           className="w-full p-4 rounded-2xl bg-surface hover:bg-surface-2 border border-border flex items-center justify-between transition-colors text-right"
         >
@@ -299,7 +292,6 @@ export const ProfileAndContactsScreen: React.FC = () => {
           <AppIcon icon={ChevronLeft} size="sm" className="text-muted" />
         </button>
 
-        {/* 5. پشتیبانی و راهنما */}
         <button
           type="button"
           onClick={() => setHelpSupportModalOpen(true)}
@@ -328,11 +320,11 @@ export const ProfileAndContactsScreen: React.FC = () => {
         <ThemeToggle />
       </div>
 
-      {/* Role Switching Shortcut for easy testing */}
       <div className="pt-2">
         <span className="text-[10px] text-muted block mb-1.5 font-medium">جابجایی بین نقش‌های سامانه:</span>
         <div className="grid grid-cols-3 gap-2 text-center text-xs">
           <button
+            type="button"
             onClick={() => switchRole('citizen')}
             className={`py-2 px-1 rounded-xl transition-all font-bold ${
               currentRole === 'citizen' ? 'bg-purple-600 text-white shadow-md' : 'bg-surface text-muted'
@@ -341,6 +333,7 @@ export const ProfileAndContactsScreen: React.FC = () => {
             شهروند
           </button>
           <button
+            type="button"
             onClick={() => switchRole('lawyer')}
             className={`py-2 px-1 rounded-xl transition-all font-bold ${
               currentRole === 'lawyer' ? 'bg-blue-600 text-white shadow-md' : 'bg-surface text-muted'
@@ -349,6 +342,7 @@ export const ProfileAndContactsScreen: React.FC = () => {
             وکیل فریلنسر
           </button>
           <button
+            type="button"
             onClick={() => switchRole('admin')}
             className={`py-2 px-1 rounded-xl transition-all font-bold ${
               currentRole === 'admin' ? 'bg-emerald-600 text-white shadow-md' : 'bg-surface text-muted'
@@ -359,104 +353,17 @@ export const ProfileAndContactsScreen: React.FC = () => {
         </div>
       </div>
 
-      {/* Add Contact Modal */}
-      {showAddContactModal && (
-        <div className="fixed inset-0 z-50 bg-elevated/85 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-surface rounded-3xl p-5 max-w-sm w-full border border-purple-500/30 text-right animate-in fade-in">
-            <h3 className="text-sm font-bold text-foreground mb-3">افزودن مخاطب اضطراری جدید</h3>
-            <form onSubmit={handleSaveContact} className="space-y-3">
-              <div>
-                <label className="text-xs text-muted block mb-1">نام مخاطب:</label>
-                <input
-                  type="text"
-                  value={newContactName}
-                  onChange={(e) => setNewContactName(e.target.value)}
-                  placeholder="مثال: مادر، همسر..."
-                  className="w-full bg-elevated border border-border rounded-xl px-3 py-2 text-xs text-foreground"
-                  required
-                />
-              </div>
-
-              <div>
-                <label className="text-xs text-muted block mb-1">نسبت:</label>
-                <select
-                  value={newContactRel}
-                  onChange={(e) => setNewContactRel(e.target.value as any)}
-                  className="w-full bg-elevated border border-border rounded-xl px-3 py-2 text-xs text-foreground"
-                >
-                  <option value="مادر">مادر</option>
-                  <option value="پدر">پدر</option>
-                  <option value="همسر">همسر</option>
-                  <option value="خواهر">خواهر</option>
-                  <option value="دوست">دوست صمیمی</option>
-                  <option value="وکیل">وکیل</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="text-xs text-muted block mb-1">شماره موبایل:</label>
-                <input
-                  type="tel"
-                  value={newContactPhone}
-                  onChange={(e) => setNewContactPhone(e.target.value)}
-                  placeholder="0912xxxxxxx"
-                  dir="ltr"
-                  className="w-full bg-elevated border border-border rounded-xl px-3 py-2 text-xs text-foreground font-mono text-left"
-                  required
-                />
-              </div>
-
-              <div>
-                <label className="text-xs text-muted block mb-1">شناسه چت بله (اختیاری):</label>
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    value={newContactBaleId}
-                    onChange={(e) => setNewContactBaleId(e.target.value)}
-                    placeholder="مثلاً 1914054293"
-                    dir="ltr"
-                    className="flex-1 bg-elevated border border-border rounded-xl px-3 py-2 text-xs text-foreground text-left tabular-nums"
-                  />
-                  <a
-                    href={BALE_BOT_WEB_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="shrink-0 flex items-center gap-1 rounded-xl border border-sky-500/40 bg-sky-500/10 px-2.5 py-2 text-[10px] font-bold text-sky-400"
-                  >
-                    <Bot className="w-3.5 h-3.5" />
-                    بازو
-                  </a>
-                </div>
-                <div className="mt-2 rounded-xl border border-sky-500/20 bg-sky-500/5 px-3 py-2.5 text-[10px] leading-relaxed text-muted-2 space-y-1.5">
-                  <p>پیامک و بله جدا هستند. برای پیام در بله، مخاطب بازو را استارت کند و عدد chat را اینجا ذخیره کنید.</p>
-                  <ol className="list-decimal pr-4 space-y-0.5">
-                    <li>بازوی آیداد در بله (دکمه بالا یا لینک داخل SMS)</li>
-                    <li>شروع یا /start</li>
-                    <li>عدد ارسالی بازو را در این فیلد بنویسید</li>
-                  </ol>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2 pt-2">
-                <button
-                  type="submit"
-                  className="flex-1 py-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs font-bold"
-                >
-                  ذخیره
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowAddContactModal(false)}
-                  className="px-3 py-2.5 bg-surface-2 text-muted-2 rounded-xl text-xs"
-                >
-                  انصراف
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+      <TrustedContactFormModal
+        open={modalOpen}
+        mode={modalMode}
+        initial={modalInitial}
+        existingCount={trustedContacts.length}
+        focusBaleField={!!modalFocusBale}
+        onClose={closeContactModal}
+        onSave={addTrustedContact}
+        onUpdate={(id, patch) => updateTrustedContact(id, patch)}
+        showToast={showToast}
+      />
     </div>
   );
 };

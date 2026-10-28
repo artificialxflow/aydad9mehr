@@ -3,6 +3,12 @@
 import React, { useState } from 'react';
 import { useApp } from '@/context/AppContext';
 import { formatFaPhone } from '@/lib/format/fa';
+import {
+  BALE_FAQ_CHAT_ID_Q,
+  BALE_FAQ_HOW_SEND_A,
+  BALE_FAQ_HOW_SEND_Q,
+  baleFaqChatIdAnswer,
+} from '@/lib/copy/baleGuide';
 import { HelpCircle, X, PhoneCall, MessageCircle, ChevronDown, ShieldAlert } from 'lucide-react';
 
 export const HelpSupportModal: React.FC = () => {
@@ -17,12 +23,12 @@ export const HelpSupportModal: React.FC = () => {
       a: 'پیامک اضطراری حاوی لینک نقشه زنده و موقعیت مکانی دقیق شما بلافاصله برای مخاطبین امن ارسال شده و ضبط نامحسوس صدای محیط فعال می‌گردد.',
     },
     {
-      q: 'شناسه بله (chat id) را چطور بگیرم و در مخاطب ذخیره کنم؟',
-      a: '۱) مخاطب لینک «بازو» را در بله باز کند و شروع (/start) بزند. ۲) بازو یک عدد ۵ تا ۱۵ رقمی می‌فرستد — همان شناسه چت است. ۳) در پروفایل → مخاطبین اضطراری → افزودن، آن عدد را در فیلد «شناسه چت بله» بگذارید. بدون این عدد فقط پیامک می‌رود، نه پیام بله. دکمه «بازو» فقط لینک باز کردن چت است و خودش هشدار ارسال نمی‌کند.',
+      q: BALE_FAQ_CHAT_ID_Q,
+      a: baleFaqChatIdAnswer(),
     },
     {
-      q: 'پیام‌ها چطور به پیام‌رسان بله ارسال می‌شوند؟',
-      a: 'پس از ذخیره شناسه عددی، هنگام SOS یا «هشدار آزمایشی» سرور آیداد پیام را به همان chat id می‌فرستد. پیامک همیشه جدا ارسال می‌شود.',
+      q: BALE_FAQ_HOW_SEND_Q,
+      a: BALE_FAQ_HOW_SEND_A,
     },
     {
       q: 'چگونه می‌توانم از وکلای فریلنسر سامانه مشاوره بگیرم؟',

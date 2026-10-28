@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth/server";
+import { isValidBaleChatId } from "@/lib/constants/bale";
 import { prisma } from "@/lib/prisma";
 
 function normalizePhone(phone: string): string {
@@ -110,9 +111,14 @@ export async function PUT(
 
     if (relation !== undefined) updateData.relation = relation;
     if (baleUsername !== undefined) {
-      updateData.baleUsername = baleUsername
-        ? String(baleUsername).trim()
-        : null;
+      const trimmed = baleUsername ? String(baleUsername).trim() : "";
+      if (trimmed && !isValidBaleChatId(trimmed)) {
+        return NextResponse.json(
+          { error: "شناسه بله باید فقط عدد (۵ تا ۱۵ رقم) باشد" },
+          { status: 400 },
+        );
+      }
+      updateData.baleUsername = trimmed || null;
     }
     if (isActive !== undefined) updateData.isActive = Boolean(isActive);
     if (receiveSos !== undefined) updateData.receiveSos = Boolean(receiveSos);

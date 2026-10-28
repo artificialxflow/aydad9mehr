@@ -24,6 +24,8 @@ import {
   deleteTrustedContactApi,
   fetchTrustedContactsApi,
   toggleTrustedContactSosApi,
+  updateTrustedContactApi,
+  type UpdateTrustedContactPayload,
 } from '@/lib/trusted-contacts/client';
 import { defaultSiteSettings } from '@/lib/settings/defaults';
 import {
@@ -142,6 +144,7 @@ interface AppContextType {
   updateCurrentUserProfile: (name: string, phone: string, nationalId?: string) => void;
   trustedContacts: TrustedContact[];
   addTrustedContact: (contact: Omit<TrustedContact, 'id'>) => void;
+  updateTrustedContact: (id: string, patch: UpdateTrustedContactPayload) => void;
   deleteTrustedContact: (id: string) => void;
   toggleContactSOS: (id: string) => void;
   
@@ -630,6 +633,22 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     showToast(`مخاطب امن «${contact.name}» با موفقیت افزوده شد`, 'success');
   };
 
+  const updateTrustedContact = (id: string, patch: UpdateTrustedContactPayload) => {
+    if (isAuthenticated) {
+      void updateTrustedContactApi(id, patch)
+        .then((updated) => {
+          setTrustedContacts((prev) => prev.map((c) => (c.id === id ? updated : c)));
+          showToast('مخاطب به‌روزرسانی شد', 'success');
+        })
+        .catch((err: Error) => showToast(err.message, 'danger'));
+      return;
+    }
+    setTrustedContacts((prev) =>
+      prev.map((c) => (c.id === id ? { ...c, ...patch } : c)),
+    );
+    showToast('مخاطب به‌روزرسانی شد', 'success');
+  };
+
   const deleteTrustedContact = (id: string) => {
     if (isAuthenticated) {
       void deleteTrustedContactApi(id)
@@ -884,6 +903,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         updateCurrentUserProfile,
         trustedContacts,
         addTrustedContact,
+        updateTrustedContact,
         deleteTrustedContact,
         toggleContactSOS,
         projects,
