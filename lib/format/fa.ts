@@ -28,6 +28,12 @@ export function formatFaPhone(phone: string): string {
   return toFaDigits(phone);
 }
 
+/** کلاس/اتریبیوت برای نمایش شماره در صفحات RTL بدون برعکس شدن ارقام */
+export const phoneDisplayProps = {
+  dir: 'ltr' as const,
+  className: 'tabular-nums inline-block text-left [unicode-bidi:isolate]',
+};
+
 /** شمارش و اعداد کوچک در متن (مثلاً تعداد آیتم). */
 export function formatFaCount(n: number): string {
   return formatFaNumber(n);

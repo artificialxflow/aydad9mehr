@@ -6,7 +6,7 @@
 
 - KPIها از `GET /api/admin/stats`
 - نمودارها و توزیع نوع از `GET /api/admin/analytics`
-- شماره «مدیر سیستم» = `currentUser` (session)، نه `users[0]`
+- نوار تب ادمین: فقط scroll افقی؛ خط «مدیر سیستم» حذف شد (تداخل RTL/منو)
 - مودال رویداد: `<audio controls>` به‌جای موج فیک
 
 اگر `/api/admin/stats` خطا داد (مثلاً جدول `FreelanceProject` نیست)، ابتدا migration additive production را درست کنید.
