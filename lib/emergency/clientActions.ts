@@ -100,6 +100,19 @@ export async function sendEmergencyNotifyType(
   return location;
 }
 
+/** هشدار آزمایشی به همه مخاطبین فعال (SMS + بله) */
+export async function broadcastTestAlertToAllContacts(): Promise<{
+  eventId: string;
+  notificationsSent: number;
+  notificationsTotal: number;
+}> {
+  const location = await getCurrentLocation();
+  return postEmergencyJson("/api/emergency/notify", {
+    type: "SILENT",
+    ...(location || {}),
+  });
+}
+
 export async function uploadEmergencyMedia(
   file: Blob,
   type: "AUDIO" | "IMAGE" | "VIDEO",

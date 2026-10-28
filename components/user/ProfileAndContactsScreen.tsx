@@ -26,6 +26,7 @@ import {
 import { AppIcon } from '@/components/ui/AppIcon';
 import { isValidBaleChatId } from '@/lib/constants/bale';
 import { alertTrustedContactApi } from '@/lib/trusted-contacts/client';
+import { broadcastTestAlertToAllContacts } from '@/lib/emergency/clientActions';
 
 type ContactModalState =
   | { kind: 'closed' }
@@ -59,6 +60,7 @@ export const ProfileAndContactsScreen: React.FC = () => {
   const [showContactsManager, setShowContactsManager] = useState(true);
   const [contactModal, setContactModal] = useState<ContactModalState>({ kind: 'closed' });
   const [alertBusyId, setAlertBusyId] = useState<string | null>(null);
+  const [alertAllBusy, setAlertAllBusy] = useState(false);
 
   useEffect(() => {
     if (authHydrated && trustedContacts.length === 0) {
@@ -80,6 +82,25 @@ export const ProfileAndContactsScreen: React.FC = () => {
       .finally(() => setAlertBusyId(null));
   };
 
+  const handleAlertAllContacts = () => {
+    const active = trustedContacts.filter((c) => c.receiveSOS);
+    if (active.length === 0) {
+      showToast('حداقل یک مخاطب با دریافت SOS فعال کنید', 'info');
+      return;
+    }
+    if (!window.confirm(`هشدار آزمایشی به ${active.length} مخاطب فعال ارسال شود؟`)) return;
+    setAlertAllBusy(true);
+    void broadcastTestAlertToAllContacts()
+      .then((res) =>
+        showToast(
+          `هشدار به ${res.notificationsSent} از ${res.notificationsTotal} مخاطب ارسال شد`,
+          'success',
+        ),
+      )
+      .catch((err: Error) => showToast(err.message, 'danger'))
+      .finally(() => setAlertAllBusy(false));
+  };
+
   const contactsExpandedBlock = (
     <div className="p-3.5 rounded-2xl bg-elevated border border-purple-500/20 space-y-2.5 min-w-0">
       <div className="flex items-center justify-between gap-2 min-w-0">
@@ -93,6 +114,18 @@ export const ProfileAndContactsScreen: React.FC = () => {
           <span>افزودن</span>
         </button>
       </div>
+
+      {trustedContacts.some((c) => c.receiveSOS) && (
+        <button
+          type="button"
+          disabled={alertAllBusy}
+          onClick={handleAlertAllContacts}
+          className="w-full flex items-center justify-center gap-1.5 rounded-xl border border-amber-500/50 bg-amber-500/15 py-2 text-[10px] font-bold text-amber-300 disabled:opacity-50"
+        >
+          <AppIcon icon={Bell} size="xs" />
+          {alertAllBusy ? 'در حال ارسال به همه…' : 'هشدار آزمایشی به همه مخاطبین فعال'}
+        </button>
+      )}
 
       {trustedContacts.length === 0 && (
         <p className="text-[11px] text-amber-400/95 leading-relaxed rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2">

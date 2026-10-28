@@ -48,13 +48,17 @@ const otherActions: ActionDef[] = [
 ];
 
 export const EmergencyQuickActions: React.FC = () => {
-  const { addEmergencyEvent, showToast, setSilentSOS, isAuthenticated } = useApp();
+  const { showToast, setSilentSOS, isAuthenticated } = useApp();
   const [busy, setBusy] = useState<string | null>(null);
   const cameraRef = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLInputElement>(null);
 
-  const withBusy = async (id: string, fn: () => Promise<void> | void) => {
+  const withBusy = async (id: string, fn: () => Promise<void>) => {
     if (busy) return;
+    if (!isAuthenticated) {
+      showToast('برای ارسال هشدار وارد حساب کاربری شوید', 'info');
+      return;
+    }
     setBusy(id);
     try {
       await fn();
@@ -65,49 +69,21 @@ export const EmergencyQuickActions: React.FC = () => {
     }
   };
 
-  const recordLocalEvent = (
-    type: Parameters<typeof addEmergencyEvent>[0],
-    label: string,
-    details: string,
-    severity: 'critical' | 'high' | 'medium' = 'high',
-  ) => {
-    addEmergencyEvent(type, label, details, severity);
-    showToast('هشدار ثبت شد؛ مخاطبین امن از طریق پیامک مطلع شدند', 'success');
-  };
-
   const handleMedia = async (kind: 'camera' | 'video', file: File) => {
-    if (isAuthenticated) {
-      const mediaType = kind === 'camera' ? 'IMAGE' : 'VIDEO';
-      const result = await uploadEmergencyMedia(file, mediaType, file.name);
-      if (result.baleError) {
-        showToast(`پیامک ارسال شد؛ بله: ${result.baleError}`, 'info');
-      } else {
-        showToast('رسانه اضطراری ارسال شد', 'success');
-      }
-      return;
+    const mediaType = kind === 'camera' ? 'IMAGE' : 'VIDEO';
+    const result = await uploadEmergencyMedia(file, mediaType, file.name);
+    if (result.baleError) {
+      showToast(`پیامک ارسال شد؛ بله: ${result.baleError}`, 'info');
+    } else {
+      showToast('رسانه اضطراری ارسال شد', 'success');
     }
-    recordLocalEvent(
-      kind === 'camera' ? 'IMAGE' : 'AUDIO',
-      kind === 'camera' ? 'ارسال تصویر اضطراری' : 'ارسال ویدئو اضطراری',
-      `فایل: ${file.name}`,
-      'high',
-    );
   };
 
   const runAction = (id: string) => {
     if (id === 'location') {
       void withBusy(id, async () => {
-        if (isAuthenticated) {
-          await sendEmergencyLocation();
-          showToast('موقعیت مکانی ارسال شد', 'success');
-        } else {
-          recordLocalEvent(
-            'LOCATION',
-            'ارسال موقعیت مکانی',
-            'موقعیت فعلی به مخاطبین امن ارسال شد',
-            'high',
-          );
-        }
+        await sendEmergencyLocation();
+        showToast('موقعیت مکانی ارسال شد', 'success');
       });
       return;
     }
@@ -122,15 +98,9 @@ export const EmergencyQuickActions: React.FC = () => {
     if (id === 'elderly' || id === 'women' || id === 'students') {
       void withBusy(id, async () => {
         const apiType = RISK_TYPE_MAP[id];
-        if (isAuthenticated && apiType) {
+        if (apiType) {
           await sendEmergencyNotifyType(apiType);
           showToast('هشدار ثبت و ارسال شد', 'danger');
-        } else if (id === 'elderly') {
-          recordLocalEvent('THREAT', 'کمک فوری سالمندان', 'درخواست کمک برای سالمند', 'critical');
-        } else if (id === 'women') {
-          recordLocalEvent('THREAT', 'بانوان (خشونت خانگی)', 'درخواست کمک اضطراری بانوان', 'critical');
-        } else {
-          recordLocalEvent('THREAT', 'کمک دانش‌آموزان', 'درخواست کمک برای دانش‌آموز', 'critical');
         }
       });
       return;
@@ -138,33 +108,22 @@ export const EmergencyQuickActions: React.FC = () => {
     if (id === 'silent') {
       void withBusy(id, async () => {
         setSilentSOS(true);
-        if (isAuthenticated) {
-          await sendEmergencyNotifyType(OTHER_TYPE_MAP.silent);
-        } else {
-          addEmergencyEvent('SOS', 'هشدار بی‌صدا', 'فعال‌سازی حالت بی‌صدا برای هشدار بعدی', 'medium');
-        }
+        await sendEmergencyNotifyType(OTHER_TYPE_MAP.silent);
         showToast('حالت هشدار بی‌صدا برای SOS بعدی فعال شد', 'info');
       });
       return;
     }
     if (id === 'evidence') {
       void withBusy(id, async () => {
-        if (isAuthenticated) {
-          await sendEmergencyNotifyType(OTHER_TYPE_MAP.evidence);
-        } else {
-          recordLocalEvent('AUDIO', 'ثبت مدرک', 'ثبت مدرک و مستندات در وضعیت اضطراری', 'high');
-        }
+        await sendEmergencyNotifyType(OTHER_TYPE_MAP.evidence);
+        showToast('ثبت مدرک به مخاطبین ارسال شد', 'success');
       });
       return;
     }
     if (id === 'stalking') {
       void withBusy(id, async () => {
-        if (isAuthenticated) {
-          await sendEmergencyNotifyType(OTHER_TYPE_MAP.stalking);
-          showToast('هشدار تعقیب ثبت و به مخاطبین ارسال شد', 'danger');
-        } else {
-          recordLocalEvent('THREAT', 'من تعقیب می‌شوم', 'کاربر وضعیت تعقیب را اعلام کرد', 'critical');
-        }
+        await sendEmergencyNotifyType(OTHER_TYPE_MAP.stalking);
+        showToast('هشدار تعقیب ثبت و به مخاطبین ارسال شد', 'danger');
       });
     }
   };

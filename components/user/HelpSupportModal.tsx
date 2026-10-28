@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { useApp } from '@/context/AppContext';
 import { formatFaPhone } from '@/lib/format/fa';
 import { BALE_BOT_WEB_URL } from '@/lib/constants/bale';
@@ -92,6 +93,14 @@ export const HelpSupportModal: React.FC = () => {
             </div>
           ))}
         </div>
+
+        <Link
+          href="/how-it-works"
+          onClick={() => setHelpSupportModalOpen(false)}
+          className="block w-full text-center py-2.5 rounded-xl border border-purple-500/40 text-purple-300 text-xs font-bold"
+        >
+          راهنمای کامل «چگونه کار می‌کند»
+        </Link>
 
         <button
           onClick={() => {

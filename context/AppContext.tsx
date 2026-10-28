@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import {
   User,
   UserRole,
@@ -18,7 +18,15 @@ import {
 } from '@/types';
 import type { ApiAuthUser } from '@/lib/auth/user-map';
 import { apiUserToContextUser } from '@/lib/auth/user-map';
-import { sendEmergencySos } from '@/lib/emergency/clientActions';
+import { sendEmergencySos, sendEmergencyLocation, sendEmergencyNotifyType, uploadEmergencyMedia } from '@/lib/emergency/clientActions';
+import { fetchMyEmergencyEvents } from '@/lib/emergency/myEventsClient';
+import {
+  startSecretAudioRecording,
+  stopSecretAudioRecording,
+} from '@/lib/emergency/secretAudioRecorder';
+import { fetchConsultationRequests } from '@/lib/consultation/client';
+import { applyConsultant } from '@/lib/auth/client';
+import { EMPTY_GUEST_USER } from '@/lib/guest/defaults';
 import {
   createTrustedContactApi,
   deleteTrustedContactApi,
@@ -56,14 +64,6 @@ import {
   patchSecuritySettingsApi,
   requestPayoutApi,
 } from '@/lib/part3/client';
-import {
-  initialUsers,
-  initialTrustedContacts,
-  initialProjects,
-  initialProposals,
-  initialConsultationSessions,
-  initialWalletTransactions,
-} from '@/data/mockData';
 
 export type SosPhase = 'idle' | 'holding' | 'dispatched';
 
@@ -218,14 +218,8 @@ interface AppContextType {
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [users, setUsers] = useState<User[]>(initialUsers);
-  const [currentUser, setCurrentUser] = useState<User>({
-    id: 'pending',
-    name: '',
-    phone: '',
-    role: 'citizen',
-    createdAt: '',
-  });
+  const [users, setUsers] = useState<User[]>([]);
+  const [currentUser, setCurrentUser] = useState<User>(EMPTY_GUEST_USER);
   const [currentRole, setCurrentRole] = useState<UserRole>('citizen');
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
   const [authHydrated, setAuthHydrated] = useState(false);
@@ -239,8 +233,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   // Lawyer App State
   const [lawyerActiveTab, setLawyerActiveTab] = useState<'cases' | 'contracts' | 'consultations' | 'wallet' | 'profile'>('cases');
-  const [consultations, setConsultations] = useState<ConsultationSession[]>(initialConsultationSessions);
-  const [walletTransactions, setWalletTransactions] = useState<WalletTransaction[]>(initialWalletTransactions);
+  const [consultations, setConsultations] = useState<ConsultationSession[]>([]);
+  const [walletTransactions, setWalletTransactions] = useState<WalletTransaction[]>([]);
   const [lawyerAvailability, setLawyerAvailability] = useState<boolean>(true);
   
   const [sosPhase, setSosPhase] = useState<SosPhase>('idle');
@@ -252,15 +246,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [isLiveLocationActive, setIsLiveLocationActive] = useState<boolean>(true);
   const [isCarDangerActive, setIsCarDangerActive] = useState<boolean>(false);
   const [isShakeSensorActive, setIsShakeSensorActive] = useState<boolean>(false);
-  const [safetyScore] = useState<number>(87);
-  
+
   const [events, setEvents] = useState<EmergencyEvent[]>([]);
   const [specialists, setSpecialists] = useState<Specialist[]>([]);
   const [trustedContacts, setTrustedContacts] = useState<TrustedContact[]>([]);
-  const [projects, setProjects] = useState<FreelanceProject[]>(initialProjects);
-  const [proposals, setProposals] = useState<Proposal[]>(initialProposals);
+  const [projects, setProjects] = useState<FreelanceProject[]>([]);
+  const [proposals, setProposals] = useState<Proposal[]>([]);
   const [blogPosts, setBlogPosts] = useState<BlogPost[]>([]);
   const [siteSettings, setSiteSettings] = useState<SiteSettings>(defaultSiteSettings);
+
+  const safetyScore = useMemo(() => {
+    if (!isAuthenticated) return 0;
+    const active = trustedContacts.filter((c) => c.receiveSOS).length;
+    return Math.min(100, 15 + active * 17);
+  }, [isAuthenticated, trustedContacts]);
   
   const refreshAdminPlatform = useCallback(() => {
     void fetchAdminEvents()
@@ -347,17 +346,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const loadAuthenticatedPlatformData = useCallback(() => {
     void fetchFreelanceProjects()
-      .then((list) => {
-        if (list.length > 0) setProjects(list);
-      })
+      .then(setProjects)
       .catch(() => {});
     void fetchFreelanceProposals()
       .then(setProposals)
       .catch(() => {});
     void fetchWalletTransactions()
-      .then((tx) => {
-        if (tx.length > 0) setWalletTransactions(tx);
-      })
+      .then(setWalletTransactions)
       .catch(() => {});
     void fetchNotificationsApi()
       .then(setNotifications)
@@ -369,6 +364,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setIsShakeSensorActive(s.shakeSensorEnabled);
       })
       .catch(() => {});
+    void fetchConsultationRequests()
+      .then(setConsultations)
+      .catch(() => {});
+    void fetchMyEmergencyEvents()
+      .then(setEvents)
+      .catch(() => {});
   }, []);
 
   const completeConsultation = (id: string) => {
@@ -379,28 +380,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const requestPayout = (amount: number, iban: string) => {
-    if (isAuthenticated && currentRole === 'lawyer') {
-      void requestPayoutApi(amount, iban)
-        .then((tx) => {
-          setWalletTransactions((prev) => [tx, ...prev]);
-          showToast(
-            `درخواست تسویه به مبلغ ${amount.toLocaleString('fa-IR')} تومان ثبت شد`,
-            'success',
-          );
-        })
-        .catch((err: Error) => showToast(err.message, 'danger'));
+    if (!isAuthenticated || currentRole !== 'lawyer') {
+      showToast('برای تسویه وارد حساب وکیل شوید', 'info');
       return;
     }
-    const newTx: WalletTransaction = {
-      id: `tx-${Date.now()}`,
-      amount,
-      type: 'payout',
-      title: `درخواست تسویه به شبا ${iban.slice(0, 10)}...`,
-      date: 'لحظاتی پیش',
-      status: 'pending',
-    };
-    setWalletTransactions((prev) => [newTx, ...prev]);
-    showToast(`درخواست تسویه به مبلغ ${amount.toLocaleString('fa-IR')} تومان ثبت شد و تا ۲۴ ساعت آینده واریز می‌شود`, 'success');
+    void requestPayoutApi(amount, iban)
+      .then((tx) => {
+        setWalletTransactions((prev) => [tx, ...prev]);
+        showToast(
+          `درخواست تسویه به مبلغ ${amount.toLocaleString('fa-IR')} تومان ثبت شد`,
+          'success',
+        );
+      })
+      .catch((err: Error) => showToast(err.message, 'danger'));
   };
 
   const toggleLawyerAvailability = () => {
@@ -416,10 +408,38 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const updateLawyerProfile = (data: Partial<Specialist>) => {
-    setSpecialists((prev) =>
-      prev.map((sp) => (sp.id === 'sp-1' ? { ...sp, ...data } : sp))
-    );
-    showToast('اطلاعات پروفایل و پروانه وکالت به‌روزرسانی شد', 'success');
+    if (isAuthenticated && currentRole === 'lawyer') {
+      void fetch('/api/consultant/me', {
+        method: 'PATCH',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          bio: data.bio,
+          location: data.location,
+          consultationFee: data.consultationFee,
+          hourlyRate: data.hourlyRate,
+          phone: data.phone,
+          email: data.email,
+          isOnline: data.status === 'active',
+        }),
+      })
+        .then(async (res) => {
+          if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            throw new Error((err as { error?: string }).error || 'خطا در ذخیره');
+          }
+          return res.json();
+        })
+        .then((payload: { specialist: Specialist }) => {
+          setSpecialists((prev) =>
+            prev.map((sp) => (sp.id === payload.specialist.id ? payload.specialist : sp)),
+          );
+          showToast('اطلاعات پروفایل و پروانه وکالت به‌روزرسانی شد', 'success');
+        })
+        .catch((err: Error) => showToast(err.message, 'danger'));
+      return;
+    }
+    showToast('برای ویرایش پروفایل وارد حساب وکیل شوید', 'info');
   };
 
   const updateCurrentUserProfile = (name: string, phone: string, nationalId?: string) => {
@@ -483,49 +503,47 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   ) => {
     setSosPhase('dispatched');
     setIsSOSActive(true);
-    addEmergencyEvent(
-      'SOS',
-      'هشدار اضطراری (SOS)',
-      'دکمه اضطراری سرخ توسط کاربر فشرده شد',
-      'critical',
-      meta,
-    );
+    if (isAuthenticated && currentUser.role !== 'admin') {
+      void fetchMyEmergencyEvents().then(setEvents).catch(() => {});
+    } else if (currentUser.role === 'admin') {
+      void fetchAdminEvents().then(setEvents).catch(() => {});
+    }
     if (!silentSOS) {
       showToast('هشدار اضطراری فعال شد! پیامک به مخاطبین امن در حال ارسال است', 'danger');
     } else {
       showToast('هشدار بی‌صدا ارسال شد؛ مخاطبین امن مطلع شدند', 'info');
     }
     if (autoRecordAudioOnSOS && !isRecordingSecretAudio) {
-      setIsRecordingSecretAudio(true);
-      addEmergencyEvent(
-        'AUDIO',
-        'ضبط مخفی صدا',
-        'شروع خودکار ضبط صوت پس از فعال‌سازی SOS',
-        'high',
-      );
+      void startSecretAudioRecording()
+        .then(() => {
+          setIsRecordingSecretAudio(true);
+          showToast('ضبط مخفی صدا پس از SOS آغاز شد', 'info');
+        })
+        .catch((err: Error) => showToast(err.message, 'danger'));
     }
     setSosConfirmSheetOpen(true);
+    void meta;
   };
 
   const commitSOS = () => {
     if (sosPhase === 'dispatched') return;
 
-    if (isAuthenticated) {
-      void sendEmergencySos()
-        .then((res) => {
-          finishSosDispatch({
-            eventId: res.eventId,
-            notified: res.notificationsSent,
-            total: res.notificationsTotal,
-          });
-        })
-        .catch((err: Error) => {
-          showToast(err.message || 'خطا در ارسال SOS', 'danger');
-        });
+    if (!isAuthenticated) {
+      showToast('برای SOS وارد حساب کاربری شوید', 'info');
       return;
     }
 
-    finishSosDispatch();
+    void sendEmergencySos()
+      .then((res) => {
+        finishSosDispatch({
+          eventId: res.eventId,
+          notified: res.notificationsSent,
+          total: res.notificationsTotal,
+        });
+      })
+      .catch((err: Error) => {
+        showToast(err.message || 'خطا در ارسال SOS', 'danger');
+      });
   };
 
   const triggerSOS = () => {
@@ -545,12 +563,37 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const toggleSecretAudio = () => {
     if (!isRecordingSecretAudio) {
-      setIsRecordingSecretAudio(true);
-      addEmergencyEvent('AUDIO', 'ضبط مخفی صدا', 'آغاز ضبط خودکار صوت در پس‌زمینه و آماده‌سازی جهت آپلود امن', 'high');
-      showToast('ضبط مخفی صدا آغاز شد و در پس‌زمینه در حال ذخیره است', 'success');
+      void startSecretAudioRecording()
+        .then(() => {
+          setIsRecordingSecretAudio(true);
+          showToast('ضبط مخفی صدا آغاز شد و در پس‌زمینه در حال ذخیره است', 'success');
+        })
+        .catch((err: Error) => showToast(err.message, 'danger'));
     } else {
-      setIsRecordingSecretAudio(false);
-      showToast('ضبط مخفی صدا ذخیره و متوقف شد', 'info');
+      void stopSecretAudioRecording()
+        .then(async (blob) => {
+          setIsRecordingSecretAudio(false);
+          if (blob && isAuthenticated) {
+            try {
+              const result = await uploadEmergencyMedia(
+                blob,
+                'AUDIO',
+                `secret-${Date.now()}.webm`,
+              );
+              void fetchMyEmergencyEvents().then(setEvents).catch(() => {});
+              if (result.baleError) {
+                showToast(`صوت آپلود شد؛ بله: ${result.baleError}`, 'info');
+              } else {
+                showToast('ضبط مخفی آپلود و به مخاطبین ارسال شد', 'success');
+              }
+            } catch (err) {
+              showToast(err instanceof Error ? err.message : 'خطا در آپلود صوت', 'danger');
+            }
+          } else {
+            showToast('ضبط مخفی صدا متوقف شد', 'info');
+          }
+        })
+        .catch((err: Error) => showToast(err.message, 'danger'));
     }
   };
 
@@ -558,8 +601,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const nextVal = !isLiveLocationActive;
     setIsLiveLocationActive(nextVal);
     if (nextVal) {
-      addEmergencyEvent('LOCATION', 'اشتراک موقعیت مکانی زنده', 'موقعیت مکانی دقیق روی نقشه فعال شد', 'medium');
-      showToast('ردیابی زنده موقعیت با دقت GPS فعال شد', 'success');
+      if (isAuthenticated) {
+        void sendEmergencyLocation()
+          .then(() => {
+            void fetchMyEmergencyEvents().then(setEvents).catch(() => {});
+            showToast('موقعیت مکانی به مخاطبین ارسال شد', 'success');
+          })
+          .catch((err: Error) => showToast(err.message, 'danger'));
+      } else {
+        showToast('برای اشتراک موقعیت وارد شوید', 'info');
+        setIsLiveLocationActive(false);
+      }
     } else {
       showToast('اشتراک موقعیت مکانی متوقف شد', 'info');
     }
@@ -567,23 +619,40 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const toggleCarDanger = () => {
     const nextVal = !isCarDangerActive;
+    if (nextVal && isAuthenticated) {
+      void sendEmergencyNotifyType('CAR_THREAT')
+        .then(() => {
+          setIsCarDangerActive(true);
+          void fetchMyEmergencyEvents().then(setEvents).catch(() => {});
+          showToast('حالت اضطراری خطر در خودرو فعال شد', 'danger');
+        })
+        .catch((err: Error) => {
+          showToast(err.message, 'danger');
+        });
+      return;
+    }
     setIsCarDangerActive(nextVal);
     if (nextVal) {
-      addEmergencyEvent('THREAT', 'هشدار خطر در خودرو / تاکسی', 'کاربر وضعیت اضطراری حین تردد با خودرو را اعلام کرد', 'critical');
-      showToast('حالت اضطراری خطر در خودرو فعال شد و مشخصات مسیر ثبت می‌گردد', 'danger');
+      showToast('برای ثبت خطر خودرو وارد حساب شوید', 'info');
+      setIsCarDangerActive(false);
     } else {
       showToast('حالت خطر در خودرو غیرفعال شد', 'info');
     }
   };
 
   const reportCarDanger = (mode: 'accident' | 'threat') => {
-    setIsCarDangerActive(true);
-    const label =
-      mode === 'accident'
-        ? 'گزارش تصادف / سانحه در خودرو'
-        : 'گزارش تهدید در خودرو / تاکسی';
-    addEmergencyEvent('THREAT', 'هشدار خطر در خودرو / تاکسی', label, 'critical');
-    showToast('وضعیت اضطراری خودرو ثبت شد؛ موقعیت و مسیر در حال ارسال است', 'danger');
+    const apiType = mode === 'accident' ? 'ACCIDENT' : 'CAR_THREAT';
+    if (isAuthenticated) {
+      void sendEmergencyNotifyType(apiType)
+        .then(() => {
+          setIsCarDangerActive(true);
+          void fetchMyEmergencyEvents().then(setEvents).catch(() => {});
+          showToast('وضعیت اضطراری خودرو ثبت شد', 'danger');
+        })
+        .catch((err: Error) => showToast(err.message, 'danger'));
+      return;
+    }
+    showToast('برای گزارش وارد حساب کاربری شوید', 'info');
   };
 
   const toggleShakeSensor = () => {
@@ -603,6 +672,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     severity: 'critical' | 'high' | 'medium' = 'medium',
     meta?: { eventId?: string; notified?: number; total?: number },
   ) => {
+    if (isAuthenticated && currentUser.role !== 'admin') {
+      void fetchMyEmergencyEvents().then(setEvents).catch(() => {});
+      void meta;
+      return;
+    }
     const newEvent: EmergencyEvent = {
       id: meta?.eventId || `ev-${Date.now()}`,
       type,
@@ -613,13 +687,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       timestampFull: new Date().toLocaleTimeString('fa-IR'),
       status: 'ACTIVE',
       location: {
-        lat: 35.7219 + (Math.random() - 0.5) * 0.05,
-        lng: 51.4012 + (Math.random() - 0.5) * 0.05,
-        address: 'تهران، موقعیت شناسایی شده زنده با GPS',
+        lat: 35.6892,
+        lng: 51.389,
+        address: details || 'موقعیت ثبت‌شده',
       },
-      notifiedContactsCount:
-        meta?.notified ?? trustedContacts.filter((c) => c.receiveSOS).length,
-      totalContactsCount: meta?.total ?? trustedContacts.length,
+      notifiedContactsCount: meta?.notified ?? 0,
+      totalContactsCount: meta?.total ?? 0,
       details,
       severity,
     };
@@ -675,100 +748,78 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const registerSpecialist = (data: Partial<Specialist>) => {
-    const newSp: Specialist = {
-      id: `sp-${Date.now()}`,
-      name: data.name || 'متخصص جدید',
-      title: data.title || 'وکیل پایه یک دادگستری',
-      avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=400&q=80',
-      phone: data.phone || '09120000000',
-      email: data.email || 'lawyer@aydad.ir',
-      rating: 5.0,
-      reviewsCount: 1,
-      status: 'pending', // Pending approval by admin!
-      isVerified: false,
-      specialties: data.specialties && data.specialties.length > 0 ? data.specialties : ['حقوق بانوان', 'جرایم کیفری'],
-      barLicenseNumber: data.barLicenseNumber || 'در انتظار استعلام',
-      consultationFee: data.consultationFee || 350000,
-      hourlyRate: data.hourlyRate || 750000,
-      experienceYears: data.experienceYears || 5,
-      bio: data.bio || 'متخصص حقوقی آماده قبول پرونده و ارائه مشاوره تخصصی.',
-      location: data.location || 'تهران',
-      completedCasesCount: 0,
-      nationalId: data.nationalId || '0011223344',
-      registeredDate: 'امروز',
-      documentName: 'مدارک_پروانه_وکالت.pdf',
-    };
-    setSpecialists((prev) => [newSp, ...prev]);
-    showToast('ثبت‌نام شما به عنوان متخصص ثبت شد و پس از بررسی مدارک توسط ادمین فعال می‌گردد', 'success');
+    if (isAuthenticated) {
+      void applyConsultant({
+        displayName: data.name || 'متخصص جدید',
+        barLicenseNumber: data.barLicenseNumber || '',
+      })
+        .then((apiUser) => {
+          setCurrentUser(apiUserToContextUser(apiUser));
+          setCurrentRole(apiUser.role);
+          showToast('ثبت‌نام وکیل ثبت شد؛ پس از تأیید ادمین فعال می‌شود', 'success');
+        })
+        .catch((err: Error) => showToast(err.message, 'danger'));
+      return;
+    }
+    showToast('ابتدا با شماره موبایل وارد شوید', 'info');
   };
 
   const addTrustedContact = (contact: Omit<TrustedContact, 'id'>) => {
-    if (isAuthenticated) {
-      void createTrustedContactApi(contact)
-        .then((created) => {
-          setTrustedContacts((prev) => [...prev, created]);
-          showToast(`مخاطب امن «${contact.name}» با موفقیت افزوده شد`, 'success');
-        })
-        .catch((err: Error) => showToast(err.message, 'danger'));
+    if (!isAuthenticated) {
+      showToast('برای افزودن مخاطب وارد شوید', 'info');
       return;
     }
-    const newContact: TrustedContact = {
-      id: `tc-${Date.now()}`,
-      ...contact,
-    };
-    setTrustedContacts((prev) => [...prev, newContact]);
-    showToast(`مخاطب امن «${contact.name}» با موفقیت افزوده شد`, 'success');
+    void createTrustedContactApi(contact)
+      .then((created) => {
+        setTrustedContacts((prev) => [...prev, created]);
+        showToast(`مخاطب امن «${contact.name}» با موفقیت افزوده شد`, 'success');
+      })
+      .catch((err: Error) => showToast(err.message, 'danger'));
   };
 
   const updateTrustedContact = (id: string, patch: UpdateTrustedContactPayload) => {
-    if (isAuthenticated) {
-      void updateTrustedContactApi(id, patch)
-        .then((updated) => {
-          setTrustedContacts((prev) => prev.map((c) => (c.id === id ? updated : c)));
-          showToast('مخاطب به‌روزرسانی شد', 'success');
-        })
-        .catch((err: Error) => showToast(err.message, 'danger'));
+    if (!isAuthenticated) {
+      showToast('برای ویرایش مخاطب وارد شوید', 'info');
       return;
     }
-    setTrustedContacts((prev) =>
-      prev.map((c) => (c.id === id ? { ...c, ...patch } : c)),
-    );
-    showToast('مخاطب به‌روزرسانی شد', 'success');
+    void updateTrustedContactApi(id, patch)
+      .then((updated) => {
+        setTrustedContacts((prev) => prev.map((c) => (c.id === id ? updated : c)));
+        showToast('مخاطب به‌روزرسانی شد', 'success');
+      })
+      .catch((err: Error) => showToast(err.message, 'danger'));
   };
 
   const deleteTrustedContact = (id: string) => {
-    if (isAuthenticated) {
-      void deleteTrustedContactApi(id)
-        .then(() => {
-          setTrustedContacts((prev) => prev.filter((c) => c.id !== id));
-          showToast('مخاطب امن حذف شد', 'info');
-        })
-        .catch((err: Error) => showToast(err.message, 'danger'));
+    if (!isAuthenticated) {
+      showToast('برای حذف مخاطب وارد شوید', 'info');
       return;
     }
-    setTrustedContacts((prev) => prev.filter((c) => c.id !== id));
-    showToast('مخاطب امن حذف شد', 'info');
+    void deleteTrustedContactApi(id)
+      .then(() => {
+        setTrustedContacts((prev) => prev.filter((c) => c.id !== id));
+        showToast('مخاطب امن حذف شد', 'info');
+      })
+      .catch((err: Error) => showToast(err.message, 'danger'));
   };
 
   const toggleContactSOS = (id: string) => {
-    if (isAuthenticated) {
-      void toggleTrustedContactSosApi(id)
+    if (!isAuthenticated) return;
+    void toggleTrustedContactSosApi(id)
         .then((updated) => {
           setTrustedContacts((prev) =>
             prev.map((c) => (c.id === id ? updated : c)),
           );
         })
         .catch((err: Error) => showToast(err.message, 'danger'));
-      return;
-    }
-    setTrustedContacts((prev) =>
-      prev.map((c) => (c.id === id ? { ...c, receiveSOS: !c.receiveSOS } : c)),
-    );
   };
 
   const addProject = (proj: Omit<FreelanceProject, 'id' | 'createdAt' | 'proposalsCount'>) => {
-    if (isAuthenticated) {
-      void createFreelanceProjectApi({
+    if (!isAuthenticated) {
+      showToast('برای ثبت پرونده وارد شوید', 'info');
+      return;
+    }
+    void createFreelanceProjectApi({
         title: proj.title,
         description: proj.description,
         category: proj.category,
@@ -780,21 +831,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           showToast('درخواست پرونده شما ثبت شد و وکلای متخصص پیشنهادهای خود را ارسال خواهند کرد', 'success');
         })
         .catch((err: Error) => showToast(err.message, 'danger'));
-      return;
-    }
-    const newP: FreelanceProject = {
-      id: `fp-${Date.now()}`,
-      ...proj,
-      proposalsCount: 0,
-      createdAt: 'لحظاتی پیش',
-    };
-    setProjects((prev) => [newP, ...prev]);
-    showToast('درخواست پرونده شما ثبت شد و وکلای متخصص پیشنهادهای خود را ارسال خواهند کرد', 'success');
   };
 
   const addProposal = (prop: Omit<Proposal, 'id' | 'createdAt' | 'status'>) => {
-    if (isAuthenticated && currentRole === 'lawyer') {
-      void createProposalApi(prop.projectId, {
+    if (!isAuthenticated || currentRole !== 'lawyer') {
+      showToast('برای ارسال پیشنهاد با حساب وکیل وارد شوید', 'info');
+      return;
+    }
+    void createProposalApi(prop.projectId, {
         price: prop.price,
         estimatedDays: prop.estimatedDays,
         coverLetter: prop.coverLetter,
@@ -809,25 +853,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           showToast('پیشنهاد همکاری شما با موفقیت برای موکل ارسال شد', 'success');
         })
         .catch((err: Error) => showToast(err.message, 'danger'));
-      return;
-    }
-    const newProp: Proposal = {
-      id: `prop-${Date.now()}`,
-      ...prop,
-      createdAt: 'هم‌اکنون',
-      status: 'pending',
-    };
-    setProposals((prev) => [newProp, ...prev]);
-    // increment proposalsCount on project
-    setProjects((prev) =>
-      prev.map((p) => (p.id === prop.projectId ? { ...p, proposalsCount: p.proposalsCount + 1 } : p))
-    );
-    showToast('پیشنهاد همکاری شما با موفقیت برای موکل ارسال شد', 'success');
   };
 
   const acceptProposal = (proposalId: string) => {
-    if (isAuthenticated) {
-      void acceptProposalApi(proposalId)
+    if (!isAuthenticated) {
+      showToast('برای پذیرش پیشنهاد وارد شوید', 'info');
+      return;
+    }
+    void acceptProposalApi(proposalId)
         .then(({ proposal, project }) => {
           if (proposal) {
             setProposals((prev) =>
@@ -852,17 +885,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           showToast('پیشنهاد پذیرفته شد و پرونده به جریان افتاد', 'success');
         })
         .catch((err: Error) => showToast(err.message, 'danger'));
-      return;
-    }
-    const p = proposals.find((x) => x.id === proposalId);
-    if (!p) return;
-    setProposals((prev) =>
-      prev.map((item) => (item.id === proposalId ? { ...item, status: 'accepted' } : item))
-    );
-    setProjects((prev) =>
-      prev.map((proj) => (proj.id === p.projectId ? { ...proj, status: 'in_progress' } : proj))
-    );
-    showToast(`پیشنهاد ${p.specialistName} پذیرفته شد و پرونده به جریان افتاد`, 'success');
   };
 
   const addBlogPost = (post: Omit<BlogPost, 'id' | 'views'>) => {
@@ -926,25 +948,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     showToast('تنظیمات سامانه با موفقیت ذخیره شد', 'success');
   };
 
-  const applyDemoUserForRole = (newRole: UserRole) => {
-    if (newRole === 'admin') {
-      setCurrentUser(users.find((u) => u.role === 'admin') || users[0]);
-    } else if (newRole === 'lawyer') {
-      setCurrentUser(users.find((u) => u.role === 'lawyer') || users[4]);
-    } else {
-      setCurrentUser(users.find((u) => u.role === 'citizen') || users[1]);
-    }
-  };
-
-  const syncRoleFromRoute = useCallback(
-    (newRole: UserRole) => {
-      setCurrentRole(newRole);
-      if (authHydrated && !isAuthenticated) {
-        applyDemoUserForRole(newRole);
-      }
-    },
-    [authHydrated, isAuthenticated, users],
-  );
+  const syncRoleFromRoute = useCallback((newRole: UserRole) => {
+    setCurrentRole(newRole);
+  }, []);
 
   const applySessionFromApi = useCallback((apiUser: ApiAuthUser) => {
     setIsAuthenticated(true);
@@ -966,31 +972,32 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const applyGuestDemoState = useCallback(() => {
     setIsAuthenticated(false);
-    setCurrentUser(users.find((u) => u.role === 'citizen') || users[1]);
+    setCurrentUser(EMPTY_GUEST_USER);
     setCurrentRole('citizen');
-    setTrustedContacts(initialTrustedContacts);
-    setProjects(initialProjects);
-    setProposals(initialProposals);
-    setWalletTransactions(initialWalletTransactions);
+    setTrustedContacts([]);
+    setProjects([]);
+    setProposals([]);
+    setWalletTransactions([]);
+    setConsultations([]);
+    setEvents([]);
     setNotifications([]);
-  }, [users]);
+  }, []);
 
   const clearSession = useCallback(() => {
     setIsAuthenticated(false);
-    setCurrentUser(users.find((u) => u.role === 'citizen') || users[1]);
+    setCurrentUser(EMPTY_GUEST_USER);
     setCurrentRole('citizen');
-    setTrustedContacts(initialTrustedContacts);
-    setProjects(initialProjects);
-    setProposals(initialProposals);
-    setWalletTransactions(initialWalletTransactions);
+    setTrustedContacts([]);
+    setProjects([]);
+    setProposals([]);
+    setWalletTransactions([]);
+    setConsultations([]);
+    setEvents([]);
     setNotifications([]);
-  }, [users]);
+  }, []);
 
   const handleRoleChange = (newRole: UserRole) => {
     setCurrentRole(newRole);
-    if (!isAuthenticated) {
-      applyDemoUserForRole(newRole);
-    }
     if (newRole === 'admin') {
       showToast('ورود به پنل مدیریت آیداد', 'info');
     } else if (newRole === 'lawyer') {

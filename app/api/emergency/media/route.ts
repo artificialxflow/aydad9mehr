@@ -7,6 +7,7 @@ import {
   type EmergencyType,
 } from "@/lib/emergency/notify";
 import type { LocationData } from "@/lib/emergency/smsTemplates";
+import { saveEmergencyMediaFile } from "@/lib/uploads/emergencyMedia";
 
 const MAX_BYTES = 15 * 1024 * 1024; // 15MB
 
@@ -109,10 +110,36 @@ export async function POST(req: Request) {
       eventId = result.eventId;
       notificationsSent = result.notifications.filter((n) => n.success).length;
       notificationsTotal = result.notifications.length;
+    } else {
+      const created = await prisma.emergencyEvent.create({
+        data: {
+          userId: user.id,
+          type: emergencyType,
+          location: location ? (location as object) : undefined,
+          status: "ACTIVE",
+        },
+      });
+      eventId = created.id;
     }
 
     const buffer = Buffer.from(await file.arrayBuffer());
     const filename = file.name || defaultFilename(mediaType);
+    const { publicUrl } = await saveEmergencyMediaFile(user.id, filename, buffer);
+
+    if (eventId) {
+      await prisma.emergencyEvent.update({
+        where: { id: eventId },
+        data: {
+          ...(mediaType === "AUDIO"
+            ? { audioUrl: publicUrl }
+            : mediaType === "IMAGE"
+              ? { imageUrl: publicUrl }
+              : { videoUrl: publicUrl }),
+          location: location ? (location as object) : undefined,
+        },
+      });
+    }
+
     const caption = mediaCaption(mediaType, user.phone, location);
 
     const contacts = await prisma.trustedContact.findMany({

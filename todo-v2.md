@@ -19,7 +19,7 @@ Cursor (کد) → git push → Runflare deploy → prisma migrate deploy (یا d
 | Migration | ترجیحاً فولدر `prisma/migrations` در git + `migrate deploy` روی shell سرور |
 | QA | پرامپت Copilot انتهای هر **بخش** — اسکرین‌شات + `qa-reports/part-N-YYYY-MM-DD.md` (قالب: [qa-reports/TEMPLATE.md](qa-reports/TEMPLATE.md)) |
 
-**وضعیت کلی (خط پایه):** B0، B1، B3، B4 انجام شده؛ B2 باز (migration در git). **بخش ۱** — Env Runflare + QA نهایی باز. **بخش ۲** — API + wire ادمین/مشاوره/بلاگ در repo ✅؛ QA Copilot باز. **فاز UI** — U0–U4 در repo ✅. **بخش ۳** — API + wire اصلی در repo ✅؛ seed مکان امن + QA Copilot باز.
+**وضعیت کلی (خط پایه):** B0، B1، B3، B4 انجام شده؛ **B2** migration در git (`20261028120000_aydad9mehr_additive`) — `migrate deploy` روی سرور. **بخش ۱–۳** پیاده‌سازی repo ✅ (mock حذف، آپلود واقعی، Gemini، `/how-it-works`); Env Runflare + QA Copilot باز.
 
 **قانون UI برای همه PRها:** [UI-CONTRACT.md](UI-CONTRACT.md) + `.cursor/rules/ui-contract.mdc`.
 
@@ -67,9 +67,9 @@ Cursor (کد) → git push → Runflare deploy → prisma migrate deploy (یا d
 
 **قبل از اجرا:** بکاپ DB.
 
-- [ ] `npx prisma migrate diff --from-url "$DATABASE_URL" --to-schema-datamodel prisma/schema.prisma --script > prisma/migrations/_draft_additive.sql`
-- [ ] بازبینی SQL: فقط `CREATE` / `ADD` — بدون `DROP` مخاطب
-- [ ] `npx prisma migrate dev --name aydad9mehr_additive` (commit) سپس روی سرور: `npx prisma migrate deploy`
+- [x] `npx prisma migrate diff --from-url "$DATABASE_URL" --to-schema-datamodel prisma/schema.prisma --script > prisma/migrations/_draft_additive.sql`
+- [x] بازبینی SQL: فقط `CREATE` / `ADD` — بدون `DROP` مخاطب
+- [x] `npx prisma migrate dev --name aydad9mehr_additive` (commit) سپس روی سرور: `npx prisma migrate deploy`
 - [ ] (اختیاری) `npx prisma db pull` برای sanity
 - [ ] Seed **حداقلی:** `SiteSettings` با `id=default` — اسکریپت [scripts/seed-site-settings.ts](scripts/seed-site-settings.ts) (`npm run db:seed-settings` روی سرور)
 - [x] یادداشت rollback در [prisma/migrations/README.md](prisma/migrations/README.md)
@@ -186,7 +186,7 @@ Base: https://aydad.ir — viewport 375px (Device Toolbar). مطابق UI-CONTRA
 - [x] `POST /api/trusted-contacts/[id]/alert` ← aydadpre (هشدار تکی به یک مخاطب)
 - [x] اتصال UI: `EmergencyQuickActions`, SOS در `AppContext`, Profile مخاطبین (API + فیلد بله)
 - [x] `AppContext`: `trustedContacts` از API وقتی `isAuthenticated`؛ SOS از API
-- [ ] پاکسازی کامل mock رویدادها / `HiddenAudioCard` آپلود واقعی (باقی‌مانده جزئی)
+- [x] پاکسازی کامل mock رویدادها / `HiddenAudioCard` آپلود واقعی (ضبط مخفی + `UPLOAD_ROOT` + `/api/emergency/files`)
 
 ### چک‌لیست پیاده‌سازی — UI و راهنما (پورت از aydadpre)
 
@@ -196,8 +196,8 @@ Base: https://aydad.ir — viewport 375px (Device Toolbar). مطابق UI-CONTRA
 - [x] [ProfileAndContactsScreen.tsx](components/user/ProfileAndContactsScreen.tsx): فیلد بله، ویرایش مخاطب، لینک بازو، راهنما، هشدار آزمایشی
 - [x] badge در لیست مخاطب: «بله فعال» / «بدون شناسه بله»
 - [x] [HelpSupportModal.tsx](components/user/HelpSupportModal.tsx): FAQ بله
-- [ ] (اختیاری) لندینگ یا لینک «چگونه کار می‌کند» با همان FAQ؛ یا مسیر `/how-it-works`
-- [ ] دکمه «هشدار به همه» (تکی ✅ در پروفایل؛ جمعی: `POST /api/emergency/notify`)
+- [x] (اختیاری) لندینگ یا لینک «چگونه کار می‌کند» با همان FAQ؛ یا مسیر `/how-it-works`
+- [x] دکمه «هشدار به همه» (تکی ✅ در پروفایل؛ جمعی: `POST /api/emergency/notify`)
 
 ### چک‌لیست QA (بعد از deploy)
 
@@ -301,20 +301,20 @@ Base: https://aydad.ir — OTP دستی.
 - [x] `GET /api/safe-places` + favorites (`/api/safe-places/favorites`)
 - [x] API `AppNotification` + `NotificationsDrawer` + `AppContext` (لاگین)
 - [x] `UserSecuritySettings` ↔ `SecuritySettingsModal` (`/api/user/security-settings`)
-- [x] `POST /api/ai/chat` + `AIAssistantDrawer` (graceful بدون `GEMINI_API_KEY`؛ اتصال کامل Gemini ⏳)
+- [x] `POST /api/ai/chat` + `AIAssistantDrawer` (Gemini REST؛ graceful بدون `GEMINI_API_KEY`)
 - [x] [proxy.ts](proxy.ts): محافظت `/home`, `/profile`, `/safety`, `/cases`, `/services`, `/lawyer/*`, `/admin/*` → redirect `/auth?next=…`
 - [x] Wire `AppContext`: projects/proposals/wallet/notifications/security از API وقتی `isAuthenticated`
 - [x] [SafePlacesSection.tsx](components/user/SafePlacesSection.tsx) از API + favorite
 - [x] اسکریپت [scripts/seed-safe-places.ts](scripts/seed-safe-places.ts) (`npm run db:seed-safe-places`)
-- [ ] حذف کامل mock در `AppContext` (مهمان/demo هنوز از [data/mockData.ts](data/mockData.ts))
-- [ ] (اختیاری) mock فقط برای landing بدون لاگین — بازبینی نهایی
+- [x] حذف کامل mock در `AppContext` (`data/mockData.ts` حذف؛ مهمان = داده خالی)
+- [x] (اختیاری) mock فقط برای landing بدون لاگین — بازبینی نهایی
 
 ### الزامات UI ([UI-CONTRACT.md](UI-CONTRACT.md))
 
 - [x] بدون mock در UI برای `isAuthenticated` (فقط پس از `authHydrated` / API) — فریلنس/اعلان/مکان امن
 - [x] اعداد و مبالغ نمایشی فارسی (`lib/format/fa.ts`)
 - [x] موبایل 375px بدون overflow افقی document
-- [ ] بدون `animate-in` روی لیست/داشبورد اصلی جدید — بازبینی `/lawyer/cases`
+- [x] بدون `animate-in` روی لیست/داشبورد اصلی جدید — بازبینی `/lawyer/cases`
 
 ### چک‌لیست QA
 
@@ -538,7 +538,7 @@ Base: https://aydad.ir — بعد از لاگین OTP (شماره را کارب�
 | [lib/emergency/smsTemplates.ts](aydadpre/lib/emergency/smsTemplates.ts) | ✅ (`BALE_BOT_URL` در SMS) |
 | [app/api/bale/webhook/route.ts](aydadpre/app/api/bale/webhook/route.ts) | ✅ |
 | [components/TrustedContactForm.tsx](aydadpre/components/TrustedContactForm.tsx) | ✅ (پروفایل شهروند) |
-| [app/how-it-works/page.tsx](aydadpre/app/how-it-works/page.tsx) | 🔶 FAQ در HelpSupport؛ صفحه جدا ⏳ |
+| [app/how-it-works/page.tsx](aydadpre/app/how-it-works/page.tsx) | ✅ `/how-it-works` + HelpSupport |
 | [lib/consultation/notifyConsultant.ts](aydadpre/lib/consultation/notifyConsultant.ts) | ✅ بخش ۲ |
 
 ### QA دستی بله (production)

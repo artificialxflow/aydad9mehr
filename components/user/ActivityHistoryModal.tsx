@@ -1,23 +1,50 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useApp } from '@/context/AppContext';
+import { fetchMyEmergencyEvents } from '@/lib/emergency/myEventsClient';
 import { toFaDigits } from '@/lib/format/fa';
-import { Clock, X, MapPin, Volume2, ShieldAlert, CheckCircle, Play, Pause } from 'lucide-react';
+import type { EmergencyEvent } from '@/types';
+import { Clock, X, MapPin, Volume2, Play, Pause } from 'lucide-react';
 
 export const ActivityHistoryModal: React.FC = () => {
-  const { activityHistoryModalOpen, setActivityHistoryModalOpen, events, showToast } = useApp();
+  const { activityHistoryModalOpen, setActivityHistoryModalOpen, isAuthenticated, showToast } = useApp();
+  const [items, setItems] = useState<EmergencyEvent[]>([]);
+  const [loading, setLoading] = useState(false);
   const [playingId, setPlayingId] = useState<string | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  useEffect(() => {
+    if (!activityHistoryModalOpen || !isAuthenticated) return;
+    setLoading(true);
+    void fetchMyEmergencyEvents()
+      .then(setItems)
+      .catch((err: Error) => showToast(err.message, 'danger'))
+      .finally(() => setLoading(false));
+  }, [activityHistoryModalOpen, isAuthenticated, showToast]);
+
+  useEffect(() => {
+    return () => {
+      audioRef.current?.pause();
+      audioRef.current = null;
+    };
+  }, []);
 
   if (!activityHistoryModalOpen) return null;
 
-  const togglePlay = (id: string) => {
-    if (playingId === id) {
+  const togglePlay = (ev: EmergencyEvent) => {
+    if (!ev.audioUrl) return;
+    if (playingId === ev.id) {
+      audioRef.current?.pause();
       setPlayingId(null);
-    } else {
-      setPlayingId(id);
-      showToast('در حال پخش صوت ضبط شده محیط...', 'info');
+      return;
     }
+    audioRef.current?.pause();
+    const audio = new Audio(ev.audioUrl);
+    audioRef.current = audio;
+    audio.onended = () => setPlayingId(null);
+    void audio.play().catch(() => showToast('پخش صوت ممکن نشد', 'danger'));
+    setPlayingId(ev.id);
   };
 
   return (
@@ -34,7 +61,13 @@ export const ActivityHistoryModal: React.FC = () => {
         </div>
 
         <div className="flex-1 overflow-y-auto space-y-2.5 pr-1">
-          {events.map((ev) => (
+          {loading && (
+            <p className="text-xs text-muted text-center py-6">در حال بارگذاری...</p>
+          )}
+          {!loading && items.length === 0 && (
+            <p className="text-xs text-muted text-center py-6">هنوز رویداد اضطراری ثبت نشده است.</p>
+          )}
+          {items.map((ev) => (
             <div
               key={ev.id}
               className="p-3.5 rounded-2xl bg-elevated border border-border space-y-2 text-right"
@@ -49,7 +82,7 @@ export const ActivityHistoryModal: React.FC = () => {
                 >
                   {ev.typeLabelFa || ev.type}
                 </span>
-                <span className="text-[10px] text-muted tabular-nums">{toFaDigits(ev.timestamp)}</span>
+                <span className="text-[10px] text-muted tabular-nums">{toFaDigits(ev.timestampFull || ev.timestamp)}</span>
               </div>
 
               <div className="flex items-center gap-1.5 text-xs text-muted-2">
@@ -61,14 +94,20 @@ export const ActivityHistoryModal: React.FC = () => {
                 <div className="flex items-center justify-between p-2 rounded-xl bg-slate-900/80 border border-border text-xs">
                   <div className="flex items-center gap-2">
                     <button
-                      onClick={() => togglePlay(ev.id)}
+                      type="button"
+                      onClick={() => togglePlay(ev)}
                       className="w-7 h-7 rounded-full bg-purple-600 hover:bg-purple-700 text-white flex items-center justify-center transition-colors"
                     >
                       {playingId === ev.id ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 ml-0.5" />}
                     </button>
-                    <span className="text-purple-300 text-[11px]">صوت ضبط‌شده محیط</span>
+                    <span className="text-purple-300 text-[11px] flex items-center gap-1">
+                      <Volume2 className="w-3.5 h-3.5" />
+                      صوت ضبط‌شده
+                    </span>
                   </div>
-                  <span className="text-muted tabular-nums text-[10px]">{toFaDigits(ev.audioDuration || '01:12')}</span>
+                  {ev.audioDuration ? (
+                    <span className="text-muted tabular-nums text-[10px]">{toFaDigits(ev.audioDuration)}</span>
+                  ) : null}
                 </div>
               )}
             </div>
@@ -76,6 +115,7 @@ export const ActivityHistoryModal: React.FC = () => {
         </div>
 
         <button
+          type="button"
           onClick={() => setActivityHistoryModalOpen(false)}
           className="mt-3 w-full py-2.5 bg-surface-2 hover:bg-surface-2 text-slate-200 rounded-xl text-xs font-bold transition-colors"
         >

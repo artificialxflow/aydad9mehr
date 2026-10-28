@@ -185,7 +185,7 @@ export const LawyerApp: React.FC = () => {
         {/* TAB 1: OPEN CASES MARKETPLACE (مناقصات و پرونده‌های باز) */}
         {/* ======================================================== */}
         {lawyerActiveTab === 'cases' && (
-          <div className="space-y-4 animate-in fade-in duration-150 pb-6">
+          <div className="space-y-4 pb-6">
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="text-base font-bold text-foreground flex items-center gap-1.5">
@@ -282,7 +282,7 @@ export const LawyerApp: React.FC = () => {
         {/* TAB 2: MY CONTRACTS (قراردادهای جاری و تحویل کار) */}
         {/* ======================================================== */}
         {lawyerActiveTab === 'contracts' && (
-          <div className="space-y-4 animate-in fade-in duration-150">
+          <div className="space-y-4 pb-6">
             <div>
               <h2 className="text-base font-bold text-foreground flex items-center gap-1.5">
                 <FolderKanban className="w-4 h-4 text-blue-400" />
@@ -341,7 +341,7 @@ export const LawyerApp: React.FC = () => {
         {/* TAB 3: BOOKED CONSULTATIONS (مشاوره‌های آنلاین تلفنی/چت) */}
         {/* ======================================================== */}
         {lawyerActiveTab === 'consultations' && (
-          <div className="space-y-4 animate-in fade-in duration-150">
+          <div className="space-y-4 pb-6">
             <div>
               <h2 className="text-base font-bold text-foreground flex items-center gap-1.5">
                 <PhoneCall className="w-4 h-4 text-emerald-400" />
@@ -416,7 +416,7 @@ export const LawyerApp: React.FC = () => {
         {/* TAB 4: WALLET & FINANCES (کیف پول و تسویه حساب) */}
         {/* ======================================================== */}
         {lawyerActiveTab === 'wallet' && (
-          <div className="space-y-4 animate-in fade-in duration-150">
+          <div className="space-y-4 pb-6">
             <div>
               <h2 className="text-base font-bold text-foreground flex items-center gap-1.5">
                 <Wallet className="w-4 h-4 text-emerald-400" />
@@ -493,7 +493,7 @@ export const LawyerApp: React.FC = () => {
         {/* TAB 5: PROFILE & LICENSE SETTINGS (پروفایل و پروانه) */}
         {/* ======================================================== */}
         {lawyerActiveTab === 'profile' && (
-          <div className="space-y-4 animate-in fade-in duration-150">
+          <div className="space-y-4 pb-6">
             <div>
               <h2 className="text-base font-bold text-foreground flex items-center gap-1.5">
                 <UserCheck className="w-4 h-4 text-purple-400" />
