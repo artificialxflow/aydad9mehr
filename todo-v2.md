@@ -19,9 +19,9 @@ Cursor (کد) → git push → Runflare deploy → prisma migrate deploy (یا d
 | Migration | ترجیحاً فولدر `prisma/migrations` در git + `migrate deploy` روی shell سرور |
 | QA | پرامپت Copilot انتهای هر **بخش** — اسکرین‌شات + `qa-reports/part-N-YYYY-MM-DD.md` (قالب: [qa-reports/TEMPLATE.md](qa-reports/TEMPLATE.md)) |
 
-**وضعیت کلی (خط پایه):** B0، B1، B3، B4 انجام شده؛ B2 باز (migration در git)؛ **بخش ۱ — بک‌اند emergency/Bale** در repo ✅؛ **بخش ۱ — UI/راهنمای بله و webhook** باز؛ بخش ۲–۳ باز. UI هنوز بخشی از [data/mockData.ts](data/mockData.ts) + [context/AppContext.tsx](context/AppContext.tsx) (mock برای مهمان).
+**وضعیت کلی (خط پایه):** B0، B1، B3، B4 انجام شده؛ B2 باز (migration در git). **بخش ۱** — بک‌اند + UI بله/webhook/alert در repo ✅؛ Env Runflare + QA نهایی باز. **فاز UI** — U0–U4 در repo ✅ (قرارداد + hydration/موبایل/توکن؛ QA production در `updates/todo-v2/04-ui-contract/`). بخش ۲–۳ backend باز. مرجع QA: [updates/todo-v2/03/](updates/todo-v2/03/).
 
-**تازه در کد (قبل از deploy):** ماندن لاگین بعد از رفرش (`authHydrated`، `AuthBootstrap` قبل از `RouteSync`)؛ ریدایرکت `/citizen` → `/home` در [next.config.ts](next.config.ts).
+**قانون UI برای همه PRها:** [UI-CONTRACT.md](UI-CONTRACT.md) + `.cursor/rules/ui-contract.mdc`.
 
 ---
 
@@ -31,11 +31,12 @@ Cursor (کد) → git push → Runflare deploy → prisma migrate deploy (یا d
 |--------|--------|-------------------------|---------------------------|
 | پیش‌نیاز | B2 در repo + seed تنظیمات + promote ادمین | ۱ | ۱ |
 | **بخش ۱** | Emergency، Bale، مخاطبین، wire شهروند | ۳–۴ | ۱–۲ |
+| **فاز UI** | قرارداد، hydration، موبایل، توکن آیکون ([UI-CONTRACT.md](UI-CONTRACT.md)) | ۲–۳ | ۱ |
 | **بخش ۲** | تنظیمات، مشاوران، مشاوره، بلاگ، ادمین | ۴–۵ | ۲–۳ |
 | **بخش ۳** | فریلنس، کیف پول، مکان امن، اعلان، AI، middleware | ۳–۴ | ۲ |
-| **جمع** | | **~۱۱–۱۴** | **~۶–۸** |
+| **جمع** | | **~۱۳–۱۷** | **~۷–۹** |
 
-ریسک: `UPLOAD_ROOT` روی Runflare، env Bale/SMS، refactor تدریجی `AppContext` (mock per-domain حذف شود، نه یک‌باره).
+ریسک: `UPLOAD_ROOT` روی Runflare، env Bale/SMS، refactor تدریجی `AppContext` (mock per-domain حذف شود، نه یک‌باره). **UI:** hydration flash و overflow موبایل — فقط با [UI-CONTRACT.md](UI-CONTRACT.md)، نه `overflow-x: hidden` روی body.
 
 ---
 
@@ -116,6 +117,57 @@ Cursor (کد) → git push → Runflare deploy → prisma migrate deploy (یا d
 
 ---
 
+# فاز UI — قرارداد، hydration، موبایل، توکن‌ها
+
+**مرجع:** [UI-CONTRACT.md](UI-CONTRACT.md) (قانون اساسی) · Cursor: [.cursor/rules/ui-contract.mdc](.cursor/rules/ui-contract.mdc)
+
+### U0 — قرارداد و roadmap
+
+- [x] [UI-CONTRACT.md](UI-CONTRACT.md) در ریشه
+- [x] `.cursor/rules/ui-contract.mdc` + بند در [AGENTS.md](AGENTS.md)
+- [x] فاز UI در [todo-v2.md](todo-v2.md) (این بخش)
+
+### U1 — Hydration بدون flash
+
+- [x] [Header.tsx](components/layout/Header.tsx): نام/آواتار/لینک ورود تا `authHydrated`
+- [x] [HomeScreen.tsx](components/user/HomeScreen.tsx): هدر mini gated؛ حذف `animate-in` از سکشن emergency
+- [x] [CitizenShell.tsx](components/layout/CitizenShell.tsx): `overflow-x-clip` روی `main`
+- [x] امتیاز/عدد specialist در Home → `formatFaRating` / `formatFaNumber`
+
+### U2 — موبایل (ریشه، نه پرده)
+
+- [x] Header: نقش‌ها در viewport باریک (`sm` scroll داخل نوار یا متن کوتاه)
+- [x] [CitizenSOSHero.tsx](components/user/CitizenSOSHero.tsx): contain تصویر absolute
+- [x] chip `overflow-x-auto`: `max-w-full overscroll-x-contain` (Freelance، Lawyer، AI drawer)
+- [x] حذف `overflow-x: hidden` از `body` در [globals.css](app/globals.css) پس از PASS 375px
+
+### U3 — توکن آیکون
+
+- [x] [lib/ui/icons.ts](lib/ui/icons.ts) + `AppIcon`
+- [x] migrate: Header, BottomNav, CitizenSOSHero, SafePlacesSection, Profile (اولویت)
+
+### U4 — QA فاز UI
+
+- [x] پرامپت Copilot (پایین) + گزارش `updates/todo-v2/04-ui-contract-YYYY-MM-DD/`
+- [ ] `qa-reports/ui-contract-YYYY-MM-DD.md` (پس از deploy؛ قالب: [qa-reports/ui-contract-TEMPLATE.md](qa-reports/ui-contract-TEMPLATE.md))
+
+### پرامپت Copilot — فاز UI (375px)
+
+```text
+Base: https://aydad.ir — viewport 375px (Device Toolbar). مطابق UI-CONTRACT.md.
+
+1) Incognito یا hard refresh پس از deploy.
+2) /auth — اگر لاگین: ریدایرکت بدون فرم OTP.
+3) /home — F5: بدون flash نام دمو؛ scroll افقی document = FAIL.
+4) /profile — بدون flash «سارا»/۳ مخاطب؛ امتیاز مکان‌های امن فارسی.
+5) document.documentElement.scrollWidth <= clientWidth در /home و /profile.
+6) گزارش: updates/todo-v2/04-ui-contract-YYYY-MM-DD/ + qa-reports/ui-contract-YYYY-MM-DD.md
+```
+
+قالب پوشه: [updates/todo-v2/04-ui-contract/README.md](updates/todo-v2/04-ui-contract/README.md)
+
+---
+
 # بخش ۱ — امنیت شهروند: Emergency، مخاطبین، Bale
 
 **هدف:** رویدادهای اضطراری و مخاطبین از DB + **SMS (تابان) سپس بله**؛ حذف mock برای کاربر لاگین‌شده؛ UX راهنمای بله مطابق [aydadpre](aydadpre/).
@@ -132,7 +184,7 @@ Cursor (کد) → git push → Runflare deploy → prisma migrate deploy (یا d
 - [x] `GET/POST` `/api/trusted-contacts` + `[id]` + `toggle` — **سقف ۵**؛ فیلد `baleUsername` در API
 - [x] `POST /api/bale/webhook` ← [aydadpre/app/api/bale/webhook/route.ts](aydadpre/app/api/bale/webhook/route.ts) (بازو → برگرداندن chat id برای مخاطب)
 - [x] `POST /api/trusted-contacts/[id]/alert` ← aydadpre (هشدار تکی به یک مخاطب)
-- [x] اتصال UI: `EmergencyQuickActions`, SOS در `AppContext`, Profile مخاطبین (API بدون فیلد بله)
+- [x] اتصال UI: `EmergencyQuickActions`, SOS در `AppContext`, Profile مخاطبین (API + فیلد بله)
 - [x] `AppContext`: `trustedContacts` از API وقتی `isAuthenticated`؛ SOS از API
 - [ ] پاکسازی کامل mock رویدادها / `HiddenAudioCard` آپلود واقعی (باقی‌مانده جزئی)
 
@@ -148,6 +200,8 @@ Cursor (کد) → git push → Runflare deploy → prisma migrate deploy (یا d
 - [ ] دکمه «هشدار به همه» (تکی ✅ در پروفایل؛ جمعی: `POST /api/emergency/notify`)
 
 ### چک‌لیست QA (بعد از deploy)
+
+**الزام:** [UI-CONTRACT.md](UI-CONTRACT.md) (بدون flash hydration، 375px بدون scroll افقی).
 
 - [ ] ورود با `09126723365`؛ رفرش `/home` و `/profile` — نام/نقش واقعی بماند (نه کاربر دمو)
 - [ ] مخاطب با شناسه بله + SOS + quick action (موقعیت یا رسانه)
@@ -197,6 +251,13 @@ Cursor (کد) → git push → Runflare deploy → prisma migrate deploy (یا d
 - [ ] `AppContext`: `siteSettings`, `specialists`, `blogPosts`, `users` (ادمین) از API
 - [ ] پاکسازی mock: `initialSiteSettings`, `initialSpecialists`, `initialBlogPosts`, لیست users ادمین
 
+### الزامات UI ([UI-CONTRACT.md](UI-CONTRACT.md))
+
+- [ ] بدون mock در UI برای `isAuthenticated` (فقط پس از `authHydrated` / API)
+- [ ] اعداد و مبالغ نمایشی فارسی (`lib/format/fa.ts`)
+- [ ] موبایل 375px بدون overflow افقی document
+- [ ] بدون `animate-in` روی لیست/داشبورد اصلی جدید
+
 ### چک‌لیست QA
 
 - [ ] promote ادمین انجام شده
@@ -244,6 +305,13 @@ Base: https://aydad.ir — OTP دستی.
 - [ ] [middleware.ts](middleware.ts): محافظت `/citizen`, `/lawyer`, `/admin` — redirect `/auth`
 - [ ] حذف وابستگی عملیاتی به [data/mockData.ts](data/mockData.ts) در `AppContext` برای `isAuthenticated`
 - [ ] (اختیاری) mock فقط برای landing بدون لاگین
+
+### الزامات UI ([UI-CONTRACT.md](UI-CONTRACT.md))
+
+- [ ] بدون mock در UI برای `isAuthenticated` (فقط پس از `authHydrated` / API)
+- [ ] اعداد و مبالغ نمایشی فارسی (`lib/format/fa.ts`)
+- [ ] موبایل 375px بدون overflow افقی document
+- [ ] بدون `animate-in` روی لیست/داشبورد اصلی جدید
 
 ### چک‌لیست QA
 
@@ -349,7 +417,8 @@ User, UserSecuritySettings, ConsultantProfile, SiteSettings, OtpCode, TrustedCon
 ## چک‌لیست QA — استایل و اعداد فارسی (production)
 
 **ابزار:** VS Code Simple Browser روی `https://aydad.ir` + Copilot.  
-**کد:** [lib/format/fa.ts](lib/format/fa.ts) (`toFaDigits`, `formatFaNumber`, `formatFaPhone` — فقط نمایش؛ input/API لاتین).
+**کد:** [lib/format/fa.ts](lib/format/fa.ts) (`toFaDigits`, `formatFaNumber`, `formatFaPhone` — فقط نمایش؛ input/API لاتین).  
+**هم‌تراز فاز UI:** [UI-CONTRACT.md](UI-CONTRACT.md) — hydration، موبایل 375px، گزارش `updates/todo-v2/04-ui-contract-YYYY-MM-DD/`.
 
 ### چک‌لیست پیاده‌سازی
 
@@ -362,12 +431,12 @@ User, UserSecuritySettings, ConsultantProfile, SiteSettings, OtpCode, TrustedCon
 
 ### چک‌لیست بازبینی تصویری (هر مسیر)
 
-| مسیر | تم / RTL | padding پایین | اعداد فارسی | border/surface |
-|------|----------|---------------|-------------|----------------|
-| `/`, `/auth` | | N/A | OTP input لاتین OK | |
-| `/home`, `/safety`, `/profile`, `/cases`, `/services` | | | | |
-| `/lawyer/*` | | | | |
-| `/admin` و تب‌ها | | | | |
+| مسیر | تم / RTL | padding پایین | اعداد فارسی | بدون flash hydration | border/surface |
+|------|----------|---------------|-------------|----------------------|----------------|
+| `/`, `/auth` | | N/A | OTP input لاتین OK | | |
+| `/home`, `/safety`, `/profile`, `/cases`, `/services` | | | | F5 بدون نام دمو | |
+| `/lawyer/*` | | | | | |
+| `/admin` و تب‌ها | | | | | |
 
 **گزارش:** `updates/todo-v2/qa-reports/ui-style-YYYY-MM-DD.md` + اسکرین‌شات هر مسیر.
 
@@ -425,6 +494,7 @@ Base: https://aydad.ir — بعد از لاگین OTP (شماره را کارب�
 4. بررسی volume/path: `UPLOAD_ROOT` برای emergency media.
 5. Bale: `BALE_BOT_TOKEN`, `BALE_ENABLED`, `NEXT_PUBLIC_BALE_BOT_URL`؛ پس از deploy webhook → `/api/bale/webhook`.
 6. smoke: `https://aydad.ir/api/auth/me` (با کوکی), `https://aydad.ir/auth`, `https://aydad.ir/home`.
+7. پس از deploy UI: Incognito viewport **375px** + hard refresh؛ گزارش [فاز UI U4](#u4--qa-فاز-ui) در `updates/todo-v2/04-ui-contract-YYYY-MM-DD/`.
 
 ---
 

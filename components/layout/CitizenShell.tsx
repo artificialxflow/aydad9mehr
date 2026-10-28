@@ -30,7 +30,7 @@ export function CitizenShell({ children }: { children: React.ReactNode }) {
         </div>
       ) : (
         <div className="flex-1 w-full flex flex-col">
-          <main className="flex-1 max-w-4xl mx-auto w-full pb-24 md:pb-28">
+          <main className="flex-1 max-w-4xl mx-auto w-full pb-24 md:pb-28 overflow-x-clip min-w-0">
             {children}
           </main>
           <BottomNav />

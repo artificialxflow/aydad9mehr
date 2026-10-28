@@ -4,15 +4,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { authPaths } from '@/lib/navigation';
 import { useApp } from '@/context/AppContext';
-import {
-  Shield,
-  Smartphone,
-  Maximize2,
-  User as UserIcon,
-  Scale,
-  Settings,
-  Bell,
-} from 'lucide-react';
+import { Shield, Smartphone, Maximize2, User as UserIcon, Scale, Settings, Bell } from 'lucide-react';
+import { AppIcon } from '@/components/ui/AppIcon';
 import { roleHomePath } from '@/lib/navigation';
 import type { UserRole } from '@/types';
 import { ThemeToggle } from '@/components/common/ThemeToggle';
@@ -20,6 +13,7 @@ import { ThemeToggle } from '@/components/common/ThemeToggle';
 export function Header() {
   const router = useRouter();
   const {
+    authHydrated,
     currentRole,
     currentUser,
     setCurrentRole,
@@ -39,102 +33,119 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 bg-elevated/95 backdrop-blur-md border-b border-purple-500/15 px-3 py-2.5">
-      <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-3">
+      <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-3 min-w-0">
         <button
           type="button"
           onClick={() => router.push('/')}
-          className="flex items-center gap-2.5 text-right"
+          className="flex items-center gap-2.5 text-right min-w-0 shrink"
           title="صفحه ورود آیداد"
         >
-          <div className="w-9 h-9 rounded-2xl bg-gradient-to-tr from-purple-600 via-indigo-600 to-pink-500 flex items-center justify-center shadow-lg shadow-purple-900/30">
-            <Shield className="w-5 h-5 text-white" />
+          <div className="w-9 h-9 rounded-2xl bg-gradient-to-tr from-purple-600 via-indigo-600 to-pink-500 flex items-center justify-center shadow-lg shadow-purple-900/30 shrink-0">
+            <AppIcon icon={Shield} size="md" className="text-white" />
           </div>
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center gap-1.5">
               <span className="text-lg font-black tracking-tight text-foreground">آیداد</span>
               <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30">
                 Aydad v2
               </span>
             </div>
-            <p className="text-[10px] text-muted hidden sm:block -mt-0.5">
+            <p className="text-[10px] text-muted hidden sm:block -mt-0.5 truncate">
               سامانه هوشمند امنیت بانوان و شبکه فریلنسری وکلا
             </p>
           </div>
         </button>
 
-        <div className="flex items-center p-1 bg-surface rounded-2xl border border-border text-xs">
+        <div className="flex items-center p-1 bg-surface rounded-2xl border border-border text-[10px] sm:text-xs min-w-0 max-w-[52%] sm:max-w-none overflow-x-auto overscroll-x-contain scrollbar-none shrink">
           <button
+            type="button"
             onClick={() => switchRole('citizen')}
-            className={`px-3 py-1.5 rounded-xl font-bold transition-all flex items-center gap-1.5 ${
+            className={`px-2 sm:px-3 py-1.5 rounded-xl font-bold transition-all flex items-center gap-1 shrink-0 ${
               currentRole === 'citizen'
                 ? 'bg-purple-600 text-white shadow-md'
                 : 'text-muted hover:text-foreground'
             }`}
           >
-            <UserIcon className="w-3.5 h-3.5" />
+            <AppIcon icon={UserIcon} size="xs" />
             <span className="hidden sm:inline">اپلیکیشن</span>
             <span>شهروند</span>
           </button>
 
           <button
+            type="button"
             onClick={() => switchRole('lawyer')}
-            className={`px-3 py-1.5 rounded-xl font-bold transition-all flex items-center gap-1.5 ${
+            className={`px-2 sm:px-3 py-1.5 rounded-xl font-bold transition-all flex items-center gap-1 shrink-0 ${
               currentRole === 'lawyer'
                 ? 'bg-blue-600 text-white shadow-md'
                 : 'text-muted hover:text-foreground'
             }`}
           >
-            <Scale className="w-3.5 h-3.5" />
+            <AppIcon icon={Scale} size="xs" />
             <span className="hidden sm:inline">اپلیکیشن</span>
-            <span>وکیل فریلنسر</span>
+            <span className="hidden min-[380px]:inline">وکیل فریلنسر</span>
+            <span className="min-[380px]:hidden">وکیل</span>
           </button>
 
           <button
+            type="button"
             onClick={() => switchRole('admin')}
-            className={`px-3 py-1.5 rounded-xl font-bold transition-all flex items-center gap-1.5 ${
+            className={`px-2 sm:px-3 py-1.5 rounded-xl font-bold transition-all flex items-center gap-1 shrink-0 ${
               currentRole === 'admin'
                 ? 'bg-emerald-600 text-white shadow-md'
                 : 'text-muted hover:text-foreground'
             }`}
           >
-            <Settings className="w-3.5 h-3.5" />
+            <AppIcon icon={Settings} size="xs" />
             <span className="hidden sm:inline">پنل</span>
             <span>مدیریت</span>
           </button>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           <ThemeToggle />
           <button
+            type="button"
             onClick={() => setNotificationsDrawerOpen(true)}
             className="relative w-9 h-9 rounded-2xl bg-surface hover:bg-foreground/10 border border-border flex items-center justify-center text-muted-2 transition-colors"
             title="اعلان‌ها"
           >
-            <Bell className="w-4 h-4" />
-            {unreadCount > 0 && (
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500 animate-pulse" />
-            )}
+            <AppIcon icon={Bell} size="sm" />
           </button>
 
           <button
+            type="button"
             onClick={() => setViewDeviceFrame(!viewDeviceFrame)}
             title={viewDeviceFrame ? 'نمای تمام‌صفحه' : 'نمای گوشی هوشمند'}
             className="hidden lg:flex items-center justify-center w-9 h-9 rounded-2xl bg-surface hover:bg-foreground/10 border border-border text-muted-2 transition-colors"
           >
-            {viewDeviceFrame ? <Maximize2 className="w-4 h-4" /> : <Smartphone className="w-4 h-4" />}
+            {viewDeviceFrame ? (
+              <AppIcon icon={Maximize2} size="sm" />
+            ) : (
+              <AppIcon icon={Smartphone} size="sm" />
+            )}
           </button>
 
-          <Link
-            href={authPaths.login}
-            className="flex items-center gap-2 px-2.5 py-1.5 rounded-2xl bg-surface hover:bg-surface-2 border border-border transition-colors"
-          >
-            <div className="w-6 h-6 rounded-full bg-purple-500/30 text-purple-300 flex items-center justify-center text-xs font-bold">
-              {currentUser?.name?.charAt(0) || 'ک'}
+          {!authHydrated ? (
+            <div
+              className="flex items-center gap-2 px-2.5 py-1.5 rounded-2xl bg-surface border border-border"
+              aria-hidden
+            >
+              <div className="w-6 h-6 rounded-full bg-foreground/10 animate-pulse" />
+              <span className="text-xs font-bold text-transparent hidden sm:block select-none">···</span>
             </div>
-            <span className="text-xs font-bold text-foreground hidden sm:block truncate max-w-[80px]">
-              {currentUser?.name || 'ورود'}
-            </span>
-          </Link>
+          ) : (
+            <Link
+              href={authPaths.login}
+              className="flex items-center gap-2 px-2.5 py-1.5 rounded-2xl bg-surface hover:bg-surface-2 border border-border transition-colors min-w-0"
+            >
+              <div className="w-6 h-6 rounded-full bg-purple-500/30 text-purple-300 flex items-center justify-center text-xs font-bold shrink-0">
+                {currentUser?.name?.charAt(0) || 'ک'}
+              </div>
+              <span className="text-xs font-bold text-foreground hidden sm:block truncate max-w-[80px]">
+                {currentUser?.name || 'ورود'}
+              </span>
+            </Link>
+          )}
         </div>
       </div>
     </header>

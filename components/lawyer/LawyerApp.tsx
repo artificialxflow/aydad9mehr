@@ -171,7 +171,7 @@ export const LawyerApp: React.FC = () => {
             </div>
 
             {/* Simple Category Filter Pills */}
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
+            <div className="flex items-center gap-1.5 overflow-x-auto overscroll-x-contain max-w-full pb-1 text-xs">
               {[
                 { id: 'all', label: 'همه پرونده‌ها' },
                 { id: 'کیفری', label: 'کیفری و آزار' },

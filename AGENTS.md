@@ -7,3 +7,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## UI (آیداد)
+
+هر تغییر در رابط کاربری (`components/`, صفحات و layout در `app/`, `app/globals.css`) باید [UI-CONTRACT.md](UI-CONTRACT.md) را رعایت کند (hydration، موبایل 375px، توکن آیکون، اعداد فارسی).

@@ -5,6 +5,7 @@ import { useApp } from '@/context/AppContext';
 import { ShieldAlert, CheckCircle2, Signal, BatteryFull } from 'lucide-react';
 import { AppImage } from '@/components/common/AppImage';
 import { formatFaNumber } from '@/lib/format/fa';
+import { AppIcon } from '@/components/ui/AppIcon';
 
 const HOLD_MS = 3000;
 const TICK_MS = 100;
@@ -116,12 +117,12 @@ export const CitizenSOSHero: React.FC = () => {
     <div className="relative rounded-[32px] overflow-hidden border border-purple-500/20 shadow-2xl bg-surface p-5 text-right">
       <div className="flex items-center justify-between text-[10px] text-muted mb-3 px-0.5">
         <div className="flex items-center gap-1.5">
-          <Signal className={`w-3.5 h-3.5 ${gpsLabel === 'فعال' ? 'text-emerald-400' : 'text-muted'}`} />
+          <AppIcon icon={Signal} size="xs" className={gpsLabel === 'فعال' ? 'text-emerald-400' : 'text-muted'} />
           <span>GPS: {gpsLabel}</span>
         </div>
         <div className="flex items-center gap-1.5">
           <span>باطری: {formatFaNumber(batteryPercent)}٪</span>
-          <BatteryFull className="w-3.5 h-3.5 text-emerald-400" />
+          <AppIcon icon={BatteryFull} size="xs" className="text-emerald-400" />
         </div>
       </div>
 
@@ -129,7 +130,7 @@ export const CitizenSOSHero: React.FC = () => {
       <AppImage
         src="/images/aydad_woman_hero_1790625713591.jpg"
         alt=""
-        className="absolute left-0 top-0 bottom-0 w-44 object-cover object-center opacity-40 mix-blend-luminosity filter contrast-125 pointer-events-none"
+        className="absolute left-0 top-0 bottom-0 max-w-[40%] w-full object-cover object-center opacity-40 mix-blend-luminosity filter contrast-125 pointer-events-none"
         fallbackSrc="/images/default-avatar.svg"
       />
 
@@ -137,7 +138,7 @@ export const CitizenSOSHero: React.FC = () => {
         {isDispatched ? (
           <div className="space-y-3">
             <div className="flex items-start gap-3">
-              <CheckCircle2 className="w-8 h-8 text-emerald-400 flex-shrink-0" />
+              <AppIcon icon={CheckCircle2} size="lg" className="text-emerald-400 flex-shrink-0 w-8 h-8" />
               <div>
                 <h2 className="text-lg font-black text-foreground">درخواست امداد ارسال شد</h2>
                 <p className="text-xs text-muted mt-1">موقعیت و هشدار به مخاطبین امن مخابره شد</p>
@@ -161,7 +162,7 @@ export const CitizenSOSHero: React.FC = () => {
               <p className="text-xs text-muted mt-1 font-medium">
                 {isHolding
                   ? countdown > 0
-                    ? `نگه دارید… ${countdown} ثانیه`
+                    ? `نگه دارید… ${formatFaNumber(countdown)} ثانیه`
                     : 'در حال ارسال…'
                   : 'با یک لمس طولانی، هشدار فوری ارسال می‌شود'}
               </p>
@@ -182,7 +183,7 @@ export const CitizenSOSHero: React.FC = () => {
                   style={{ height: `${progress}%`, top: 'auto', bottom: 0 }}
                 />
               )}
-              <ShieldAlert className="w-5 h-5 text-white mb-0.5 relative z-10" />
+              <AppIcon icon={ShieldAlert} size="md" className="text-white mb-0.5 relative z-10" />
               <span className="text-xs font-black tracking-widest relative z-10">SOS</span>
             </button>
           </div>

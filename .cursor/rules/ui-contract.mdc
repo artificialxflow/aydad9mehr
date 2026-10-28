@@ -1,0 +1,18 @@
+---
+description: قرارداد UI آیداد — hydration، موبایل، آیکون، اعداد فارسی
+alwaysApply: true
+---
+
+# UI Contract (آیداد)
+
+**قبل از هر ویرایش UI** در `components/`, `app/` (صفحات/layout), یا `app/globals.css`، سند کامل را بخوان: [UI-CONTRACT.md](../../UI-CONTRACT.md).
+
+## خطوط قرمز (خلاصه)
+
+1. **Hydration:** تا `authHydrated` — بدون نام/مخاطب دمو در UI؛ بدون `animate-in fade-in` روی main content صفحات (`/home`, `/profile`, shell شهروند).
+2. **موبایل 375px:** بدون scroll افقی document؛ `min-w-0` در flex؛ **نه** `overflow-x: hidden` روی `body` به‌عنوان fix.
+3. **آیکون:** فقط `lib/ui/icons.ts` (`iconSizeClass` / `AppIcon`) — نه `w-3`/`w-4` پراکنده در فایل‌های جدید.
+4. **اعداد نمایشی:** `lib/format/fa.ts`؛ بدون `font-mono` برای متن/عدد فارسی.
+5. **Layout شهروند:** `max-w-md mx-auto px-3.5` + `pb-28` با BottomNav.
+
+پس از تغییر UI: `npm run build` + تست 375px در نظر بگیر.

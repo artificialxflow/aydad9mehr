@@ -260,7 +260,7 @@ export const FreelanceLawyersScreen: React.FC = () => {
             />
           </div>
 
-          <div className="flex items-center gap-1 overflow-x-auto pb-1 scrollbar-none text-[11px]">
+          <div className="flex items-center gap-1 overflow-x-auto overscroll-x-contain max-w-full pb-1 scrollbar-none text-[11px]">
             {specialtiesList.map((item) => (
               <button
                 key={item.id}

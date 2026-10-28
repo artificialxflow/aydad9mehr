@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Home, LayoutGrid, FileText, User } from 'lucide-react';
+import { AppIcon } from '@/components/ui/AppIcon';
 import { useApp } from '@/context/AppContext';
 import { citizenPaths, type CitizenTab } from '@/lib/navigation';
 
@@ -55,7 +56,11 @@ export function BottomNav({ isInsideFrame = false }: BottomNavProps) {
                   isActive ? 'bg-purple-600/20 text-purple-400 scale-105' : 'text-muted'
                 }`}
               >
-                <Icon className={`w-5 h-5 ${isActive ? 'stroke-[2.5]' : 'stroke-[1.8]'}`} />
+                <AppIcon
+                  icon={Icon}
+                  size="md"
+                  className={isActive ? 'stroke-[2.5]' : 'stroke-[1.8]'}
+                />
               </div>
               <span className="text-[11px] tracking-tight mt-0.5 whitespace-nowrap">{item.label}</span>
             </Link>

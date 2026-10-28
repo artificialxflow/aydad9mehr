@@ -27,6 +27,7 @@ import { EmergencyQuickActions } from './EmergencyQuickActions';
 import { EmergencyContactsStrip } from './EmergencyContactsStrip';
 import { SafePlacesSection } from './SafePlacesSection';
 import { UserAvatar } from '@/components/common/UserAvatar';
+import { formatFaRating } from '@/lib/format/fa';
 
 export const HomeScreen: React.FC = () => {
   const router = useRouter();
@@ -43,6 +44,7 @@ export const HomeScreen: React.FC = () => {
     showToast,
     setPersonalInfoModalOpen,
     currentUser,
+    authHydrated,
   } = useApp();
 
   const [isAiDrawerOpen, setIsAiDrawerOpen] = useState(false);
@@ -96,12 +98,17 @@ export const HomeScreen: React.FC = () => {
             type="button"
             onClick={() => setPersonalInfoModalOpen(true)}
             className="rounded-2xl border border-purple-500/30"
+            disabled={!authHydrated}
           >
-            <UserAvatar
-              name={currentUser.name}
-              src={currentUser.avatar}
-              className="w-9 h-9 rounded-2xl"
-            />
+            {authHydrated ? (
+              <UserAvatar
+                name={currentUser.name}
+                src={currentUser.avatar}
+                className="w-9 h-9 rounded-2xl"
+              />
+            ) : (
+              <div className="w-9 h-9 rounded-2xl bg-foreground/10 animate-pulse" aria-hidden />
+            )}
           </button>
         </div>
       </div>
@@ -129,7 +136,7 @@ export const HomeScreen: React.FC = () => {
         </button>
 
         {moreServicesOpen && (
-          <div className="space-y-4 animate-in fade-in duration-200">
+          <div className="space-y-4">
             <div className="grid grid-cols-3 gap-2.5">
               <button
                 type="button"
@@ -255,6 +262,7 @@ export const HomeScreen: React.FC = () => {
                     <div className="min-w-0">
                       <span className="text-xs font-bold text-foreground block truncate">{lawyer.name}</span>
                       <span className="text-[10px] text-muted block truncate">{lawyer.title}</span>
+                      <span className="text-[10px] text-amber-400/90 block">{formatFaRating(lawyer.rating)}</span>
                     </div>
                   </div>
                   <button

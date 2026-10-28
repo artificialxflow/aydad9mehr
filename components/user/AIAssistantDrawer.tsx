@@ -114,7 +114,7 @@ export const AIAssistantDrawer: React.FC<Props> = ({ isOpen, onClose }) => {
         </div>
 
         {/* Suggestion Chips matching Screen 6 */}
-        <div className="py-2 flex items-center gap-1.5 overflow-x-auto pb-2 scrollbar-none text-[11px]">
+        <div className="py-2 flex items-center gap-1.5 overflow-x-auto overscroll-x-contain max-w-full pb-2 scrollbar-none text-[11px]">
           {suggestionChips.map((chip, i) => (
             <button
               key={i}

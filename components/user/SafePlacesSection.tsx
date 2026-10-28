@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { formatFaRating } from '@/lib/format/fa';
+import { AppIcon } from '@/components/ui/AppIcon';
 
 const safePlacesList: {
   id: string;
@@ -78,14 +79,14 @@ export const SafePlacesSection: React.FC = () => {
         className="w-full flex items-center justify-between text-right"
       >
         <div className="flex items-center gap-2">
-          <MapPin className="w-4 h-4 text-purple-400" />
+          <AppIcon icon={MapPin} size="sm" className="text-purple-400" />
           <h3 className="text-sm font-bold text-foreground">مکان‌های امن نزدیک شما</h3>
         </div>
-        <ChevronDown className={`w-5 h-5 text-muted transition-transform ${expanded ? 'rotate-180' : ''}`} />
+        <AppIcon icon={ChevronDown} size="md" className={`text-muted transition-transform ${expanded ? 'rotate-180' : ''}`} />
       </button>
 
       {expanded && (
-        <div className="space-y-3 animate-in fade-in duration-200">
+        <div className="space-y-3">
           <div className="flex items-center justify-end gap-1.5 p-1 bg-surface rounded-xl border border-border text-xs w-fit mr-0 ml-auto">
             <button
               type="button"
@@ -136,7 +137,7 @@ export const SafePlacesSection: React.FC = () => {
                       <span className="text-[10px] text-muted">{place.category}</span>
                       <div className="flex items-center gap-2 mt-0.5 text-[10px] text-purple-400 tabular-nums">
                         <span>{place.distance}</span>
-                        <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
+                        <AppIcon icon={Star} size="xs" className="fill-amber-400 text-amber-400" />
                         <span>{formatFaRating(place.rating)}</span>
                       </div>
                     </div>
@@ -146,7 +147,7 @@ export const SafePlacesSection: React.FC = () => {
                     className="p-2 rounded-xl bg-elevated border border-border text-purple-400"
                     aria-label="تماس"
                   >
-                    <PhoneCall className="w-4 h-4" />
+                    <AppIcon icon={PhoneCall} size="sm" />
                   </a>
                 </div>
               );

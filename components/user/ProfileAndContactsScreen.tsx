@@ -26,6 +26,7 @@ import {
   Bell,
   Bot,
 } from 'lucide-react';
+import { AppIcon } from '@/components/ui/AppIcon';
 import { BALE_BOT_WEB_URL, isValidBaleChatId } from '@/lib/constants/bale';
 import { alertTrustedContactApi } from '@/lib/trusted-contacts/client';
 import { MAX_TRUSTED_CONTACTS } from '@/lib/constants/trustedContacts';
@@ -116,7 +117,7 @@ export const ProfileAndContactsScreen: React.FC = () => {
           onClick={() => showToast('صفحه اصلی پروفایل', 'info')}
           className="w-9 h-9 rounded-2xl bg-foreground/5 hover:bg-foreground/10 flex items-center justify-center text-muted-2 transition-colors"
         >
-          <ChevronRight className="w-4 h-4" />
+          <AppIcon icon={ChevronRight} size="sm" />
         </button>
         <h2 className="text-base font-bold text-foreground">پروفایل من</h2>
         <div className="w-9" />
@@ -161,11 +162,11 @@ export const ProfileAndContactsScreen: React.FC = () => {
         >
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-purple-600/20 text-purple-400 flex items-center justify-center">
-              <User className="w-5 h-5" />
+              <AppIcon icon={User} size="md" />
             </div>
             <span className="text-xs font-bold text-foreground">اطلاعات شخصی</span>
           </div>
-          <ChevronLeft className="w-4 h-4 text-muted" />
+          <AppIcon icon={ChevronLeft} size="sm" className="text-muted" />
         </button>
 
         {/* 2. تنظیمات امنیتی */}
@@ -175,11 +176,11 @@ export const ProfileAndContactsScreen: React.FC = () => {
         >
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-blue-600/20 text-blue-400 flex items-center justify-center">
-              <Settings className="w-5 h-5" />
+              <AppIcon icon={Settings} size="md" />
             </div>
             <span className="text-xs font-bold text-foreground">تنظیمات امنیتی</span>
           </div>
-          <ChevronLeft className="w-4 h-4 text-muted" />
+          <AppIcon icon={ChevronLeft} size="sm" className="text-muted" />
         </button>
 
         {/* 3. مخاطبین اضطراری */}
@@ -189,14 +190,18 @@ export const ProfileAndContactsScreen: React.FC = () => {
         >
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-pink-600/20 text-pink-400 flex items-center justify-center">
-              <Users className="w-5 h-5" />
+              <AppIcon icon={Users} size="md" />
             </div>
             <div>
               <span className="text-xs font-bold text-foreground block">مخاطبین اضطراری</span>
               <span className="text-[10px] text-purple-300 tabular-nums mt-0.5 block">{formatFaCount(trustedContacts.length)} مخاطب معتمد</span>
             </div>
           </div>
-          <ChevronLeft className={`w-4 h-4 text-muted transition-transform ${showContactsManager ? '-rotate-90' : ''}`} />
+          <AppIcon
+            icon={ChevronLeft}
+            size="sm"
+            className={`text-muted transition-transform ${showContactsManager ? '-rotate-90' : ''}`}
+          />
         </button>
 
         {/* Expanded Contacts List if tapped */}
@@ -265,11 +270,11 @@ export const ProfileAndContactsScreen: React.FC = () => {
         >
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-amber-600/20 text-amber-400 flex items-center justify-center">
-              <Clock className="w-5 h-5" />
+              <AppIcon icon={Clock} size="md" />
             </div>
             <span className="text-xs font-bold text-foreground">تاریخچه فعالیت‌ها</span>
           </div>
-          <ChevronLeft className="w-4 h-4 text-muted" />
+          <AppIcon icon={ChevronLeft} size="sm" className="text-muted" />
         </button>
 
         {/* 5. پشتیبانی و راهنما */}
@@ -279,18 +284,18 @@ export const ProfileAndContactsScreen: React.FC = () => {
         >
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-teal-600/20 text-teal-400 flex items-center justify-center">
-              <HelpCircle className="w-5 h-5" />
+              <AppIcon icon={HelpCircle} size="md" />
             </div>
             <span className="text-xs font-bold text-foreground">پشتیبانی و راهنما</span>
           </div>
-          <ChevronLeft className="w-4 h-4 text-muted" />
+          <AppIcon icon={ChevronLeft} size="sm" className="text-muted" />
         </button>
       </div>
 
       <div className="p-4 rounded-2xl bg-surface border border-border flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center">
-            <SunMoon className="w-5 h-5" />
+            <AppIcon icon={SunMoon} size="md" />
           </div>
           <div className="text-right">
             <span className="text-xs font-bold text-foreground block">حالت نمایش</span>
