@@ -284,32 +284,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [serviceDetailModalOpen, setServiceDetailModalOpen] = useState(false);
   const [selectedServiceCategory, setSelectedServiceCategory] = useState<string | null>(null);
   const [notificationsDrawerOpen, setNotificationsDrawerOpen] = useState(false);
-  const [notifications, setNotifications] = useState<AppNotification[]>([
-    {
-      id: 'notif-1',
-      title: 'پیشنهاد وکیل جدید',
-      message: 'وکیل سارا امیری برای پرونده «تنظیم شکواییه مزاحمت» پیشنهاد قیمت ثبت کرد.',
-      time: '۱۰ دقیقه پیش',
-      read: false,
-      type: 'proposal',
-    },
-    {
-      id: 'notif-2',
-      title: 'سپر امنیتی فعال شد',
-      message: 'موقعیت مکانی زنده شما با دقت ۳ متر در حال مخابره است.',
-      time: '۱ ساعت پیش',
-      read: false,
-      type: 'security',
-    },
-    {
-      id: 'notif-3',
-      title: 'پیام مدیریت سامانه',
-      message: 'نسخه جدید آیداد با امکان مشاوره آنلاین وکلا هم‌اکنون فعال است.',
-      time: 'امروز',
-      read: true,
-      type: 'system',
-    },
-  ]);
+  const [notifications, setNotifications] = useState<AppNotification[]>([]);
   
   const [viewDeviceFrame, setViewDeviceFrame] = useState(false);
   const [toasts, setToasts] = useState<ToastState[]>([]);
@@ -819,6 +794,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       void fetchAdminConsultants().then(setSpecialists).catch(() => {});
       void fetchAdminBlogPosts().then(setBlogPosts).catch(() => {});
     }
+    setNotifications([]);
   }, []);
 
   const applyGuestDemoState = useCallback(() => {
@@ -826,6 +802,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setCurrentUser(users.find((u) => u.role === 'citizen') || users[1]);
     setCurrentRole('citizen');
     setTrustedContacts(initialTrustedContacts);
+    setNotifications([]);
   }, [users]);
 
   const clearSession = useCallback(() => {

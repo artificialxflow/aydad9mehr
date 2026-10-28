@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { roleHomePath } from '@/lib/navigation';
+import { roleHomePath, citizenPaths } from '@/lib/navigation';
 import type { UserRole } from '@/types';
 import { useApp } from '@/context/AppContext';
 import { formatFaCount, formatFaPhone } from '@/lib/format/fa';
@@ -12,19 +12,15 @@ import {
   ChevronLeft,
   ChevronRight,
   Shield,
-  User,
   Settings,
   Users,
   Clock,
   HelpCircle,
   Plus,
   Trash2,
-  Check,
-  Scale,
-  Sparkles,
-  SunMoon,
   Bell,
   Bot,
+  SunMoon,
 } from 'lucide-react';
 import { AppIcon } from '@/components/ui/AppIcon';
 import { BALE_BOT_WEB_URL, isValidBaleChatId } from '@/lib/constants/bale';
@@ -42,6 +38,8 @@ export const ProfileAndContactsScreen: React.FC = () => {
     deleteTrustedContact,
     toggleContactSOS,
     setPersonalInfoModalOpen,
+    setSecuritySettingsModalOpen,
+    setHelpSupportModalOpen,
     showToast,
     authHydrated,
   } = useApp();
@@ -52,7 +50,7 @@ export const ProfileAndContactsScreen: React.FC = () => {
     router.push(roleHomePath(role));
   };
 
-  const [showContactsManager, setShowContactsManager] = useState(false);
+  const [showContactsManager, setShowContactsManager] = useState(true);
   const [showAddContactModal, setShowAddContactModal] = useState(false);
   const [newContactName, setNewContactName] = useState('');
   const [newContactPhone, setNewContactPhone] = useState('');
@@ -60,6 +58,96 @@ export const ProfileAndContactsScreen: React.FC = () => {
   const [newContactReceiveSOS, setNewContactReceiveSOS] = useState(true);
   const [newContactBaleId, setNewContactBaleId] = useState('');
   const [alertBusyId, setAlertBusyId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (authHydrated && trustedContacts.length === 0) {
+      setShowContactsManager(true);
+    }
+  }, [authHydrated, trustedContacts.length]);
+
+  const handleAlertContact = (contactId: string, name: string) => {
+    if (!window.confirm(`هشدار آزمایشی به «${name}» ارسال شود؟`)) return;
+    setAlertBusyId(contactId);
+    void alertTrustedContactApi(contactId)
+      .then(() => showToast('هشدار برای مخاطب ارسال شد', 'success'))
+      .catch((err: Error) => showToast(err.message, 'danger'))
+      .finally(() => setAlertBusyId(null));
+  };
+
+  const contactsExpandedBlock = (
+    <div className="p-3.5 rounded-2xl bg-elevated border border-purple-500/20 space-y-2.5">
+      <div className="flex items-center justify-between">
+        <span className="text-[11px] text-muted font-bold">فهرست دریافت‌کنندگان پیامک اضطراری:</span>
+        <button
+          type="button"
+          onClick={() => setShowAddContactModal(true)}
+          className="px-2.5 py-1 rounded-lg bg-purple-600 text-white text-[10px] font-bold flex items-center gap-1"
+        >
+          <Plus className="w-3 h-3" />
+          <span>افزودن</span>
+        </button>
+      </div>
+
+      {trustedContacts.length === 0 && (
+        <p className="text-[11px] text-amber-400/95 leading-relaxed rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2">
+          حداقل یک مخاطب با شماره موبایل اضافه کنید. برای پیام بله، شناسه عددی چت را از بازو بگیرید (راهنما
+          پایین فرم افزودن).
+        </p>
+      )}
+
+      {trustedContacts.map((c) => (
+        <div
+          key={c.id}
+          className="p-2.5 rounded-xl bg-surface border border-border flex flex-col gap-2 text-xs"
+        >
+          <div className="flex items-center justify-between">
+            <div>
+              <span className="text-foreground font-bold">
+                {c.name} ({c.relationship})
+              </span>
+              <span className="text-muted tabular-nums text-[10px] block" dir="ltr">
+                {formatFaPhone(c.phone)}
+              </span>
+              {c.baleChatId && isValidBaleChatId(c.baleChatId) ? (
+                <span className="text-[10px] text-sky-400 mt-0.5 inline-block">بله فعال</span>
+              ) : (
+                <span className="text-[10px] text-amber-500/90 mt-0.5 inline-block">بدون شناسه بله</span>
+              )}
+            </div>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => toggleContactSOS(c.id)}
+                className={`px-2 py-0.5 rounded text-[10px] ${
+                  c.receiveSOS ? 'bg-emerald-500/20 text-emerald-400' : 'bg-surface-2 text-muted'
+                }`}
+              >
+                {c.receiveSOS ? 'دریافت SOS' : 'غیرفعال'}
+              </button>
+              <button
+                type="button"
+                onClick={() => deleteTrustedContact(c.id)}
+                className="p-1 text-muted hover:text-red-400"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+          {c.receiveSOS && (
+            <button
+              type="button"
+              disabled={alertBusyId === c.id}
+              onClick={() => handleAlertContact(c.id, c.name)}
+              className="flex items-center justify-center gap-1 rounded-lg border border-amber-500/40 bg-amber-500/10 py-1.5 text-[10px] font-bold text-amber-400 disabled:opacity-50"
+            >
+              <Bell className="w-3 h-3" />
+              {alertBusyId === c.id ? 'در حال ارسال...' : 'ارسال هشدار آزمایشی'}
+            </button>
+          )}
+        </div>
+      ))}
+    </div>
+  );
 
   const handleSaveContact = (e: React.FormEvent) => {
     e.preventDefault();
@@ -92,15 +180,6 @@ export const ProfileAndContactsScreen: React.FC = () => {
     setShowAddContactModal(false);
   };
 
-  const handleAlertContact = (contactId: string, name: string) => {
-    if (!window.confirm(`هشدار آزمایشی به «${name}» ارسال شود؟`)) return;
-    setAlertBusyId(contactId);
-    void alertTrustedContactApi(contactId)
-      .then(() => showToast('هشدار برای مخاطب ارسال شد', 'success'))
-      .catch((err: Error) => showToast(err.message, 'danger'))
-      .finally(() => setAlertBusyId(null));
-  };
-
   if (!authHydrated) {
     return (
       <div className="pb-28 md:pb-12 max-w-md mx-auto px-3.5 pt-8 text-center">
@@ -114,8 +193,10 @@ export const ProfileAndContactsScreen: React.FC = () => {
       {/* Header matching Screen 9 */}
       <div className="flex items-center justify-between pb-1">
         <button
-          onClick={() => showToast('صفحه اصلی پروفایل', 'info')}
+          type="button"
+          onClick={() => router.push(citizenPaths.home)}
           className="w-9 h-9 rounded-2xl bg-foreground/5 hover:bg-foreground/10 flex items-center justify-center text-muted-2 transition-colors"
+          aria-label="بازگشت به خانه"
         >
           <AppIcon icon={ChevronRight} size="sm" />
         </button>
@@ -123,8 +204,11 @@ export const ProfileAndContactsScreen: React.FC = () => {
         <div className="w-9" />
       </div>
 
-      {/* User Avatar & Info matching Screen 9 */}
-      <div className="flex flex-col items-center justify-center py-2 text-center">
+      <button
+        type="button"
+        onClick={() => setPersonalInfoModalOpen(true)}
+        className="flex flex-col items-center justify-center py-2 text-center w-full"
+      >
         <div className="relative w-20 h-20 rounded-full p-1 bg-gradient-to-tr from-purple-600 via-pink-500 to-purple-400 shadow-xl shadow-purple-950/50 mb-2">
           <UserAvatar
             name={currentUser.name}
@@ -134,10 +218,42 @@ export const ProfileAndContactsScreen: React.FC = () => {
           />
         </div>
         <h3 className="text-base font-black text-foreground">{currentUser.name}</h3>
-        <p className="text-xs text-muted mt-0.5">عضویت از ۱۴۰۲</p>
+        <p className="text-[10px] text-purple-300 mt-0.5">برای ویرایش نام و شماره ضربه بزنید</p>
+      </button>
+
+      {/* ۱. مخاطبین اضطراری — اولویت */}
+      <div className="space-y-2">
+        <button
+          type="button"
+          onClick={() => setShowContactsManager(!showContactsManager)}
+          className={`w-full p-4 rounded-2xl border flex items-center justify-between transition-colors text-right ${
+            trustedContacts.length === 0
+              ? 'bg-amber-500/10 border-amber-500/40 hover:bg-amber-500/15'
+              : 'bg-surface hover:bg-surface-2 border-border'
+          }`}
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-pink-600/20 text-pink-400 flex items-center justify-center shrink-0">
+              <AppIcon icon={Users} size="md" />
+            </div>
+            <div className="min-w-0 text-right">
+              <span className="text-xs font-bold text-foreground block">مخاطبین اضطراری</span>
+              <span className="text-[10px] text-purple-300 tabular-nums mt-0.5 block">
+                {formatFaCount(trustedContacts.length)} مخاطب معتمد
+              </span>
+            </div>
+          </div>
+          <AppIcon
+            icon={ChevronLeft}
+            size="sm"
+            className={`text-muted transition-transform shrink-0 ${showContactsManager ? '-rotate-90' : ''}`}
+          />
+        </button>
+
+        {showContactsManager && contactsExpandedBlock}
       </div>
 
-      {/* Safety Score Card matching Screen 9 */}
+      {/* Safety Score Card */}
       <div className="bg-surface rounded-3xl p-5 border border-purple-500/25 shadow-xl relative overflow-hidden flex items-center justify-between">
         <div className="text-right">
           <span className="text-xs text-muted font-medium block">امتیاز امنیت</span>
@@ -153,25 +269,11 @@ export const ProfileAndContactsScreen: React.FC = () => {
         </div>
       </div>
 
-      {/* Settings Menu Rows matching Screen 9 */}
+      {/* Settings Menu Rows */}
       <div className="space-y-2">
-        {/* 1. اطلاعات شخصی */}
         <button
-          onClick={() => setPersonalInfoModalOpen(true)}
-          className="w-full p-4 rounded-2xl bg-surface hover:bg-surface-2 border border-border flex items-center justify-between transition-colors text-right"
-        >
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-purple-600/20 text-purple-400 flex items-center justify-center">
-              <AppIcon icon={User} size="md" />
-            </div>
-            <span className="text-xs font-bold text-foreground">اطلاعات شخصی</span>
-          </div>
-          <AppIcon icon={ChevronLeft} size="sm" className="text-muted" />
-        </button>
-
-        {/* 2. تنظیمات امنیتی */}
-        <button
-          onClick={() => showToast('تنظیمات امنیتی و سنسور لرزش گوشی بررسی شد', 'info')}
+          type="button"
+          onClick={() => setSecuritySettingsModalOpen(true)}
           className="w-full p-4 rounded-2xl bg-surface hover:bg-surface-2 border border-border flex items-center justify-between transition-colors text-right"
         >
           <div className="flex items-center gap-3">
@@ -182,86 +284,6 @@ export const ProfileAndContactsScreen: React.FC = () => {
           </div>
           <AppIcon icon={ChevronLeft} size="sm" className="text-muted" />
         </button>
-
-        {/* 3. مخاطبین اضطراری */}
-        <button
-          onClick={() => setShowContactsManager(!showContactsManager)}
-          className="w-full p-4 rounded-2xl bg-surface hover:bg-surface-2 border border-border flex items-center justify-between transition-colors text-right"
-        >
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-pink-600/20 text-pink-400 flex items-center justify-center">
-              <AppIcon icon={Users} size="md" />
-            </div>
-            <div>
-              <span className="text-xs font-bold text-foreground block">مخاطبین اضطراری</span>
-              <span className="text-[10px] text-purple-300 tabular-nums mt-0.5 block">{formatFaCount(trustedContacts.length)} مخاطب معتمد</span>
-            </div>
-          </div>
-          <AppIcon
-            icon={ChevronLeft}
-            size="sm"
-            className={`text-muted transition-transform ${showContactsManager ? '-rotate-90' : ''}`}
-          />
-        </button>
-
-        {/* Expanded Contacts List if tapped */}
-        {showContactsManager && (
-          <div className="p-3.5 rounded-2xl bg-elevated border border-purple-500/20 space-y-2.5 animate-in fade-in">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] text-muted font-bold">فهرست دریافت‌کنندگان پیامک اضطراری:</span>
-              <button
-                onClick={() => setShowAddContactModal(true)}
-                className="px-2.5 py-1 rounded-lg bg-purple-600 text-white text-[10px] font-bold flex items-center gap-1"
-              >
-                <Plus className="w-3 h-3" />
-                <span>افزودن</span>
-              </button>
-            </div>
-
-            {trustedContacts.map((c) => (
-              <div
-                key={c.id}
-                className="p-2.5 rounded-xl bg-surface border border-border flex flex-col gap-2 text-xs"
-              >
-                <div className="flex items-center justify-between">
-                  <div>
-                    <span className="text-foreground font-bold">{c.name} ({c.relationship})</span>
-                    <span className="text-muted tabular-nums text-[10px] block" dir="ltr">{formatFaPhone(c.phone)}</span>
-                    {c.baleChatId && isValidBaleChatId(c.baleChatId) ? (
-                      <span className="text-[10px] text-sky-400 mt-0.5 inline-block">بله فعال</span>
-                    ) : (
-                      <span className="text-[10px] text-amber-500/90 mt-0.5 inline-block">بدون شناسه بله</span>
-                    )}
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      onClick={() => toggleContactSOS(c.id)}
-                      className={`px-2 py-0.5 rounded text-[10px] ${
-                        c.receiveSOS ? 'bg-emerald-500/20 text-emerald-400' : 'bg-surface-2 text-muted'
-                      }`}
-                    >
-                      {c.receiveSOS ? 'دریافت SOS' : 'غیرفعال'}
-                    </button>
-                    <button onClick={() => deleteTrustedContact(c.id)} className="p-1 text-muted hover:text-red-400">
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-                {c.receiveSOS && (
-                  <button
-                    type="button"
-                    disabled={alertBusyId === c.id}
-                    onClick={() => handleAlertContact(c.id, c.name)}
-                    className="flex items-center justify-center gap-1 rounded-lg border border-amber-500/40 bg-amber-500/10 py-1.5 text-[10px] font-bold text-amber-400 disabled:opacity-50"
-                  >
-                    <Bell className="w-3 h-3" />
-                    {alertBusyId === c.id ? 'در حال ارسال...' : 'ارسال هشدار آزمایشی'}
-                  </button>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
 
         {/* 4. تاریخچه فعالیت‌ها */}
         <button
@@ -279,7 +301,8 @@ export const ProfileAndContactsScreen: React.FC = () => {
 
         {/* 5. پشتیبانی و راهنما */}
         <button
-          onClick={() => showToast('پشتیبانی ۲۴ ساعته: ۰۲۱۸۲۸۰۸۰۶۶', 'info')}
+          type="button"
+          onClick={() => setHelpSupportModalOpen(true)}
           className="w-full p-4 rounded-2xl bg-surface hover:bg-surface-2 border border-border flex items-center justify-between transition-colors text-right"
         >
           <div className="flex items-center gap-3">

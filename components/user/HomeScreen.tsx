@@ -11,7 +11,6 @@ import {
   ArrowLeft,
   AlertTriangle,
   Headphones,
-  ShieldCheck,
   BookOpen,
   Scale,
   Plus,
@@ -25,6 +24,7 @@ import { CarDangerCard } from './CarDangerCard';
 import { EmergencyQuickActions } from './EmergencyQuickActions';
 import { EmergencyContactsStrip } from './EmergencyContactsStrip';
 import { SafePlacesSection } from './SafePlacesSection';
+import { TrustedContactsHomeBanner } from './TrustedContactsHomeBanner';
 import { UserAvatar } from '@/components/common/UserAvatar';
 import { formatFaRating } from '@/lib/format/fa';
 
@@ -41,9 +41,9 @@ export const HomeScreen: React.FC = () => {
     setSelectedServiceCategory,
     setServiceDetailModalOpen,
     showToast,
-    setPersonalInfoModalOpen,
-    currentUser,
     authHydrated,
+    isAuthenticated,
+    trustedContacts,
   } = useApp();
 
   const [isAiDrawerOpen, setIsAiDrawerOpen] = useState(false);
@@ -67,51 +67,22 @@ export const HomeScreen: React.FC = () => {
     document.getElementById('safe-places')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
+  const showContactsBanner =
+    authHydrated && isAuthenticated && trustedContacts.length === 0;
+
   return (
     <div className="space-y-4 pb-28 md:pb-12 max-w-md mx-auto px-3.5 pt-2">
-      <div className="flex items-center justify-between py-2">
-        <div className="flex items-center gap-2">
-          <div className="w-9 h-9 rounded-2xl bg-gradient-to-tr from-purple-600 via-indigo-600 to-pink-500 flex items-center justify-center shadow-lg shadow-purple-900/40">
-            <ShieldCheck className="w-5 h-5 text-foreground" />
-          </div>
-          <div>
-            <div className="flex items-center gap-1.5">
-              <span className="text-lg font-black tracking-tight text-foreground">آیداد</span>
-              <span className="text-[10px] text-purple-400 font-mono">Aydad</span>
-            </div>
-            <span className="text-[10px] text-muted block -mt-0.5">امنیت در کنار شما</span>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => setPersonalInfoModalOpen(true)}
-            className="rounded-2xl border border-purple-500/30"
-            disabled={!authHydrated}
-          >
-            {authHydrated ? (
-              <UserAvatar
-                name={currentUser.name}
-                src={currentUser.avatar}
-                className="w-9 h-9 rounded-2xl"
-              />
-            ) : (
-              <div className="w-9 h-9 rounded-2xl bg-foreground/10 animate-pulse" aria-hidden />
-            )}
-          </button>
-        </div>
-      </div>
-
       <CitizenSOSHero />
+
+      <TrustedContactsHomeBanner visible={showContactsBanner} />
 
       <section id="emergency" className="scroll-mt-2 space-y-3.5 pt-1">
         <h2 className="text-xs font-bold text-red-400/90 px-1">اقدامات اضطراری — همه در این صفحه</h2>
 
+        <EmergencyContactsStrip trustedContactsCount={trustedContacts.length} />
         <EmergencySafetyToggles />
         <CarDangerCard />
         <EmergencyQuickActions />
-        <EmergencyContactsStrip />
         <SafePlacesSection />
       </section>
 

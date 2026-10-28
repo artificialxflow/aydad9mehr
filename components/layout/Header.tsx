@@ -110,6 +110,12 @@ export function Header() {
             title="اعلان‌ها"
           >
             <AppIcon icon={Bell} size="sm" />
+            {unreadCount > 0 && (
+              <span
+                className="absolute top-1.5 left-1.5 w-2 h-2 rounded-full bg-red-500 ring-2 ring-elevated"
+                aria-label={`${unreadCount} اعلان خوانده‌نشده`}
+              />
+            )}
           </button>
 
           <button
