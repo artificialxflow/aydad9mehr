@@ -19,7 +19,7 @@ Cursor (کد) → git push → Runflare deploy → prisma migrate deploy (یا d
 | Migration | ترجیحاً فولدر `prisma/migrations` در git + `migrate deploy` روی shell سرور |
 | QA | پرامپت Copilot انتهای هر **بخش** — اسکرین‌شات + `qa-reports/part-N-YYYY-MM-DD.md` (قالب: [qa-reports/TEMPLATE.md](qa-reports/TEMPLATE.md)) |
 
-**وضعیت کلی (خط پایه):** B0، B1، B3، B4 انجام شده؛ B2 باز (migration در git). **بخش ۱** — بک‌اند + UI بله/webhook/alert در repo ✅؛ Env Runflare + QA نهایی باز. **فاز UI** — U0–U4 در repo ✅ (قرارداد + hydration/موبایل/توکن؛ QA production در `updates/todo-v2/04-ui-contract/`). بخش ۲–۳ backend باز. مرجع QA: [updates/todo-v2/03/](updates/todo-v2/03/).
+**وضعیت کلی (خط پایه):** B0، B1، B3، B4 انجام شده؛ B2 باز (migration در git). **بخش ۱** — Env Runflare + QA نهایی باز. **بخش ۲** — API + wire ادمین/مشاوره/بلاگ در repo ✅؛ QA Copilot باز. **فاز UI** — U0–U4 در repo ✅.
 
 **قانون UI برای همه PRها:** [UI-CONTRACT.md](UI-CONTRACT.md) + `.cursor/rules/ui-contract.mdc`.
 
@@ -97,7 +97,7 @@ Cursor (کد) → git push → Runflare deploy → prisma migrate deploy (یا d
 - [x] صفحات [`/auth`](app/(auth)/auth/page.tsx), [`/auth/lawyer`](app/(auth)/auth/lawyer/page.tsx)
 - [x] کلاینت: `credentials: 'include'` روی verify/me؛ bootstrap `/api/auth/me` در [AuthBootstrap.tsx](components/providers/AuthBootstrap.tsx)
 - [x] رفرش صفحه: بدون بازنویسی کاربر دمو توسط `RouteSync` (فقط پس از `authHydrated` و فقط برای مهمان)
-- [x] اگر لاگین است و `/auth` باز شود → ریدایرکت به خانه نقش ([AuthSessionRedirect.tsx](components/providers/AuthSessionRedirect.tsx) + [AuthPageGuard.tsx](components/auth/AuthPageGuard.tsx))
+- [x] اگر لاگین است و `/auth` یا `/` (لندینگ) باز شود → ریدایرکت به خانه نقش ([AuthSessionRedirect.tsx](components/providers/AuthSessionRedirect.tsx) + [AuthPageGuard.tsx](components/auth/AuthPageGuard.tsx))
 
 ---
 
@@ -240,23 +240,23 @@ Base: https://aydad.ir — viewport 375px (Device Toolbar). مطابق UI-CONTRA
 
 ### چک‌لیست پیاده‌سازی
 
-- [ ] `GET /api/settings/public`, `PATCH /api/admin/settings`
-- [ ] `GET /api/consultants`, `GET/PATCH /api/consultant/me`, `status` (هم‌تراز apply موجود)
-- [ ] `GET/POST /api/consultation/requests` (+ `[id]` در صورت نیاز)
-- [ ] `lib/consultation/notifyConsultant.ts` ← aydadpre (SMS + بله به `User.baleUsername` وکیل پس از درخواست مشاوره)
-- [ ] `GET /api/blog`, `GET /api/blog/[slug]`; admin blog CRUD
-- [ ] `GET /api/admin/events`, `[id]`, `users`, `stats` (+ `analytics` اگر در UI هست)
-- [ ] `GET/POST /api/admin/consultants`, `applications`
-- [ ] Wire: [AdminDashboard](components/admin/AdminDashboard.tsx)، مشاوره شهروند، footer/about
-- [ ] `AppContext`: `siteSettings`, `specialists`, `blogPosts`, `users` (ادمین) از API
-- [ ] پاکسازی mock: `initialSiteSettings`, `initialSpecialists`, `initialBlogPosts`, لیست users ادمین
+- [x] `GET /api/settings/public`, `PATCH /api/admin/settings`
+- [x] `GET /api/consultants`, `GET/PATCH /api/consultant/me`, `status` (هم‌تراز apply موجود)
+- [x] `GET/POST /api/consultation/requests` (+ `[id]` در صورت نیاز)
+- [x] `lib/consultation/notifyConsultant.ts` ← aydadpre (SMS + بله به `User.baleUsername` وکیل پس از درخواست مشاوره)
+- [x] `GET /api/blog`, `GET /api/blog/[slug]`; admin blog CRUD
+- [x] `GET /api/admin/events`, `[id]`, `users`, `stats` (+ `analytics` اگر در UI هست)
+- [x] `GET/POST /api/admin/consultants`, `applications`
+- [x] Wire: [AdminDashboard](components/admin/AdminDashboard.tsx)، مشاوره شهروند، footer/about
+- [x] `AppContext`: `siteSettings`, `specialists`, `blogPosts`, `users` (ادمین) از API
+- [x] پاکسازی mock: `initialSiteSettings`, `initialSpecialists`, `initialBlogPosts`, لیست users ادمین
 
 ### الزامات UI ([UI-CONTRACT.md](UI-CONTRACT.md))
 
-- [ ] بدون mock در UI برای `isAuthenticated` (فقط پس از `authHydrated` / API)
-- [ ] اعداد و مبالغ نمایشی فارسی (`lib/format/fa.ts`)
-- [ ] موبایل 375px بدون overflow افقی document
-- [ ] بدون `animate-in` روی لیست/داشبورد اصلی جدید
+- [x] بدون mock در UI برای `isAuthenticated` (فقط پس از `authHydrated` / API)
+- [x] اعداد و مبالغ نمایشی فارسی (`lib/format/fa.ts`)
+- [x] موبایل 375px بدون overflow افقی document
+- [x] بدون `animate-in` روی لیست/داشبورد اصلی جدید
 
 ### چک‌لیست QA
 

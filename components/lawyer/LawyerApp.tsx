@@ -38,6 +38,7 @@ import {
 } from 'lucide-react';
 import { FreelanceProject, Proposal } from '@/types';
 import { UserAvatar } from '@/components/common/UserAvatar';
+import type { Specialist } from '@/types';
 
 export const LawyerApp: React.FC = () => {
   const lawyerActiveTab = useLawyerTab();
@@ -55,9 +56,34 @@ export const LawyerApp: React.FC = () => {
     specialists,
     updateLawyerProfile,
     showToast,
+    currentUser,
   } = useApp();
 
-  const currentLawyer = specialists[0]; // Sara Amiri
+  const profileFromList = specialists.find((s) => s.phone === currentUser.phone) ?? specialists[0];
+  const currentLawyer =
+    profileFromList ??
+    ({
+      id: currentUser.id,
+      name: currentUser.name || 'وکیل',
+      title: 'وکیل فریلنسر',
+      avatar: currentUser.avatar || '/images/default-avatar.svg',
+      phone: currentUser.phone,
+      email: '',
+      rating: 4.8,
+      reviewsCount: 0,
+      status: 'pending',
+      isVerified: false,
+      specialties: [],
+      barLicenseNumber: '—',
+      consultationFee: 350000,
+      hourlyRate: 750000,
+      experienceYears: 0,
+      bio: '',
+      location: 'تهران',
+      completedCasesCount: 0,
+      nationalId: '—',
+      registeredDate: '—',
+    } satisfies Specialist);
 
   // Bidding modal
   const [biddingProject, setBiddingProject] = useState<FreelanceProject | null>(null);

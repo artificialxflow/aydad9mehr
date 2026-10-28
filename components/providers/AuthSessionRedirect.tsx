@@ -3,10 +3,10 @@
 import { useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
-import { authPaths, isAuthPath, roleHomePath } from '@/lib/navigation';
+import { authPaths, isAuthPath, isMarketingPath, roleHomePath } from '@/lib/navigation';
 
 /**
- * If session cookie is valid, keep users off login screens (e.g. reopening /auth).
+ * Valid session: keep users off login screens and the marketing landing (/).
  */
 export function AuthSessionRedirect() {
   const pathname = usePathname();
@@ -15,6 +15,12 @@ export function AuthSessionRedirect() {
 
   useEffect(() => {
     if (!authHydrated || !isAuthenticated) return;
+
+    if (isMarketingPath(pathname)) {
+      router.replace(roleHomePath(currentUser.role));
+      return;
+    }
+
     if (!isAuthPath(pathname)) return;
 
     const isLawyerRegister = pathname === authPaths.lawyerRegister;

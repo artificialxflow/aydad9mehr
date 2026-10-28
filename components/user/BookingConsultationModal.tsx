@@ -5,6 +5,7 @@ import { useApp } from '@/context/AppContext';
 import { Specialist } from '@/types';
 import { UserAvatar } from '@/components/common/UserAvatar';
 import { formatFaNumber, toFaDigits } from '@/lib/format/fa';
+import { createConsultationRequest } from '@/lib/platform/client';
 import {
   Phone,
   Video,
@@ -19,7 +20,7 @@ import {
 } from 'lucide-react';
 
 export const BookingConsultationModal: React.FC = () => {
-  const { selectedLawyerForBooking, setSelectedLawyerForBooking, showToast } = useApp();
+  const { selectedLawyerForBooking, setSelectedLawyerForBooking, showToast, isAuthenticated } = useApp();
 
   const [consultType, setConsultType] = useState<'phone' | 'video' | 'chat'>('phone');
   const [selectedSlot, setSelectedSlot] = useState('امروز ساعت ۱۷:۰۰');
@@ -32,8 +33,21 @@ export const BookingConsultationModal: React.FC = () => {
 
   const handleConfirm = (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSuccess(true);
-    showToast(`جلسه مشاوره با ${lawyer.name} با موفقیت ثبت شد`, 'success');
+    if (!isAuthenticated) {
+      showToast('برای رزرو مشاوره ابتدا وارد شوید', 'danger');
+      return;
+    }
+    void createConsultationRequest({
+      consultantProfileId: lawyer.id,
+      subject: userNotes.trim() || `مشاوره ${consultType}`,
+      notes: `زمان: ${selectedSlot} — نوع: ${consultType}`,
+      fee: lawyer.consultationFee,
+    })
+      .then(() => {
+        setIsSuccess(true);
+        showToast(`درخواست مشاوره با ${lawyer.name} ثبت شد`, 'success');
+      })
+      .catch((err: Error) => showToast(err.message, 'danger'));
   };
 
   const handleClose = () => {

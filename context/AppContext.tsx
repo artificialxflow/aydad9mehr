@@ -25,15 +25,27 @@ import {
   fetchTrustedContactsApi,
   toggleTrustedContactSosApi,
 } from '@/lib/trusted-contacts/client';
+import { defaultSiteSettings } from '@/lib/settings/defaults';
+import {
+  createAdminBlogPost,
+  deleteAdminBlogPost,
+  fetchAdminBlogPosts,
+  fetchAdminConsultants,
+  fetchAdminEvents,
+  fetchAdminUsers,
+  fetchBlogPosts,
+  fetchConsultants,
+  fetchPublicSettings,
+  patchAdminConsultant,
+  patchAdminEvent,
+  patchAdminSettings,
+  patchAdminUser,
+} from '@/lib/platform/client';
 import {
   initialUsers,
   initialTrustedContacts,
-  initialSpecialists,
-  initialEmergencyEvents,
   initialProjects,
   initialProposals,
-  initialBlogPosts,
-  initialSiteSettings,
   initialConsultationSessions,
   initialWalletTransactions,
 } from '@/data/mockData';
@@ -220,14 +232,46 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [isShakeSensorActive, setIsShakeSensorActive] = useState<boolean>(false);
   const [safetyScore] = useState<number>(87);
   
-  const [events, setEvents] = useState<EmergencyEvent[]>(initialEmergencyEvents);
-  const [specialists, setSpecialists] = useState<Specialist[]>(initialSpecialists);
+  const [events, setEvents] = useState<EmergencyEvent[]>([]);
+  const [specialists, setSpecialists] = useState<Specialist[]>([]);
   const [trustedContacts, setTrustedContacts] = useState<TrustedContact[]>([]);
   const [projects, setProjects] = useState<FreelanceProject[]>(initialProjects);
   const [proposals, setProposals] = useState<Proposal[]>(initialProposals);
-  const [blogPosts, setBlogPosts] = useState<BlogPost[]>(initialBlogPosts);
-  const [siteSettings, setSiteSettings] = useState<SiteSettings>(initialSiteSettings);
+  const [blogPosts, setBlogPosts] = useState<BlogPost[]>([]);
+  const [siteSettings, setSiteSettings] = useState<SiteSettings>(defaultSiteSettings);
   
+  const refreshAdminPlatform = useCallback(() => {
+    void fetchAdminEvents()
+      .then(setEvents)
+      .catch(() => {});
+    void fetchAdminUsers()
+      .then(setUsers)
+      .catch(() => {});
+    void fetchAdminConsultants()
+      .then(setSpecialists)
+      .catch(() => {});
+    void fetchAdminBlogPosts()
+      .then(setBlogPosts)
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    void fetchPublicSettings()
+      .then(setSiteSettings)
+      .catch(() => {});
+    void fetchConsultants()
+      .then(setSpecialists)
+      .catch(() => {});
+    void fetchBlogPosts()
+      .then(setBlogPosts)
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (!authHydrated || !isAuthenticated || currentUser.role !== 'admin') return;
+    refreshAdminPlatform();
+  }, [authHydrated, isAuthenticated, currentUser.role, refreshAdminPlatform]);
+
   const [newProjectModalOpen, setNewProjectModalOpen] = useState(false);
   const [selectedLawyerForBooking, setSelectedLawyerForBooking] = useState<Specialist | null>(null);
 
@@ -333,6 +377,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const updateUserRole = (userId: string, role: UserRole) => {
+    if (isAuthenticated && currentUser.role === 'admin') {
+      void patchAdminUser(userId, role)
+        .then((u) => {
+          setUsers((prev) => prev.map((x) => (x.id === userId ? { ...x, ...u } : x)));
+          setCurrentUser((prev) => (prev.id === userId ? { ...prev, role: u.role } : prev));
+          const label = role === 'admin' ? 'مدیر' : role === 'lawyer' ? 'وکیل فریلنسر' : 'شهروند';
+          showToast(`نقش کاربر به «${label}» تغییر کرد`, 'success');
+        })
+        .catch((err: Error) => showToast(err.message, 'danger'));
+      return;
+    }
     setUsers((prev) => prev.map((u) => (u.id === userId ? { ...u, role } : u)));
     setCurrentUser((prev) => (prev.id === userId ? { ...prev, role } : prev));
     const label = role === 'admin' ? 'مدیر' : role === 'lawyer' ? 'وکیل فریلنسر' : 'شهروند';
@@ -507,6 +562,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const updateEventStatus = (id: string, status: EventStatus) => {
+    if (isAuthenticated && currentUser.role === 'admin') {
+      void patchAdminEvent(id, status)
+        .then((ev) => {
+          setEvents((prev) => prev.map((e) => (e.id === id ? ev : e)));
+          showToast(`وضعیت رویداد به‌روز شد`, 'info');
+        })
+        .catch((err: Error) => showToast(err.message, 'danger'));
+      return;
+    }
     setEvents((prev) =>
       prev.map((ev) => (ev.id === id ? { ...ev, status } : ev))
     );
@@ -514,6 +578,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const approveSpecialist = (id: string) => {
+    if (isAuthenticated && currentUser.role === 'admin') {
+      void patchAdminConsultant(id, 'approve')
+        .then((sp) => {
+          setSpecialists((prev) => prev.map((s) => (s.id === id ? sp : s)));
+          showToast('پروانه و مدارک متخصص تأیید و در سامانه فعال شد', 'success');
+        })
+        .catch((err: Error) => showToast(err.message, 'danger'));
+      return;
+    }
     setSpecialists((prev) =>
       prev.map((sp) => (sp.id === id ? { ...sp, status: 'active', isVerified: true } : sp))
     );
@@ -521,6 +594,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const rejectSpecialist = (id: string) => {
+    if (isAuthenticated && currentUser.role === 'admin') {
+      void patchAdminConsultant(id, 'reject')
+        .then((sp) => {
+          setSpecialists((prev) => prev.map((s) => (s.id === id ? sp : s)));
+          showToast('درخواست متخصص رد شد', 'danger');
+        })
+        .catch((err: Error) => showToast(err.message, 'danger'));
+      return;
+    }
     setSpecialists((prev) =>
       prev.map((sp) => (sp.id === id ? { ...sp, status: 'suspended', isVerified: false } : sp))
     );
@@ -642,6 +724,22 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const addBlogPost = (post: Omit<BlogPost, 'id' | 'views'>) => {
+    if (isAuthenticated && currentUser.role === 'admin') {
+      void createAdminBlogPost({
+        title: post.title,
+        summary: post.summary,
+        content: post.content,
+        category: post.category,
+        author: post.author,
+        published: post.published,
+      })
+        .then((created) => {
+          setBlogPosts((prev) => [created, ...prev]);
+          showToast('مقاله آموزشی جدید منتشر شد', 'success');
+        })
+        .catch((err: Error) => showToast(err.message, 'danger'));
+      return;
+    }
     const newB: BlogPost = {
       id: `b-${Date.now()}`,
       ...post,
@@ -659,11 +757,29 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const deleteBlogPost = (id: string) => {
+    if (isAuthenticated && currentUser.role === 'admin') {
+      void deleteAdminBlogPost(id)
+        .then(() => {
+          setBlogPosts((prev) => prev.filter((b) => b.id !== id));
+          showToast('مقاله حذف شد', 'info');
+        })
+        .catch((err: Error) => showToast(err.message, 'danger'));
+      return;
+    }
     setBlogPosts((prev) => prev.filter((b) => b.id !== id));
     showToast('مقاله حذف شد', 'info');
   };
 
   const updateSiteSettings = (newSettings: Partial<SiteSettings>) => {
+    if (isAuthenticated && currentUser.role === 'admin') {
+      void patchAdminSettings(newSettings)
+        .then((saved) => {
+          setSiteSettings(saved);
+          showToast('تنظیمات سامانه با موفقیت ذخیره شد', 'success');
+        })
+        .catch((err: Error) => showToast(err.message, 'danger'));
+      return;
+    }
     setSiteSettings((prev) => ({ ...prev, ...newSettings }));
     showToast('تنظیمات سامانه با موفقیت ذخیره شد', 'success');
   };
@@ -697,6 +813,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       .catch(() => {
         /* keep empty or prior */
       });
+    if (apiUser.role === 'admin') {
+      void fetchAdminEvents().then(setEvents).catch(() => {});
+      void fetchAdminUsers().then(setUsers).catch(() => {});
+      void fetchAdminConsultants().then(setSpecialists).catch(() => {});
+      void fetchAdminBlogPosts().then(setBlogPosts).catch(() => {});
+    }
   }, []);
 
   const applyGuestDemoState = useCallback(() => {

@@ -241,7 +241,7 @@ export const AdminDashboard: React.FC = () => {
                   </div>
                 </div>
                 <div className="mt-3 flex items-baseline gap-2">
-                  <span className="text-3xl font-black tabular-nums text-foreground">{formatFaCount(19)}</span>
+                  <span className="text-3xl font-black tabular-nums text-foreground">{formatFaCount(users.length)}</span>
                   <span className="text-xs text-emerald-400 font-medium">+۲ کاربر در ۷ روز اخیر</span>
                 </div>
               </div>

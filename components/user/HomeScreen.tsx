@@ -4,7 +4,6 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
 import {
-  Bell,
   MapPin,
   PhoneCall,
   Share2,
@@ -85,15 +84,6 @@ export const HomeScreen: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => showToast('شما هیچ اعلان خوانده‌نشده‌ای ندارید', 'info')}
-            className="relative w-9 h-9 rounded-2xl bg-surface hover:bg-foreground/10 border border-border flex items-center justify-center text-muted-2 transition-colors"
-          >
-            <Bell className="w-4 h-4" />
-            <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-red-500" />
-          </button>
-
           <button
             type="button"
             onClick={() => setPersonalInfoModalOpen(true)}
