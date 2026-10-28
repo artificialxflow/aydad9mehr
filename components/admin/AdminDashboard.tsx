@@ -388,16 +388,16 @@ export const AdminDashboard: React.FC = () => {
               <h3 className="text-base font-bold text-foreground mb-4">توزیع نوع رویدادهای اضطراری</h3>
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
                 {[
-                  { label: 'SOS اضطراری', count: 28, color: 'text-red-400' },
-                  { label: 'اشتراک موقعیت (LOCATION)', count: 21, color: 'text-purple-400' },
-                  { label: 'کمک به بانوان (HELP_WOMEN)', count: 8, color: 'text-pink-400' },
-                  { label: 'تصادف و سانحه (ACCIDENT)', count: 8, color: 'text-amber-400' },
-                  { label: 'ضبط مخفی صدا (AUDIO)', count: 5, color: 'text-blue-400' },
-                  { label: 'تکان شدید گوشی (SHAKE)', count: 5, color: 'text-indigo-400' },
-                  { label: 'تهدید و تعقیب (THREAT)', count: 4, color: 'text-rose-400' },
-                  { label: 'عکس و مدرک (IMAGE)', count: 4, color: 'text-cyan-400' },
-                  { label: 'سالمندان (HELP_ELDERLY)', count: 3, color: 'text-teal-400' },
-                  { label: 'دانش‌آموزان (HELP_STUDENTS)', count: 1, color: 'text-violet-400' },
+                  { label: 'هشدار SOS', count: 28, color: 'text-red-400' },
+                  { label: 'اشتراک موقعیت', count: 21, color: 'text-purple-400' },
+                  { label: 'کمک به بانوان', count: 8, color: 'text-pink-400' },
+                  { label: 'تصادف و سانحه', count: 8, color: 'text-amber-400' },
+                  { label: 'ضبط صدای محیط', count: 5, color: 'text-blue-400' },
+                  { label: 'تکان شدید گوشی', count: 5, color: 'text-indigo-400' },
+                  { label: 'تهدید و تعقیب', count: 4, color: 'text-rose-400' },
+                  { label: 'عکس و مدرک', count: 4, color: 'text-cyan-400' },
+                  { label: 'کمک به سالمندان', count: 3, color: 'text-teal-400' },
+                  { label: 'کمک به دانش‌آموزان', count: 1, color: 'text-violet-400' },
                 ].map((item, i) => (
                   <div key={i} className="p-4 rounded-2xl bg-background border border-border">
                     <span className={`text-2xl font-black tabular-nums ${item.color} block`}>

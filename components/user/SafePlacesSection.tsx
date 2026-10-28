@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Shield,
   Cross,
@@ -14,80 +14,76 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import { formatFaRating } from '@/lib/format/fa';
 import { AppIcon } from '@/components/ui/AppIcon';
+import { fetchSafePlaces, toggleSafePlaceFavoriteApi } from '@/lib/part3/client';
+import type { SafePlaceUi } from '@/lib/safe-places/mappers';
+import { useApp } from '@/context/AppContext';
 
-const safePlacesList: {
-  id: string;
-  name: string;
-  category: string;
-  distance: string;
-  rating: number;
-  phone: string;
-  icon: LucideIcon;
-  color: string;
-}[] = [
-  {
-    id: 'p-1',
-    name: 'ایستگاه پلیس ۱۰۳ ونک',
-    category: 'کلانتری و پلیس',
-    distance: '۱.۲ کیلومتر',
-    rating: 4.9,
-    phone: '110',
-    icon: Shield,
-    color: 'bg-blue-600/20 text-blue-400',
-  },
-  {
-    id: 'p-2',
-    name: 'داروخانه شبانه‌روزی میرداماد',
-    category: 'داروخانه شبانه‌روزی',
-    distance: '۱.۵ کیلومتر',
-    rating: 4.8,
-    phone: '02122223344',
-    icon: Cross,
-    color: 'bg-emerald-600/20 text-emerald-400',
-  },
-  {
-    id: 'p-3',
-    name: 'مرکز بهداشت و درمان مطهری',
-    category: 'بیمارستان و اورژانس',
-    distance: '۲.۳ کیلومتر',
-    rating: 4.7,
-    phone: '115',
-    icon: Building2,
-    color: 'bg-purple-600/20 text-purple-400',
-  },
-  {
-    id: 'p-4',
-    name: 'مجموعه امن و خانه حمایت بانوان',
-    category: 'اورژانس اجتماعی بهزیستی',
-    distance: '۲.۸ کیلومتر',
-    rating: 4.9,
-    phone: '123',
-    icon: HeartHandshake,
-    color: 'bg-pink-600/20 text-pink-400',
-  },
-];
+function iconForCategory(category: string): { icon: LucideIcon; color: string } {
+  if (category.includes('پلیس') || category.includes('کلانتری')) {
+    return { icon: Shield, color: 'bg-blue-600/20 text-blue-400' };
+  }
+  if (category.includes('دارو')) {
+    return { icon: Cross, color: 'bg-emerald-600/20 text-emerald-400' };
+  }
+  if (category.includes('بیمار') || category.includes('اورژانس')) {
+    return { icon: Building2, color: 'bg-purple-600/20 text-purple-400' };
+  }
+  return { icon: HeartHandshake, color: 'bg-pink-600/20 text-pink-400' };
+}
 
 export const SafePlacesSection: React.FC = () => {
+  const { isAuthenticated, showToast } = useApp();
   const [expanded, setExpanded] = useState(true);
   const [selectedMapFilter, setSelectedMapFilter] = useState<'nearby' | 'all'>('nearby');
+  const [places, setPlaces] = useState<SafePlaceUi[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    void fetchSafePlaces()
+      .then(setPlaces)
+      .catch(() => setPlaces([]))
+      .finally(() => setLoading(false));
+  }, []);
+
+  const toggleFavorite = (place: SafePlaceUi) => {
+    if (!isAuthenticated) {
+      showToast('برای ذخیره علاقه‌مندی وارد حساب شوید', 'info');
+      return;
+    }
+    const next = !place.isFavorite;
+    void toggleSafePlaceFavoriteApi(place.id, next)
+      .then(() => {
+        setPlaces((prev) =>
+          prev.map((p) => (p.id === place.id ? { ...p, isFavorite: next } : p)),
+        );
+      })
+      .catch((err: Error) => showToast(err.message, 'danger'));
+  };
+
+  const visible =
+    selectedMapFilter === 'all' ? places : places.slice(0, 6);
 
   return (
-    <section id="safe-places" className="scroll-mt-4 space-y-3">
+    <section id="safe-places" className="scroll-mt-4 space-y-3 min-w-0">
       <button
         type="button"
         onClick={() => setExpanded((v) => !v)}
-        className="w-full flex items-center justify-between text-right"
+        className="w-full flex items-center justify-between text-right min-w-0"
       >
-        <div className="flex items-center gap-2">
-          <AppIcon icon={MapPin} size="sm" className="text-purple-400" />
-          <h3 className="text-sm font-bold text-foreground">مکان‌های امن نزدیک شما</h3>
+        <div className="flex items-center gap-2 min-w-0">
+          <AppIcon icon={MapPin} size="sm" className="text-purple-400 shrink-0" />
+          <h3 className="text-sm font-bold text-foreground truncate">مکان‌های امن نزدیک شما</h3>
         </div>
-        <AppIcon icon={ChevronDown} size="md" className={`text-muted transition-transform ${expanded ? 'rotate-180' : ''}`} />
+        <AppIcon
+          icon={ChevronDown}
+          size="md"
+          className={`text-muted transition-transform shrink-0 ${expanded ? 'rotate-180' : ''}`}
+        />
       </button>
 
       {expanded && (
-        <div className="space-y-3">
-          <div className="flex items-center justify-end gap-1.5 p-1 bg-surface rounded-xl border border-border text-xs w-fit mr-0 ml-auto">
+        <div className="space-y-3 min-w-0">
+          <div className="flex items-center justify-end gap-1.5 p-1 bg-surface rounded-xl border border-border text-xs w-fit mr-0 ml-auto max-w-full">
             <button
               type="button"
               onClick={() => setSelectedMapFilter('nearby')}
@@ -120,35 +116,60 @@ export const SafePlacesSection: React.FC = () => {
             </div>
           </div>
 
+          {loading && (
+            <p className="text-[11px] text-muted text-center py-2">در حال بارگذاری مکان‌ها...</p>
+          )}
+
+          {!loading && visible.length === 0 && (
+            <p className="text-[11px] text-amber-400/90 text-center py-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3">
+              هنوز مکانی در پایگاه داده نیست. روی سرور `npm run db:seed-safe-places` را اجرا کنید.
+            </p>
+          )}
+
           <div className="space-y-2">
-            {safePlacesList.map((place) => {
-              const Icon = place.icon;
+            {visible.map((place) => {
+              const { icon: PlaceIcon, color } = iconForCategory(place.category);
               return (
                 <div
                   key={place.id}
-                  className="p-3 rounded-2xl bg-surface border border-border flex items-center justify-between text-right"
+                  className="p-3 rounded-2xl bg-surface border border-border flex items-center justify-between text-right gap-2 min-w-0"
                 >
-                  <div className="flex items-center gap-3">
-                    <div className={`w-10 h-10 rounded-2xl flex items-center justify-center ${place.color}`}>
-                      <Icon className="w-5 h-5" />
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${color}`}>
+                      <AppIcon icon={PlaceIcon} size="md" />
                     </div>
-                    <div>
-                      <h5 className="text-xs font-bold text-foreground">{place.name}</h5>
-                      <span className="text-[10px] text-muted">{place.category}</span>
+                    <div className="min-w-0">
+                      <h5 className="text-xs font-bold text-foreground truncate">{place.name}</h5>
+                      <span className="text-[10px] text-muted block truncate">{place.category}</span>
                       <div className="flex items-center gap-2 mt-0.5 text-[10px] text-purple-400 tabular-nums">
-                        <span>{place.distance}</span>
                         <AppIcon icon={Star} size="xs" className="fill-amber-400 text-amber-400" />
                         <span>{formatFaRating(place.rating)}</span>
                       </div>
                     </div>
                   </div>
-                  <a
-                    href={`tel:${place.phone}`}
-                    className="p-2 rounded-xl bg-elevated border border-border text-purple-400"
-                    aria-label="تماس"
-                  >
-                    <AppIcon icon={PhoneCall} size="sm" />
-                  </a>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => toggleFavorite(place)}
+                      className={`p-2 rounded-xl border ${
+                        place.isFavorite
+                          ? 'border-amber-500/50 bg-amber-500/15 text-amber-400'
+                          : 'border-border bg-elevated text-muted'
+                      }`}
+                      aria-label="علاقه‌مندی"
+                    >
+                      <AppIcon icon={Star} size="sm" className={place.isFavorite ? 'fill-current' : ''} />
+                    </button>
+                    {place.phone && (
+                      <a
+                        href={`tel:${place.phone}`}
+                        className="p-2 rounded-xl bg-elevated border border-border text-purple-400"
+                        aria-label="تماس"
+                      >
+                        <AppIcon icon={PhoneCall} size="sm" />
+                      </a>
+                    )}
+                  </div>
                 </div>
               );
             })}

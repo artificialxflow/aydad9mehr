@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useApp } from '@/context/AppContext';
 import { formatFaPhone } from '@/lib/format/fa';
+import { BALE_BOT_WEB_URL } from '@/lib/constants/bale';
 import {
   BALE_FAQ_CHAT_ID_Q,
   BALE_FAQ_HOW_SEND_A,
@@ -24,7 +25,7 @@ export const HelpSupportModal: React.FC = () => {
     },
     {
       q: BALE_FAQ_CHAT_ID_Q,
-      a: baleFaqChatIdAnswer(),
+      a: baleFaqChatIdAnswer(BALE_BOT_WEB_URL),
     },
     {
       q: BALE_FAQ_HOW_SEND_Q,

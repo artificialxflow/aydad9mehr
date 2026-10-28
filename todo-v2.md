@@ -19,7 +19,7 @@ Cursor (کد) → git push → Runflare deploy → prisma migrate deploy (یا d
 | Migration | ترجیحاً فولدر `prisma/migrations` در git + `migrate deploy` روی shell سرور |
 | QA | پرامپت Copilot انتهای هر **بخش** — اسکرین‌شات + `qa-reports/part-N-YYYY-MM-DD.md` (قالب: [qa-reports/TEMPLATE.md](qa-reports/TEMPLATE.md)) |
 
-**وضعیت کلی (خط پایه):** B0، B1، B3، B4 انجام شده؛ B2 باز (migration در git). **بخش ۱** — Env Runflare + QA نهایی باز. **بخش ۲** — API + wire ادمین/مشاوره/بلاگ در repo ✅؛ QA Copilot باز. **فاز UI** — U0–U4 در repo ✅.
+**وضعیت کلی (خط پایه):** B0، B1، B3، B4 انجام شده؛ B2 باز (migration در git). **بخش ۱** — Env Runflare + QA نهایی باز. **بخش ۲** — API + wire ادمین/مشاوره/بلاگ در repo ✅؛ QA Copilot باز. **فاز UI** — U0–U4 در repo ✅. **بخش ۳** — API + wire اصلی در repo ✅؛ seed مکان امن + QA Copilot باز.
 
 **قانون UI برای همه PRها:** [UI-CONTRACT.md](UI-CONTRACT.md) + `.cursor/rules/ui-contract.mdc`.
 
@@ -193,7 +193,7 @@ Base: https://aydad.ir — viewport 375px (Device Toolbar). مطابق UI-CONTRA
 مرجع UX: [aydadpre/components/TrustedContactForm.tsx](aydadpre/components/TrustedContactForm.tsx), [how-it-works](aydadpre/app/how-it-works/page.tsx).
 
 - [x] [lib/trusted-contacts/client.ts](lib/trusted-contacts/client.ts): ارسال `baleUsername`؛ `baleChatId` در `apiContactToUi` / نوع `TrustedContact`
-- [x] [ProfileAndContactsScreen.tsx](components/user/ProfileAndContactsScreen.tsx): فیلد بله، لینک بازو، راهنما، هشدار آزمایشی per مخاطب
+- [x] [ProfileAndContactsScreen.tsx](components/user/ProfileAndContactsScreen.tsx): فیلد بله، ویرایش مخاطب، لینک بازو، راهنما، هشدار آزمایشی
 - [x] badge در لیست مخاطب: «بله فعال» / «بدون شناسه بله»
 - [x] [HelpSupportModal.tsx](components/user/HelpSupportModal.tsx): FAQ بله
 - [ ] (اختیاری) لندینگ یا لینک «چگونه کار می‌کند» با همان FAQ؛ یا مسیر `/how-it-works`
@@ -296,22 +296,25 @@ Base: https://aydad.ir — OTP دستی.
 
 ### چک‌لیست پیاده‌سازی
 
-- [ ] `/api/freelance/projects`, proposals, accept
-- [ ] `/api/lawyer/wallet` (+ درخواست تسویه MVP)
-- [ ] `GET /api/safe-places` + favorites
-- [ ] API `AppNotification` + `NotificationsDrawer`
-- [ ] `UserSecuritySettings` ↔ `SecuritySettingsModal`
-- [ ] `GEMINI_API_KEY` + `AIAssistantDrawer` (graceful اگر env خالی)
-- [ ] [middleware.ts](middleware.ts): محافظت `/citizen`, `/lawyer`, `/admin` — redirect `/auth`
-- [ ] حذف وابستگی عملیاتی به [data/mockData.ts](data/mockData.ts) در `AppContext` برای `isAuthenticated`
-- [ ] (اختیاری) mock فقط برای landing بدون لاگین
+- [x] `/api/freelance/projects`, `/api/freelance/proposals`, `POST …/proposals`, `POST …/accept`
+- [x] `/api/lawyer/wallet` (+ درخواست تسویه MVP)
+- [x] `GET /api/safe-places` + favorites (`/api/safe-places/favorites`)
+- [x] API `AppNotification` + `NotificationsDrawer` + `AppContext` (لاگین)
+- [x] `UserSecuritySettings` ↔ `SecuritySettingsModal` (`/api/user/security-settings`)
+- [x] `POST /api/ai/chat` + `AIAssistantDrawer` (graceful بدون `GEMINI_API_KEY`؛ اتصال کامل Gemini ⏳)
+- [x] [proxy.ts](proxy.ts): محافظت `/home`, `/profile`, `/safety`, `/cases`, `/services`, `/lawyer/*`, `/admin/*` → redirect `/auth?next=…`
+- [x] Wire `AppContext`: projects/proposals/wallet/notifications/security از API وقتی `isAuthenticated`
+- [x] [SafePlacesSection.tsx](components/user/SafePlacesSection.tsx) از API + favorite
+- [x] اسکریپت [scripts/seed-safe-places.ts](scripts/seed-safe-places.ts) (`npm run db:seed-safe-places`)
+- [ ] حذف کامل mock در `AppContext` (مهمان/demo هنوز از [data/mockData.ts](data/mockData.ts))
+- [ ] (اختیاری) mock فقط برای landing بدون لاگین — بازبینی نهایی
 
 ### الزامات UI ([UI-CONTRACT.md](UI-CONTRACT.md))
 
-- [ ] بدون mock در UI برای `isAuthenticated` (فقط پس از `authHydrated` / API)
-- [ ] اعداد و مبالغ نمایشی فارسی (`lib/format/fa.ts`)
-- [ ] موبایل 375px بدون overflow افقی document
-- [ ] بدون `animate-in` روی لیست/داشبورد اصلی جدید
+- [x] بدون mock در UI برای `isAuthenticated` (فقط پس از `authHydrated` / API) — فریلنس/اعلان/مکان امن
+- [x] اعداد و مبالغ نمایشی فارسی (`lib/format/fa.ts`)
+- [x] موبایل 375px بدون overflow افقی document
+- [ ] بدون `animate-in` روی لیست/داشبورد اصلی جدید — بازبینی `/lawyer/cases`
 
 ### چک‌لیست QA
 
@@ -335,6 +338,18 @@ Base: https://aydad.ir — OTP دستی.
 6) (اگر AI فعال است) یک سوال حقوقی کوتاه در دستیار. اسکرین‌شات.
 7) qa-reports/part-3-YYYY-MM-DD.md
 ```
+
+### تست با VS Code / Cursor (بعد از deploy)
+
+1. **Simple Browser:** `Ctrl+Shift+P` → `Simple Browser: Show` → `https://aydad.ir`
+2. **بدون لاگین:** باز کن `/admin` — باید به `/auth?next=/admin` برود (اسکرین‌شات).
+3. **ورود OTP** با `09126723365` (کد را خودتان وارد کنید).
+4. **مکان امن:** `/home` → بخش مکان‌های امن؛ اگر خالی است روی سرور یک‌بار `npm run db:seed-safe-places`. ستارهٔ علاقه‌مندی → Network `POST /api/safe-places/favorites`.
+5. **فریلنس:** `/cases` یا خدمات — ثبت پروژه «پروژه QA بخش۳» → `POST /api/freelance/projects`؛ اعلان در زنگ Header.
+6. **وکیل:** با حساب وکیل تأیید‌شده — `/lawyer/cases` پیشنهاد؛ `/lawyer/wallet` تسویه آزمایشی.
+7. **تنظیمات امنیتی:** `/profile` → ذخیره → `PATCH /api/user/security-settings`
+8. **دستیار:** `/home` → AI → یک سوال؛ بدون `GEMINI_API_KEY` پیام graceful.
+9. viewport **375px** — بدون scroll افقی document در `/home` و `/profile`.
 
 ---
 
@@ -385,7 +400,7 @@ User, UserSecuritySettings, ConsultantProfile, SiteSettings, OtpCode, TrustedCon
 
 ## پیوست D — نقشه API (مرجع aydadpre → هدف aydad9mehr)
 
-**پیاده‌شده در aydad9mehr:** `auth/*`, `consultants/apply`, emergency + trusted-contacts (بدون webhook/alert).
+**پیاده‌شده در aydad9mehr:** `auth/*`, `consultants/apply`, emergency + trusted-contacts + webhook/alert + بخش ۲ + **بخش ۳ (freelance, wallet, safe-places, notifications, security, proxy)**.
 
 | مسیر (aydadpre) | بخش |
 |-----------------|-----|
@@ -407,10 +422,13 @@ User, UserSecuritySettings, ConsultantProfile, SiteSettings, OtpCode, TrustedCon
 | `GET` `/api/admin/events`, `PATCH [id]` | ۲ |
 | `GET` `/api/admin/users`, `PATCH [id]` | ۲ |
 | `GET` `/api/admin/stats`, `analytics` | ۲ |
-| `freelance/projects`, proposals, accept | ۳ |
-| `lawyer/wallet` | ۳ |
-| `safe-places` + favorites | ۳ |
-| notifications API | ۳ |
+| `freelance/projects`, proposals, accept | ۳ ✅ |
+| `lawyer/wallet` | ۳ ✅ |
+| `safe-places` + favorites | ۳ ✅ |
+| notifications API | ۳ ✅ |
+| `user/security-settings` | ۳ ✅ |
+| `ai/chat` | ۳ ✅ (MVP) |
+| `proxy.ts` (auth redirect) | ۳ ✅ |
 
 ---
 
@@ -494,7 +512,8 @@ Base: https://aydad.ir — بعد از لاگین OTP (شماره را کارب�
 4. بررسی volume/path: `UPLOAD_ROOT` برای emergency media.
 5. Bale: `BALE_BOT_TOKEN`, `BALE_ENABLED`, `NEXT_PUBLIC_BALE_BOT_URL`؛ پس از deploy webhook → `/api/bale/webhook`.
 6. smoke: `https://aydad.ir/api/auth/me` (با کوکی), `https://aydad.ir/auth`, `https://aydad.ir/home`.
-7. پس از deploy UI: Incognito viewport **375px** + hard refresh؛ گزارش [فاز UI U4](#u4--qa-فاز-ui) در `updates/todo-v2/04-ui-contract-YYYY-MM-DD/`.
+7. (بخش ۳) `npm run db:seed-safe-places` روی shell سرور.
+8. پس از deploy UI: Incognito viewport **375px** + hard refresh؛ گزارش [فاز UI U4](#u4--qa-فاز-ui) در `updates/todo-v2/04-ui-contract-YYYY-MM-DD/`.
 
 ---
 
@@ -520,7 +539,7 @@ Base: https://aydad.ir — بعد از لاگین OTP (شماره را کارب�
 | [app/api/bale/webhook/route.ts](aydadpre/app/api/bale/webhook/route.ts) | ✅ |
 | [components/TrustedContactForm.tsx](aydadpre/components/TrustedContactForm.tsx) | ✅ (پروفایل شهروند) |
 | [app/how-it-works/page.tsx](aydadpre/app/how-it-works/page.tsx) | 🔶 FAQ در HelpSupport؛ صفحه جدا ⏳ |
-| [lib/consultation/notifyConsultant.ts](aydadpre/lib/consultation/notifyConsultant.ts) | ⏳ بخش ۲ |
+| [lib/consultation/notifyConsultant.ts](aydadpre/lib/consultation/notifyConsultant.ts) | ✅ بخش ۲ |
 
 ### QA دستی بله (production)
 

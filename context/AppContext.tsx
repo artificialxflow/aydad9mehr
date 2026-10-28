@@ -44,6 +44,19 @@ import {
   patchAdminUser,
 } from '@/lib/platform/client';
 import {
+  acceptProposalApi,
+  createFreelanceProjectApi,
+  createProposalApi,
+  fetchFreelanceProjects,
+  fetchFreelanceProposals,
+  fetchNotificationsApi,
+  fetchSecuritySettingsApi,
+  fetchWalletTransactions,
+  markNotificationsReadApi,
+  patchSecuritySettingsApi,
+  requestPayoutApi,
+} from '@/lib/part3/client';
+import {
   initialUsers,
   initialTrustedContacts,
   initialProjects,
@@ -188,6 +201,12 @@ interface AppContextType {
   setNotificationsDrawerOpen: (val: boolean) => void;
   notifications: AppNotification[];
   markNotificationsAsRead: () => void;
+  saveSecuritySettings: (patch: {
+    silentSos?: boolean;
+    autoRecordAudioOnSos?: boolean;
+    shakeSensorEnabled?: boolean;
+    pinLockEnabled?: boolean;
+  }) => void;
 
   viewDeviceFrame: boolean;
   setViewDeviceFrame: (val: boolean) => void;
@@ -293,8 +312,64 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [toasts, setToasts] = useState<ToastState[]>([]);
 
   const markNotificationsAsRead = () => {
+    if (isAuthenticated) {
+      void markNotificationsReadApi()
+        .then((list) => setNotifications(list))
+        .catch((err: Error) => showToast(err.message, 'danger'));
+      return;
+    }
     setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
   };
+
+  const saveSecuritySettings = (patch: {
+    silentSos?: boolean;
+    autoRecordAudioOnSos?: boolean;
+    shakeSensorEnabled?: boolean;
+    pinLockEnabled?: boolean;
+  }) => {
+    if (patch.silentSos !== undefined) setSilentSOS(patch.silentSos);
+    if (patch.autoRecordAudioOnSos !== undefined) setAutoRecordAudioOnSOS(patch.autoRecordAudioOnSos);
+    if (patch.shakeSensorEnabled !== undefined) setIsShakeSensorActive(patch.shakeSensorEnabled);
+
+    if (isAuthenticated) {
+      void patchSecuritySettingsApi(patch)
+        .then((s) => {
+          setSilentSOS(s.silentSos);
+          setAutoRecordAudioOnSOS(s.autoRecordAudioOnSos);
+          setIsShakeSensorActive(s.shakeSensorEnabled);
+          showToast('تنظیمات امنیتی ذخیره شد', 'success');
+        })
+        .catch((err: Error) => showToast(err.message, 'danger'));
+      return;
+    }
+    showToast('تنظیمات امنیتی ذخیره شد', 'success');
+  };
+
+  const loadAuthenticatedPlatformData = useCallback(() => {
+    void fetchFreelanceProjects()
+      .then((list) => {
+        if (list.length > 0) setProjects(list);
+      })
+      .catch(() => {});
+    void fetchFreelanceProposals()
+      .then(setProposals)
+      .catch(() => {});
+    void fetchWalletTransactions()
+      .then((tx) => {
+        if (tx.length > 0) setWalletTransactions(tx);
+      })
+      .catch(() => {});
+    void fetchNotificationsApi()
+      .then(setNotifications)
+      .catch(() => {});
+    void fetchSecuritySettingsApi()
+      .then((s) => {
+        setSilentSOS(s.silentSos);
+        setAutoRecordAudioOnSOS(s.autoRecordAudioOnSos);
+        setIsShakeSensorActive(s.shakeSensorEnabled);
+      })
+      .catch(() => {});
+  }, []);
 
   const completeConsultation = (id: string) => {
     setConsultations((prev) =>
@@ -304,6 +379,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const requestPayout = (amount: number, iban: string) => {
+    if (isAuthenticated && currentRole === 'lawyer') {
+      void requestPayoutApi(amount, iban)
+        .then((tx) => {
+          setWalletTransactions((prev) => [tx, ...prev]);
+          showToast(
+            `درخواست تسویه به مبلغ ${amount.toLocaleString('fa-IR')} تومان ثبت شد`,
+            'success',
+          );
+        })
+        .catch((err: Error) => showToast(err.message, 'danger'));
+      return;
+    }
     const newTx: WalletTransaction = {
       id: `tx-${Date.now()}`,
       amount,
@@ -680,6 +767,21 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const addProject = (proj: Omit<FreelanceProject, 'id' | 'createdAt' | 'proposalsCount'>) => {
+    if (isAuthenticated) {
+      void createFreelanceProjectApi({
+        title: proj.title,
+        description: proj.description,
+        category: proj.category,
+        budget: proj.budget,
+        urgency: proj.urgency,
+      })
+        .then((created) => {
+          setProjects((prev) => [created, ...prev]);
+          showToast('درخواست پرونده شما ثبت شد و وکلای متخصص پیشنهادهای خود را ارسال خواهند کرد', 'success');
+        })
+        .catch((err: Error) => showToast(err.message, 'danger'));
+      return;
+    }
     const newP: FreelanceProject = {
       id: `fp-${Date.now()}`,
       ...proj,
@@ -691,6 +793,24 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const addProposal = (prop: Omit<Proposal, 'id' | 'createdAt' | 'status'>) => {
+    if (isAuthenticated && currentRole === 'lawyer') {
+      void createProposalApi(prop.projectId, {
+        price: prop.price,
+        estimatedDays: prop.estimatedDays,
+        coverLetter: prop.coverLetter,
+      })
+        .then((created) => {
+          setProposals((prev) => [created, ...prev]);
+          setProjects((prev) =>
+            prev.map((p) =>
+              p.id === prop.projectId ? { ...p, proposalsCount: p.proposalsCount + 1 } : p,
+            ),
+          );
+          showToast('پیشنهاد همکاری شما با موفقیت برای موکل ارسال شد', 'success');
+        })
+        .catch((err: Error) => showToast(err.message, 'danger'));
+      return;
+    }
     const newProp: Proposal = {
       id: `prop-${Date.now()}`,
       ...prop,
@@ -706,6 +826,34 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const acceptProposal = (proposalId: string) => {
+    if (isAuthenticated) {
+      void acceptProposalApi(proposalId)
+        .then(({ proposal, project }) => {
+          if (proposal) {
+            setProposals((prev) =>
+              prev.map((item) =>
+                item.projectId === proposal.projectId
+                  ? {
+                      ...item,
+                      status:
+                        item.id === proposalId
+                          ? 'accepted'
+                          : item.status === 'pending'
+                            ? 'rejected'
+                            : item.status,
+                    }
+                  : item,
+              ),
+            );
+          }
+          if (project) {
+            setProjects((prev) => prev.map((p) => (p.id === project.id ? project : p)));
+          }
+          showToast('پیشنهاد پذیرفته شد و پرونده به جریان افتاد', 'success');
+        })
+        .catch((err: Error) => showToast(err.message, 'danger'));
+      return;
+    }
     const p = proposals.find((x) => x.id === proposalId);
     if (!p) return;
     setProposals((prev) =>
@@ -813,14 +961,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       void fetchAdminConsultants().then(setSpecialists).catch(() => {});
       void fetchAdminBlogPosts().then(setBlogPosts).catch(() => {});
     }
-    setNotifications([]);
-  }, []);
+    loadAuthenticatedPlatformData();
+  }, [loadAuthenticatedPlatformData]);
 
   const applyGuestDemoState = useCallback(() => {
     setIsAuthenticated(false);
     setCurrentUser(users.find((u) => u.role === 'citizen') || users[1]);
     setCurrentRole('citizen');
     setTrustedContacts(initialTrustedContacts);
+    setProjects(initialProjects);
+    setProposals(initialProposals);
+    setWalletTransactions(initialWalletTransactions);
     setNotifications([]);
   }, [users]);
 
@@ -829,6 +980,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setCurrentUser(users.find((u) => u.role === 'citizen') || users[1]);
     setCurrentRole('citizen');
     setTrustedContacts(initialTrustedContacts);
+    setProjects(initialProjects);
+    setProposals(initialProposals);
+    setWalletTransactions(initialWalletTransactions);
+    setNotifications([]);
   }, [users]);
 
   const handleRoleChange = (newRole: UserRole) => {
@@ -953,6 +1108,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setNotificationsDrawerOpen,
         notifications,
         markNotificationsAsRead,
+        saveSecuritySettings,
 
         viewDeviceFrame,
         setViewDeviceFrame,

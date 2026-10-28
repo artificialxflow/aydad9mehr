@@ -14,7 +14,7 @@ export const SecuritySettingsModal: React.FC = () => {
     setSilentSOS,
     autoRecordAudioOnSOS,
     setAutoRecordAudioOnSOS,
-    showToast,
+    saveSecuritySettings,
   } = useApp();
   const [pinLock, setPinLock] = useState(false);
   const [sensitivity, setSensitivity] = useState(3);
@@ -22,7 +22,12 @@ export const SecuritySettingsModal: React.FC = () => {
   if (!securitySettingsModalOpen) return null;
 
   const handleSave = () => {
-    showToast('تنظیمات امنیتی ذخیره شد', 'success');
+    saveSecuritySettings({
+      silentSos: silentSOS,
+      autoRecordAudioOnSos: autoRecordAudioOnSOS,
+      shakeSensorEnabled: isShakeSensorActive,
+      pinLockEnabled: pinLock,
+    });
     setSecuritySettingsModalOpen(false);
   };
 

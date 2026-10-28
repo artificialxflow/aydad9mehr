@@ -12,6 +12,7 @@
     "db:validate": "prisma validate",
     "db:studio": "prisma studio",
     "db:seed-settings": "tsx scripts/seed-site-settings.ts",
+    "db:seed-safe-places": "tsx scripts/seed-safe-places.ts",
     "db:promote-admin": "tsx scripts/promote-primary-admin.ts"
   },
   "dependencies": {

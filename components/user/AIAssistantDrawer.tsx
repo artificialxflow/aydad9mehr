@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { useApp } from '@/context/AppContext';
+import { postAiChatApi } from '@/lib/part3/client';
 import {
   Bot,
   Send,
@@ -18,7 +19,7 @@ interface Props {
 }
 
 export const AIAssistantDrawer: React.FC<Props> = ({ isOpen, onClose }) => {
-  const { showToast } = useApp();
+  const { showToast, isAuthenticated } = useApp();
 
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<Array<{ sender: 'user' | 'ai'; text: string; time: string }>>([
@@ -47,6 +48,17 @@ export const AIAssistantDrawer: React.FC<Props> = ({ isOpen, onClose }) => {
     setMessages((prev) => [...prev, { sender: 'user', text: q, time }]);
     setInput('');
     setIsLoading(true);
+
+    if (isAuthenticated) {
+      void postAiChatApi(q)
+        .then(({ reply, skipped }) => {
+          setMessages((prev) => [...prev, { sender: 'ai', text: reply, time }]);
+          if (skipped) showToast('دستیار AI روی سرور فعال نیست؛ پاسخ راهنما نمایش داده شد', 'info');
+        })
+        .catch((err: Error) => showToast(err.message, 'danger'))
+        .finally(() => setIsLoading(false));
+      return;
+    }
 
     setTimeout(() => {
       let reply = 'در چنین شرایطی، آرامش خود را حفظ نمایید. دکمه SOS آماده ارسال موقعیت زنده است و در صورت لزوم می‌توانید از بخش خدمات، با وکلای پایه یک مورد تأیید کانون ارتباط بگیرید.';
