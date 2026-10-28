@@ -139,6 +139,20 @@ export async function fetchAdminStats(): Promise<Record<string, number>> {
   return (await res.json()) as Record<string, number>;
 }
 
+export type AdminAnalytics = {
+  eventsLast30DaysTotal: number;
+  dailyTrend: { label: string; count: number }[];
+  hourlyDistribution: { hour: string; count: number }[];
+  peakHoursLabel: string | null;
+  byType: { label: string; count: number }[];
+};
+
+export async function fetchAdminAnalytics(): Promise<AdminAnalytics> {
+  const res = await fetch('/api/admin/analytics', { credentials: 'include' });
+  if (!res.ok) await parseError(res, 'خطا در آمار نمودارها');
+  return (await res.json()) as AdminAnalytics;
+}
+
 export async function fetchAdminConsultants(status?: string): Promise<Specialist[]> {
   const q = status ? `?status=${encodeURIComponent(status)}` : '';
   const res = await fetch(`/api/admin/consultants${q}`, { credentials: 'include' });

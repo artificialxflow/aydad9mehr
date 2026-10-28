@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { adminPaths } from '@/lib/navigation';
 import { useAdminTab } from '@/hooks/useRouteTabs';
@@ -48,6 +48,29 @@ import {
   Layers,
   Check,
 } from 'lucide-react';
+import {
+  fetchAdminAnalytics,
+  fetchAdminStats,
+  type AdminAnalytics,
+} from '@/lib/platform/client';
+
+const TYPE_COUNT_COLORS = [
+  'text-red-400',
+  'text-purple-400',
+  'text-pink-400',
+  'text-amber-400',
+  'text-blue-400',
+  'text-indigo-400',
+  'text-rose-400',
+  'text-cyan-400',
+  'text-teal-400',
+  'text-violet-400',
+];
+
+function barHeightPercent(count: number, max: number): string {
+  if (max <= 0 || count <= 0) return '8%';
+  return `${Math.max(10, Math.round((count / max) * 100))}%`;
+}
 
 export const AdminDashboard: React.FC = () => {
   const adminActiveTab = useAdminTab();
@@ -67,7 +90,12 @@ export const AdminDashboard: React.FC = () => {
     siteSettings,
     updateSiteSettings,
     showToast,
+    currentUser,
   } = useApp();
+
+  const [adminStats, setAdminStats] = useState<Record<string, number> | null>(null);
+  const [analytics, setAnalytics] = useState<AdminAnalytics | null>(null);
+  const [dashboardLoading, setDashboardLoading] = useState(false);
 
   // Event modal state
   const [selectedEventForDetail, setSelectedEventForDetail] = useState<EmergencyEvent | null>(null);
@@ -123,6 +151,44 @@ export const AdminDashboard: React.FC = () => {
   // Event statistics
   const activeEventsCount = events.filter((e) => e.status === 'ACTIVE').length;
   const pendingSpecialistsCount = specialists.filter((s) => s.status === 'pending').length;
+
+  useEffect(() => {
+    if (adminActiveTab !== 'dashboard') return;
+    setDashboardLoading(true);
+    void Promise.all([
+      fetchAdminStats()
+        .then(setAdminStats)
+        .catch((err: Error) => showToast(err.message, 'danger')),
+      fetchAdminAnalytics()
+        .then(setAnalytics)
+        .catch((err: Error) => showToast(err.message, 'danger')),
+    ]).finally(() => setDashboardLoading(false));
+  }, [adminActiveTab, showToast]);
+
+  const usersTotal = adminStats?.usersTotal ?? users.length;
+  const usersLast7Days = adminStats?.usersLast7Days ?? 0;
+  const eventsTotal = adminStats?.eventsTotal ?? events.length;
+  const eventsActiveDisplay = adminStats?.eventsActive ?? activeEventsCount;
+  const specialistsActiveCount =
+    adminStats?.specialistsActive ?? specialists.filter((s) => s.status === 'active').length;
+  const specialistsPendingCount = adminStats?.specialistsPending ?? pendingSpecialistsCount;
+  const freelanceEscrowTotal = adminStats?.freelanceEscrowTotal ?? 0;
+
+  const dailyBars = useMemo(() => {
+    const trend = analytics?.dailyTrend ?? [];
+    return trend.length > 12 ? trend.slice(-12) : trend;
+  }, [analytics?.dailyTrend]);
+
+  const dailyMax = useMemo(
+    () => Math.max(1, ...dailyBars.map((b) => b.count)),
+    [dailyBars],
+  );
+  const hourlyBars = analytics?.hourlyDistribution ?? [];
+  const hourlyMax = useMemo(
+    () => Math.max(1, ...hourlyBars.map((b) => b.count)),
+    [hourlyBars],
+  );
+  const typeBreakdown = analytics?.byType ?? [];
 
   return (
     <div className="min-h-screen bg-background text-foreground min-w-0 overflow-x-clip">
@@ -228,7 +294,8 @@ export const AdminDashboard: React.FC = () => {
           </div>
 
           <div className="text-left text-xs text-muted tabular-nums hidden md:block whitespace-nowrap shrink-0">
-            مدیر سیستم: {users[0]?.phone ? formatFaPhone(users[0].phone) : ''}
+            مدیر سیستم:{' '}
+            {currentUser.phone ? formatFaPhone(currentUser.phone) : '—'}
           </div>
         </div>
       </div>
@@ -249,9 +316,15 @@ export const AdminDashboard: React.FC = () => {
                     <Users className="w-5 h-5" />
                   </div>
                 </div>
-                <div className="mt-3 flex items-baseline gap-2">
-                  <span className="text-3xl font-black tabular-nums text-foreground">{formatFaCount(users.length)}</span>
-                  <span className="text-xs text-emerald-400 font-medium">+۲ کاربر در ۷ روز اخیر</span>
+                <div className="mt-3 flex items-baseline gap-2 flex-wrap">
+                  <span className="text-3xl font-black tabular-nums text-foreground">
+                    {formatFaCount(usersTotal)}
+                  </span>
+                  <span className="text-xs text-emerald-400 font-medium">
+                    {usersLast7Days > 0
+                      ? `+${formatFaCount(usersLast7Days)} کاربر در ۷ روز اخیر`
+                      : 'بدون کاربر جدید در ۷ روز اخیر'}
+                  </span>
                 </div>
               </div>
 
@@ -263,9 +336,13 @@ export const AdminDashboard: React.FC = () => {
                     <AlertTriangle className="w-5 h-5" />
                   </div>
                 </div>
-                <div className="mt-3 flex items-baseline gap-2">
-                  <span className="text-3xl font-black tabular-nums text-red-400">{formatFaCount(events.length)}</span>
-                  <span className="text-xs text-muted font-medium">{formatFaCount(activeEventsCount)} رویداد فعال هم‌اکنون</span>
+                <div className="mt-3 flex items-baseline gap-2 flex-wrap">
+                  <span className="text-3xl font-black tabular-nums text-red-400">
+                    {formatFaCount(eventsTotal)}
+                  </span>
+                  <span className="text-xs text-muted font-medium">
+                    {formatFaCount(eventsActiveDisplay)} رویداد فعال هم‌اکنون
+                  </span>
                 </div>
               </div>
 
@@ -277,11 +354,13 @@ export const AdminDashboard: React.FC = () => {
                     <Scale className="w-5 h-5" />
                   </div>
                 </div>
-                <div className="mt-3 flex items-baseline gap-2">
+                <div className="mt-3 flex items-baseline gap-2 flex-wrap">
                   <span className="text-3xl font-black tabular-nums text-purple-400">
-                    {formatFaCount(specialists.filter((s) => s.status === 'active').length)}
+                    {formatFaCount(specialistsActiveCount)}
                   </span>
-                  <span className="text-xs text-amber-400 font-medium">{formatFaCount(pendingSpecialistsCount)} در انتظار بررسی</span>
+                  <span className="text-xs text-amber-400 font-medium">
+                    {formatFaCount(specialistsPendingCount)} در انتظار بررسی
+                  </span>
                 </div>
               </div>
 
@@ -293,11 +372,11 @@ export const AdminDashboard: React.FC = () => {
                     <Briefcase className="w-5 h-5" />
                   </div>
                 </div>
-                <div className="mt-3 flex items-baseline gap-2">
+                <div className="mt-3 flex items-baseline gap-2 flex-wrap">
                   <span className="text-2xl font-black tabular-nums text-emerald-400">
-                    {formatFaNumber(7250000)}
+                    {formatFaNumber(freelanceEscrowTotal)}
                   </span>
-                  <span className="text-xs text-muted font-medium">تومان امانی</span>
+                  <span className="text-xs text-muted font-medium">تومان (پروژه‌های باز)</span>
                 </div>
               </div>
             </div>
@@ -311,28 +390,27 @@ export const AdminDashboard: React.FC = () => {
                     <TrendingUp className="w-4 h-4 text-purple-400" />
                     <span>روند رویدادهای اضطراری (۳۰ روز گذشته)</span>
                   </h3>
-                  <span className="text-xs text-muted">مجموع: {formatFaCount(events.length)} رویداد</span>
+                  <span className="text-xs text-muted">
+                    مجموع ۳۰ روز:{' '}
+                    {formatFaCount(analytics?.eventsLast30DaysTotal ?? 0)} رویداد
+                  </span>
                 </div>
 
-                {/* Simulated SVG Bar Chart */}
-                <div className="h-56 flex items-end justify-between gap-2 pt-6 pb-2 px-2 border-b border-border">
-                  {[
-                    { label: '۸ شهریور', count: 3, height: '20%' },
-                    { label: '۹ شهریور', count: 4, height: '25%' },
-                    { label: '۱۱ شهریور', count: 2, height: '15%' },
-                    { label: '۱۲ شهریور', count: 12, height: '45%' },
-                    { label: '۱۳ شهریور', count: 5, height: '28%' },
-                    { label: '۱۹ شهریور', count: 4, height: '22%' },
-                    { label: '۲۵ شهریور', count: 18, height: '55%' },
-                    { label: '۲ مهر', count: 34, height: '95%' },
-                    { label: '۳ مهر', count: 6, height: '30%' },
-                  ].map((bar, i) => (
-                    <div key={i} className="flex-1 flex flex-col items-center gap-1.5 group cursor-pointer">
+                {dashboardLoading && (
+                  <p className="text-xs text-muted py-8 text-center">در حال بارگذاری نمودار…</p>
+                )}
+                {!dashboardLoading && dailyBars.length === 0 && (
+                  <p className="text-xs text-muted py-8 text-center">رویدادی در ۳۰ روز گذشته ثبت نشده است.</p>
+                )}
+                {!dashboardLoading && dailyBars.length > 0 && (
+                <div className="h-56 flex items-end justify-between gap-1 sm:gap-2 pt-6 pb-2 px-2 border-b border-border overflow-x-auto overscroll-x-contain">
+                  {dailyBars.map((bar) => (
+                    <div key={bar.label} className="flex-1 min-w-[28px] flex flex-col items-center gap-1.5 group cursor-default">
                       <span className="text-[10px] tabular-nums text-purple-300 opacity-0 group-hover:opacity-100 transition-opacity">
                         {formatFaCount(bar.count)}
                       </span>
                       <div
-                        style={{ height: bar.height }}
+                        style={{ height: barHeightPercent(bar.count, dailyMax) }}
                         className="w-full bg-gradient-to-t from-purple-700 to-indigo-500 rounded-t-xl group-hover:from-purple-600 group-hover:to-pink-500 transition-all shadow-md"
                       />
                       <span className="text-[9px] text-muted truncate max-w-[45px] text-center mt-1">
@@ -341,72 +419,71 @@ export const AdminDashboard: React.FC = () => {
                     </div>
                   ))}
                 </div>
+                )}
               </div>
 
               {/* Chart 2: Hourly distribution */}
               <div className="bg-surface-2 rounded-3xl p-6 border border-border shadow-lg text-right">
-                <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center justify-between mb-4 gap-2 flex-wrap">
                   <h3 className="text-base font-bold text-foreground flex items-center gap-2">
                     <Clock className="w-4 h-4 text-blue-400" />
                     <span>توزیع زمانی رویدادها بر اساس ساعت روز</span>
                   </h3>
-                  <span className="text-xs text-red-400 font-medium">اوج حوادث: ۱۳:۰۰ تا ۱۷:۰۰</span>
+                  {analytics?.peakHoursLabel ? (
+                    <span className="text-xs text-red-400 font-medium">{analytics.peakHoursLabel}</span>
+                  ) : (
+                    <span className="text-xs text-muted font-medium">۳۰ روز گذشته</span>
+                  )}
                 </div>
 
-                {/* Simulated Hourly Chart */}
+                {dashboardLoading && (
+                  <p className="text-xs text-muted py-8 text-center">در حال بارگذاری…</p>
+                )}
+                {!dashboardLoading && hourlyBars.every((b) => b.count === 0) && (
+                  <p className="text-xs text-muted py-8 text-center">دادهٔ ساعتی موجود نیست.</p>
+                )}
+                {!dashboardLoading && hourlyBars.some((b) => b.count > 0) && (
                 <div className="h-56 flex items-end justify-between gap-1.5 pt-6 pb-2 px-2 border-b border-border">
-                  {[
-                    { hour: '06:00', count: 5, height: '22%' },
-                    { hour: '07:00', count: 6, height: '25%' },
-                    { hour: '08:00', count: 8, height: '32%' },
-                    { hour: '12:00', count: 3, height: '18%' },
-                    { hour: '13:00', count: 22, height: '68%' },
-                    { hour: '14:00', count: 32, height: '92%' },
-                    { hour: '15:00', count: 12, height: '42%' },
-                    { hour: '16:00', count: 4, height: '20%' },
-                    { hour: '17:00', count: 11, height: '38%' },
-                    { hour: '21:00', count: 5, height: '22%' },
-                    { hour: '22:00', count: 4, height: '20%' },
-                  ].map((bar, i) => (
-                    <div key={i} className="flex-1 flex flex-col items-center gap-1 group cursor-pointer">
+                  {hourlyBars.map((bar) => (
+                    <div key={bar.hour} className="flex-1 flex flex-col items-center gap-1 group cursor-default">
                       <span className="text-[10px] tabular-nums text-blue-300 opacity-0 group-hover:opacity-100 transition-opacity">
                         {formatFaCount(bar.count)}
                       </span>
                       <div
-                        style={{ height: bar.height }}
+                        style={{ height: barHeightPercent(bar.count, hourlyMax) }}
                         className="w-full bg-gradient-to-t from-blue-700 to-cyan-500 rounded-t-xl group-hover:from-blue-600 group-hover:to-cyan-400 transition-all shadow-md"
                       />
                       <span className="text-[9px] text-muted tabular-nums mt-1">{toFaDigits(bar.hour)}</span>
                     </div>
                   ))}
                 </div>
+                )}
               </div>
             </div>
 
-            {/* Event Type Breakdown Badges (from original screenshot 1) */}
+            {/* Event Type Breakdown */}
             <div className="bg-surface-2 rounded-3xl p-6 border border-border shadow-lg text-right">
-              <h3 className="text-base font-bold text-foreground mb-4">توزیع نوع رویدادهای اضطراری</h3>
+              <h3 className="text-base font-bold text-foreground mb-4">توزیع نوع رویدادهای اضطراری (۳۰ روز)</h3>
+              {dashboardLoading && (
+                <p className="text-xs text-muted py-6 text-center">در حال بارگذاری…</p>
+              )}
+              {!dashboardLoading && typeBreakdown.length === 0 && (
+                <p className="text-xs text-muted py-6 text-center">رویدادی برای دسته‌بندی وجود ندارد.</p>
+              )}
+              {!dashboardLoading && typeBreakdown.length > 0 && (
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
-                {[
-                  { label: 'هشدار SOS', count: 28, color: 'text-red-400' },
-                  { label: 'اشتراک موقعیت', count: 21, color: 'text-purple-400' },
-                  { label: 'کمک به بانوان', count: 8, color: 'text-pink-400' },
-                  { label: 'تصادف و سانحه', count: 8, color: 'text-amber-400' },
-                  { label: 'ضبط صدای محیط', count: 5, color: 'text-blue-400' },
-                  { label: 'تکان شدید گوشی', count: 5, color: 'text-indigo-400' },
-                  { label: 'تهدید و تعقیب', count: 4, color: 'text-rose-400' },
-                  { label: 'عکس و مدرک', count: 4, color: 'text-cyan-400' },
-                  { label: 'کمک به سالمندان', count: 3, color: 'text-teal-400' },
-                  { label: 'کمک به دانش‌آموزان', count: 1, color: 'text-violet-400' },
-                ].map((item, i) => (
-                  <div key={i} className="p-4 rounded-2xl bg-background border border-border">
-                    <span className={`text-2xl font-black tabular-nums ${item.color} block`}>
+                {typeBreakdown.map((item, i) => (
+                  <div key={item.label} className="p-4 rounded-2xl bg-background border border-border">
+                    <span
+                      className={`text-2xl font-black tabular-nums ${TYPE_COUNT_COLORS[i % TYPE_COUNT_COLORS.length]} block`}
+                    >
                       {formatFaCount(item.count)}
                     </span>
                     <span className="text-[11px] text-muted-2 mt-1 block font-medium">{item.label}</span>
                   </div>
                 ))}
               </div>
+              )}
             </div>
           </div>
         )}
@@ -1075,19 +1152,18 @@ export const AdminDashboard: React.FC = () => {
                       <Volume2 className="w-4 h-4 text-purple-400" />
                       <span>صوت ضبط شده محیط:</span>
                     </span>
-                    <span className="text-xs tabular-nums text-muted">{toFaDigits(selectedEventForDetail.audioDuration || '01:12')}</span>
+                    {selectedEventForDetail.audioDuration ? (
+                      <span className="text-xs tabular-nums text-muted">
+                        {toFaDigits(selectedEventForDetail.audioDuration)}
+                      </span>
+                    ) : null}
                   </div>
-
-                  {/* Audio wave bar simulation */}
-                  <div className="flex items-center gap-1 h-8 bg-slate-900 rounded-xl px-3">
-                    {[12, 24, 18, 28, 14, 20, 32, 16, 26, 30, 22, 14, 28, 18, 10, 24].map((h, i) => (
-                      <div
-                        key={i}
-                        style={{ height: `${h}px` }}
-                        className="flex-1 bg-purple-500 rounded-full"
-                      />
-                    ))}
-                  </div>
+                  <audio
+                    controls
+                    preload="metadata"
+                    src={selectedEventForDetail.audioUrl}
+                    className="w-full rounded-xl"
+                  />
                 </div>
               )}
 
