@@ -36,5 +36,6 @@ export function consultantToSpecialist(
       ? profile.submittedAt.toLocaleDateString('fa-IR')
       : profile.createdAt.toLocaleDateString('fa-IR'),
     documentName: profile.documentName ?? undefined,
+    licenseDocumentUrl: profile.licenseDocumentUrl ?? undefined,
   };
 }

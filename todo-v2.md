@@ -19,7 +19,7 @@ Cursor (کد) → git push → Runflare deploy → prisma migrate deploy (یا d
 | Migration | ترجیحاً فولدر `prisma/migrations` در git + `migrate deploy` روی shell سرور |
 | QA | پرامپت Copilot انتهای هر **بخش** — اسکرین‌شات + `qa-reports/part-N-YYYY-MM-DD.md` (قالب: [qa-reports/TEMPLATE.md](qa-reports/TEMPLATE.md)) |
 
-**وضعیت کلی (خط پایه):** B0، B1، B3، B4 انجام شده؛ **B2** migration در git (`20261028120000_aydad9mehr_additive`) — `migrate deploy` روی سرور. **بخش ۱–۳** پیاده‌سازی repo ✅ (mock حذف، آپلود واقعی، Gemini، `/how-it-works`); Env Runflare + QA Copilot باز.
+**وضعیت کلی (خط پایه):** B0، B1، B3، B4 انجام شده؛ **B2** migration در git (`20261028120000_aydad9mehr_additive`) — `migrate deploy` روی سرور. **بخش ۱–۳** پیاده‌سازی repo ✅ (mock حذف، آپلود واقعی، Gemini، `/how-it-works`); Env Runflare + QA Copilot باز. **بخش ۰ (`updates/01`):** UX0–UX4 در repo ✅؛ UX5 + آپلود پروانه باز.
 
 **قانون UI برای همه PRها:** [UI-CONTRACT.md](UI-CONTRACT.md) + `.cursor/rules/ui-contract.mdc`.
 
@@ -32,6 +32,7 @@ Cursor (کد) → git push → Runflare deploy → prisma migrate deploy (یا d
 | پیش‌نیاز | B2 در repo + seed تنظیمات + promote ادمین | ۱ | ۱ |
 | **بخش ۱** | Emergency، Bale، مخاطبین، wire شهروند | ۳–۴ | ۱–۲ |
 | **فاز UI** | قرارداد، hydration، موبایل، توکن آیکون ([UI-CONTRACT.md](UI-CONTRACT.md)) | ۲–۳ | ۱ |
+| **بخش ۰** | بازخورد QA UI (`updates/01`) — کپی، ترتیب، بنر | ۱ | ۱ |
 | **بخش ۲** | تنظیمات، مشاوران، مشاوره، بلاگ، ادمین | ۴–۵ | ۲–۳ |
 | **بخش ۳** | فریلنس، کیف پول، مکان امن، اعلان، AI، middleware | ۳–۴ | ۲ |
 | **جمع** | | **~۱۳–۱۷** | **~۷–۹** |
@@ -165,6 +166,61 @@ Base: https://aydad.ir — viewport 375px (Device Toolbar). مطابق UI-CONTRA
 ```
 
 قالب پوشه: [updates/todo-v2/04-ui-contract/README.md](updates/todo-v2/04-ui-contract/README.md)
+
+---
+
+# بخش ۰ — بازخورد QA UI (`updates/01`)
+
+منبع: [updates/01/](updates/01/) (متن + اسکرین‌شات).  
+**دامنهٔ کپی:** برچسب‌های قابل‌مشاهدهٔ کاربر (شهروند / وکیل / لندینگ / هدر / ادمین نمایشی) — بدون تغییر مسیر URL یا نام تب فنی (`freelance`).  
+**مدرک پروانه:** UX بدون لینک جعلی در همین بخش؛ آپلود واقعی فایل = فاز بعدی (اختیاری).
+
+### UX0 — مدارک پیوست ادمین (`01/01`)
+
+- [x] بدون `licenseDocumentUrl`: نمایش «مدرکی آپلود نشده» (نه لینک جعلی)
+- [x] با URL: لینک واقعی + `documentName`
+- [x] فیلد `licenseDocumentUrl` در [types/index.ts](types/index.ts) + [lib/consultants/mappers.ts](lib/consultants/mappers.ts)
+- [ ] (بعداً) API آپلود پروانه + ذخیره روی `UPLOAD_ROOT` / `UPLOAD_LICENSES_DIR`
+
+### UX1 — متن «فریلنسر» → «وکیل» (`01/02`)
+
+- [x] [HomeScreen.tsx](components/user/HomeScreen.tsx): «وکلای فریلنسر» → «وکلا»
+- [x] [FreelanceLawyersScreen.tsx](components/user/FreelanceLawyersScreen.tsx): عنوان بستر بدون «فریلنسری»
+- [x] [Header.tsx](components/layout/Header.tsx): زیرعنوان + دکمه نقش
+- [x] لندینگ / auth / پروفایل / Help / AI / LawyerApp / AdminDashboard (برچسب‌های فارسی نمایشی)
+- [x] toast / نقش در [AppContext.tsx](context/AppContext.tsx)
+
+### UX2 — ترتیب بلوک‌های اضطراری خانه (`01/03`)
+
+- [x] [EmergencyQuickActions.tsx](components/user/EmergencyQuickActions.tsx): ترتیب = دکمه‌های اضطراری → **سایر هشدارها** → **گروه‌های پرریسک**
+
+### UX3 — ترتیب کارت خدمات (`01/04`)
+
+- [x] [FreelanceLawyersScreen.tsx](components/user/FreelanceLawyersScreen.tsx): حقوقی → روانشناسی → آموزش امنیت → بقیه
+
+### UX4 — کنتراست بنر حمایتی (`01/05`)
+
+- [x] بنر «شبکه جامع حمایتی» در خدمات: متن روشن‌تر + overlay برای خوانایی روی تصویر
+
+### UX5 — جریان پرونده شهروند↔وکیل (`01/06`) — QA پس از deploy
+
+- [ ] شهروند: ثبت پرونده → `POST /api/freelance/projects`
+- [ ] وکیل: دیدن پروژه + ارسال پیشنهاد قیمت
+- [ ] شهروند: پذیرش پیشنهاد
+- [ ] ادمین: مشاهده در تب پروژه‌ها
+- [ ] گزارش: `updates/todo-v2/` یا `qa-reports/`
+
+### پرامپت Copilot — بخش ۰ (UI بازخورد)
+
+```text
+Base: https://aydad.ir — viewport 375px. پس از deploy.
+
+1) /home — ترتیب: دکمه‌های اضطراری، سپس سایر هشدارها، سپس گروه‌های پرریسک.
+2) /services — بنر خوانا؛ ترتیب کارت‌ها: حقوقی، روانشناسی، آموزش امنیت.
+3) متن UI: «وکیل» نه «وکیل فریلنسر» در خانه/خدمات/هدر.
+4) ادمین → تأیید مدارک: بدون فایل = «مدرکی آپلود نشده»؛ کلیک جعلی نباشد.
+5) شهروند ثبت پرونده → وکیل پیشنهاد → پذیرش (اگر داده خالی است، seed/ثبت دستی).
+```
 
 ---
 

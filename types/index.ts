@@ -87,6 +87,7 @@ export interface Specialist {
   nationalId: string;
   registeredDate: string;
   documentName?: string;
+  licenseDocumentUrl?: string;
 }
 
 export interface FreelanceProject {

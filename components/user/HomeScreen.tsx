@@ -202,7 +202,7 @@ export const HomeScreen: React.FC = () => {
 
             <div className="bg-surface rounded-3xl p-4 border border-purple-500/20 text-right">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="text-xs font-bold text-foreground">وکلای فریلنسر</h3>
+                <h3 className="text-xs font-bold text-foreground">وکلا</h3>
                 <button
                   type="button"
                   onClick={() => setNewProjectModalOpen(true)}

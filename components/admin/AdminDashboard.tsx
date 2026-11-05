@@ -256,7 +256,7 @@ export const AdminDashboard: React.FC = () => {
             >
               <Briefcase className="w-4 h-4 shrink-0" />
               <span className="sm:hidden">پروژه‌ها</span>
-              <span className="hidden sm:inline">پروژه‌ها و قراردادهای فریلنسری</span>
+              <span className="hidden sm:inline">پروژه‌ها و قراردادهای حقوقی</span>
             </Link>
 
             <Link href={adminPaths.users}
@@ -348,7 +348,7 @@ export const AdminDashboard: React.FC = () => {
               {/* Card 3: Active Lawyers / Specialists */}
               <div className="bg-surface-2 rounded-3xl p-5 border border-border shadow-lg text-right">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-muted-2 font-medium">وکلای فریلنسر فعال</span>
+                  <span className="text-xs text-muted-2 font-medium">وکلای فعال</span>
                   <div className="p-2.5 rounded-2xl bg-purple-500/20 text-purple-400">
                     <Scale className="w-5 h-5" />
                   </div>
@@ -366,7 +366,7 @@ export const AdminDashboard: React.FC = () => {
               {/* Card 4: Freelance Projects Escrow */}
               <div className="bg-surface-2 rounded-3xl p-5 border border-border shadow-lg text-right">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-muted-2 font-medium">حجم پروژه‌های فریلنسری</span>
+                  <span className="text-xs text-muted-2 font-medium">حجم پروژه‌های حقوقی</span>
                   <div className="p-2.5 rounded-2xl bg-emerald-500/20 text-emerald-400">
                     <Briefcase className="w-5 h-5" />
                   </div>
@@ -593,9 +593,9 @@ export const AdminDashboard: React.FC = () => {
               <div>
                 <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
                   <Scale className="w-5 h-5 text-purple-400" />
-                  <span>تأیید مدارک و مدیریت وکلای فریلنسر</span>
+                  <span>تأیید مدارک و مدیریت وکلا</span>
                 </h3>
-                <p className="text-xs text-muted-2">بررسی پروانه وکالت کانون دادگستری و فعال‌سازی حساب فریلنسری</p>
+                <p className="text-xs text-muted-2">بررسی پروانه وکالت کانون دادگستری و فعال‌سازی حساب وکیل</p>
               </div>
 
               {/* Status Filter Tabs */}
@@ -676,7 +676,21 @@ export const AdminDashboard: React.FC = () => {
                         <div>تلفن تماس: <span className="tabular-nums text-foreground" dir="ltr">{formatFaPhone(sp.phone)}</span></div>
                         <div>کد ملی: <span className="tabular-nums text-foreground">{toFaDigits(sp.nationalId)}</span></div>
                         <div>تعرفه هر جلسه: <span className="tabular-nums text-emerald-400 font-bold">{formatFaNumber(sp.consultationFee)} تومان</span></div>
-                        <div>فایل ضمیمه: <span className="text-blue-400 underline">{sp.documentName || 'پروانه_وکالت.pdf'}</span></div>
+                        <div className="min-w-0">
+                          فایل ضمیمه:{' '}
+                          {sp.licenseDocumentUrl ? (
+                            <a
+                              href={sp.licenseDocumentUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-blue-400 underline break-all"
+                            >
+                              {sp.documentName || 'مشاهده مدرک'}
+                            </a>
+                          ) : (
+                            <span className="text-muted-2">مدرکی آپلود نشده</span>
+                          )}
+                        </div>
                       </div>
 
                       <p className="text-xs text-muted-2 leading-relaxed mb-3 line-clamp-2">{sp.bio}</p>
@@ -735,7 +749,7 @@ export const AdminDashboard: React.FC = () => {
         )}
 
         {/* ============================================================ */}
-        {/* VIEW 4: FREELANCE PROJECTS (پروژه‌ها و قراردادهای فریلنسری) */}
+        {/* VIEW 4: FREELANCE PROJECTS (پروژه‌ها و قراردادهای حقوقی) */}
         {/* ============================================================ */}
         {adminActiveTab === 'freelance' && (
           <div className="space-y-4">
@@ -743,7 +757,7 @@ export const AdminDashboard: React.FC = () => {
               <div>
                 <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
                   <Briefcase className="w-5 h-5 text-blue-400" />
-                  <span>مدیریت قراردادها و مناقصات حقوقی فریلنسری</span>
+                  <span>مدیریت قراردادها و مناقصات حقوقی</span>
                 </h3>
                 <p className="text-xs text-muted-2">نظارت بر پرونده‌های ارسالی شهروندان و پیشنهادات قیمت وکلا</p>
               </div>
@@ -792,7 +806,7 @@ export const AdminDashboard: React.FC = () => {
                     {/* Proposals overview */}
                     <div className="mt-4 pt-3 border-t border-border">
                       <span className="text-xs text-muted font-medium block mb-2">
-                        پیشنهادهای ارسالی وکلای فریلنسر ({formatFaCount(projectBids.length)}):
+                        پیشنهادهای ارسالی وکلا ({formatFaCount(projectBids.length)}):
                       </span>
 
                       <div className="space-y-2">
@@ -844,7 +858,7 @@ export const AdminDashboard: React.FC = () => {
                   <span>مدیریت کاربران و شهروندان</span>
                 </h3>
                 <p className="text-xs text-muted-2">
-                  جستجو و اعطای نقش؛ ثبت‌نام عمومی فقط شهروند/فریلنسر است و نقش مدیر از اینجا داده می‌شود
+                  جستجو و اعطای نقش؛ ثبت‌نام عمومی فقط شهروند/وکیل است و نقش مدیر از اینجا داده می‌شود
                 </p>
               </div>
 
@@ -916,7 +930,7 @@ export const AdminDashboard: React.FC = () => {
                               title="تغییر نقش کاربر"
                             >
                               <option value="citizen">شهروند</option>
-                              <option value="lawyer">وکیل فریلنسر</option>
+                              <option value="lawyer">وکیل</option>
                               <option value="admin">مدیر / همکار</option>
                             </select>
                           </td>

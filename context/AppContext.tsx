@@ -467,7 +467,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         .then((u) => {
           setUsers((prev) => prev.map((x) => (x.id === userId ? { ...x, ...u } : x)));
           setCurrentUser((prev) => (prev.id === userId ? { ...prev, role: u.role } : prev));
-          const label = role === 'admin' ? 'مدیر' : role === 'lawyer' ? 'وکیل فریلنسر' : 'شهروند';
+          const label = role === 'admin' ? 'مدیر' : role === 'lawyer' ? 'وکیل' : 'شهروند';
           showToast(`نقش کاربر به «${label}» تغییر کرد`, 'success');
         })
         .catch((err: Error) => showToast(err.message, 'danger'));
@@ -475,7 +475,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
     setUsers((prev) => prev.map((u) => (u.id === userId ? { ...u, role } : u)));
     setCurrentUser((prev) => (prev.id === userId ? { ...prev, role } : prev));
-    const label = role === 'admin' ? 'مدیر' : role === 'lawyer' ? 'وکیل فریلنسر' : 'شهروند';
+    const label = role === 'admin' ? 'مدیر' : role === 'lawyer' ? 'وکیل' : 'شهروند';
     showToast(`نقش کاربر به «${label}» تغییر کرد`, 'success');
   };
 
@@ -1001,7 +1001,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (newRole === 'admin') {
       showToast('ورود به پنل مدیریت آیداد', 'info');
     } else if (newRole === 'lawyer') {
-      showToast('تغییر حالت کاربری به وکیل و فریلنسر حقوقی', 'info');
+      showToast('تغییر حالت کاربری به وکیل', 'info');
     } else {
       showToast('تغییر حالت کاربری به شهروند (کاربر عادی)', 'info');
     }

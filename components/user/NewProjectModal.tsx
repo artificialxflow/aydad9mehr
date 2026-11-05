@@ -158,7 +158,7 @@ export const NewProjectModal: React.FC = () => {
               type="submit"
               className="flex-1 py-3 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs font-bold transition-colors shadow-lg shadow-purple-900/40"
             >
-              انتشار درخواست و دریافت پیشنهاد وکلای فریلنسر
+              انتشار درخواست و دریافت پیشنهاد وکلا
             </button>
             <button
               type="button"

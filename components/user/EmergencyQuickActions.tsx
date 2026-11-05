@@ -180,8 +180,8 @@ export const EmergencyQuickActions: React.FC = () => {
         }}
       />
       {renderGrid('دکمه‌های اضطراری', sendActions)}
-      {renderGrid('گروه‌های پرریسک', riskActions)}
       {renderGrid('سایر هشدارها', otherActions)}
+      {renderGrid('گروه‌های پرریسک', riskActions)}
     </div>
   );
 };

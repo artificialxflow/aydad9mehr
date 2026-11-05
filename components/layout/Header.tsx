@@ -51,7 +51,7 @@ export function Header() {
               </span>
             </div>
             <p className="text-[10px] text-muted hidden sm:block -mt-0.5 truncate">
-              سامانه هوشمند امنیت بانوان و شبکه فریلنسری وکلا
+              سامانه هوشمند امنیت بانوان و شبکه وکلا
             </p>
           </div>
         </button>
@@ -82,8 +82,7 @@ export function Header() {
           >
             <AppIcon icon={Scale} size="xs" />
             <span className="hidden sm:inline">اپلیکیشن</span>
-            <span className="hidden min-[380px]:inline">وکیل فریلنسر</span>
-            <span className="min-[380px]:hidden">وکیل</span>
+            <span>وکیل</span>
           </button>
 
           <button

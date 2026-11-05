@@ -144,7 +144,7 @@ export function AuthLoginForm() {
       </button>
 
       <p className="text-center text-xs text-muted pt-1">
-        وکیل یا فریلنسر حقوقی هستید؟{' '}
+        وکیل هستید؟{' '}
         <Link href={authPaths.lawyerRegister} className="text-blue-300 font-bold hover:text-blue-200">
           درخواست عضویت
         </Link>

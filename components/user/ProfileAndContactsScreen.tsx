@@ -372,7 +372,7 @@ export const ProfileAndContactsScreen: React.FC = () => {
               currentRole === 'lawyer' ? 'bg-blue-600 text-white shadow-md' : 'bg-surface text-muted'
             }`}
           >
-            وکیل فریلنسر
+            وکیل
           </button>
           <button
             type="button"

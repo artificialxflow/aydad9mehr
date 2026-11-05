@@ -65,7 +65,7 @@ export const LawyerApp: React.FC = () => {
     ({
       id: currentUser.id,
       name: currentUser.name || 'وکیل',
-      title: 'وکیل فریلنسر',
+      title: 'وکیل',
       avatar: currentUser.avatar || '/images/default-avatar.svg',
       phone: currentUser.phone,
       email: '',
@@ -422,7 +422,7 @@ export const LawyerApp: React.FC = () => {
                 <Wallet className="w-4 h-4 text-emerald-400" />
                 <span>کیف پول و امور مالی وکیل</span>
               </h2>
-              <p className="text-xs text-muted">موجودی درآمدهای حاصل از مشاوره‌ها و پرونده‌های فریلنسری</p>
+              <p className="text-xs text-muted">موجودی درآمدهای حاصل از مشاوره‌ها و پرونده‌های حقوقی</p>
             </div>
 
             {/* Balance Card */}

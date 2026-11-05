@@ -78,7 +78,7 @@ export function WelcomeLanding() {
             {[
               'هشدار اضطراری SOS و اطلاع به مخاطبان امن',
               'نقشه مکان‌های امن و گزارش خطر',
-              'مشاوره و همکاری با وکلای فریلنسر',
+              'مشاوره و همکاری با وکلا',
               'دستیار هوشمند حقوقی و پشتیبانی ۲۴ ساعته',
             ].map((item) => (
               <div
@@ -93,7 +93,7 @@ export function WelcomeLanding() {
             href={authPaths.lawyerRegister}
             className="w-full mt-2 block text-center text-xs text-blue-300 hover:text-blue-200 font-bold py-2"
           >
-            وکیل یا فریلنسر حقوقی هستید؟ درخواست عضویت
+            وکیل هستید؟ درخواست عضویت
           </Link>
         </section>
       </main>

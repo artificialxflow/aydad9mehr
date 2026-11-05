@@ -50,6 +50,13 @@ export const FreelanceLawyersScreen: React.FC = () => {
 
   const servicesCategories = [
     {
+      id: 'legal',
+      title: 'خدمات حقوقی و وکلا',
+      subtitle: 'مشاوره اولیه و وکالت',
+      icon: Scale,
+      color: 'bg-purple-600/20 text-purple-400',
+    },
+    {
       id: 'psychology',
       title: 'مشاوره روانشناسی',
       subtitle: 'ویژه بانوان',
@@ -69,13 +76,6 @@ export const FreelanceLawyersScreen: React.FC = () => {
       subtitle: 'سلامت و امنیت',
       icon: Activity,
       color: 'bg-blue-600/20 text-blue-400',
-    },
-    {
-      id: 'legal',
-      title: 'خدمات حقوقی و وکلا',
-      subtitle: 'مشاوره اولیه و وکالت',
-      icon: Scale,
-      color: 'bg-purple-600/20 text-purple-400',
     },
     {
       id: 'facilities',
@@ -156,13 +156,13 @@ export const FreelanceLawyersScreen: React.FC = () => {
       {/* Top Banner matching Screen 7: "با آیداد قوی‌تر باش / آموزش، مشاوره، پشتیبانی" */}
       <div className="relative rounded-[32px] overflow-hidden border border-purple-500/25 bg-gradient-to-r from-purple-900 via-indigo-950 to-surface p-5 shadow-xl">
         <div className="relative z-10 max-w-[220px]">
-          <span className="text-[10px] text-pink-300 font-bold bg-pink-500/10 px-2 py-0.5 rounded-full border border-pink-500/20 inline-block mb-1">
+          <span className="text-[10px] text-pink-100 font-bold bg-pink-500/25 px-2 py-0.5 rounded-full border border-pink-300/40 inline-block mb-1">
             شبکه جامع حمایتی
           </span>
-          <h2 className="text-xl font-black text-foreground leading-tight">
+          <h2 className="text-xl font-black text-white leading-tight drop-shadow-sm">
             با آیداد قوی‌تر باش
           </h2>
-          <p className="text-xs text-muted mt-1 font-medium">
+          <p className="text-xs text-purple-100/95 mt-1 font-medium">
             آموزش، مشاوره حقوقی، پشتیبانی
           </p>
         </div>
@@ -170,8 +170,12 @@ export const FreelanceLawyersScreen: React.FC = () => {
         <AppImage
           src="/images/aydad_woman_hero_1790625713591.jpg"
           alt=""
-          className="absolute left-0 top-0 bottom-0 w-36 object-cover object-center opacity-30 mix-blend-luminosity filter contrast-125 pointer-events-none"
+          className="absolute left-0 top-0 bottom-0 w-36 object-cover object-center opacity-40 mix-blend-luminosity filter contrast-125 pointer-events-none"
           fallbackSrc="/images/default-avatar.svg"
+        />
+        <div
+          className="absolute inset-0 pointer-events-none bg-gradient-to-l from-transparent via-purple-950/40 to-purple-950/85"
+          aria-hidden
         />
       </div>
 
@@ -211,7 +215,7 @@ export const FreelanceLawyersScreen: React.FC = () => {
         <div className="flex items-center justify-between mb-3">
           <h3 className="text-sm font-bold text-foreground flex items-center gap-1.5">
             <Scale className="w-4 h-4 text-purple-400" />
-            <span>بستر فریلنسری وکلای پایه یک</span>
+            <span>بستر وکلای پایه یک</span>
           </h3>
 
           <button

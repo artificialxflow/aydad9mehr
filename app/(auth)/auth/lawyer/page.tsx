@@ -6,7 +6,7 @@ import { LawyerRegisterForm } from '@/components/auth/LawyerRegisterForm';
 export default function AuthLawyerPage() {
   return (
     <AuthShell
-      title="عضویت وکیل / فریلنسر"
+      title="عضویت وکیل"
       subtitle="پس از بررسی پروانه توسط ادمین، حساب شما فعال می‌شود."
     >
       <LawyerRegisterForm />
