@@ -19,7 +19,7 @@ Cursor (کد) → git push → Runflare deploy → prisma migrate deploy (یا d
 | Migration | ترجیحاً فولدر `prisma/migrations` در git + `migrate deploy` روی shell سرور |
 | QA | پرامپت Copilot انتهای هر **بخش** — اسکرین‌شات + `qa-reports/part-N-YYYY-MM-DD.md` (قالب: [qa-reports/TEMPLATE.md](qa-reports/TEMPLATE.md)) |
 
-**وضعیت کلی (خط پایه):** B0، B1، B3، B4 انجام شده؛ **B2** migration در git (`20261028120000_aydad9mehr_additive`) — `migrate deploy` روی سرور. **بخش ۱–۳** پیاده‌سازی repo ✅ (mock حذف، آپلود واقعی، Gemini، `/how-it-works`); Env Runflare + QA Copilot باز. **بخش ۰ (`updates/01`):** UX0–UX4 در repo ✅؛ UX5 + آپلود پروانه باز.
+**وضعیت کلی (خط پایه):** B0، B1، B3، B4 انجام شده؛ **B2** migration در git (`20261028120000_aydad9mehr_additive`) — `migrate deploy` روی سرور. **بخش ۱–۳** پیاده‌سازی repo ✅ (mock حذف، آپلود واقعی، Gemini، `/how-it-works`); Env Runflare + QA Copilot باز. **بخش ۰ (`updates/01`):** UX0–UX4 در repo ✅؛ UX5 + آپلود پروانه باز. **پایداری UI (۲۰۲۶-۱۱-۰۵):** فیکس پرش نقش/هیدریشن، `/` خالی، چارت ادمین، لیست کاربران — در repo؛ پس از deploy دوباره QA.
 
 **قانون UI برای همه PRها:** [UI-CONTRACT.md](UI-CONTRACT.md) + `.cursor/rules/ui-contract.mdc`.
 
@@ -209,6 +209,17 @@ Base: https://aydad.ir — viewport 375px (Device Toolbar). مطابق UI-CONTRA
 - [ ] شهروند: پذیرش پیشنهاد
 - [ ] ادمین: مشاهده در تب پروژه‌ها
 - [ ] گزارش: `updates/todo-v2/` یا `qa-reports/`
+
+### UX6 — پایداری موبایل / باگ‌های QA `updates/01/done` (۲۰۲۶-۱۱-۰۵)
+
+- [x] هدر: هایلایت نقش از URL (`displayRole`) تا RouteSync — بدون فلش «شهروند» روی `/admin`
+- [x] `applySessionFromApi`: نقش اولیه از pathname
+- [x] `AuthBootstrap`: `completeAuthHydration` در `finally`
+- [x] `showToast` با `useCallback` — قطع حلقه loading نمودار ادمین
+- [x] تب کاربران: `refreshAdminPlatform` اگر لیست خالی
+- [x] `/` لاگین‌شده: پیام انتقال به‌جای صفحه خالی؛ لوگو → `roleHomePath`
+- [x] اسکلتون پایدار `/profile` تا hydrate
+- [ ] پس از deploy: تأیید Copilot (پرش، users، charts، `/`)
 
 ### پرامپت Copilot — بخش ۰ (UI بازخورد)
 

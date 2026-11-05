@@ -205,10 +205,22 @@ export const ProfileAndContactsScreen: React.FC = () => {
 
   if (!authHydrated) {
     return (
-      <div className="pb-28 md:pb-12 max-w-md mx-auto px-3.5 pt-8 text-center">
-        <p className="text-xs text-muted" aria-live="polite">
-          در حال بارگذاری پروفایل...
-        </p>
+      <div
+        className="space-y-4 pb-28 md:pb-12 max-w-md mx-auto px-3.5 pt-2 text-right min-w-0 min-h-[60vh]"
+        aria-busy="true"
+        aria-live="polite"
+      >
+        <div className="flex items-center justify-between pb-1">
+          <div className="w-9 h-9 rounded-2xl bg-foreground/5" />
+          <div className="h-4 w-24 rounded bg-foreground/10" />
+          <div className="w-9" />
+        </div>
+        <div className="flex flex-col items-center py-4 gap-3">
+          <div className="w-20 h-20 rounded-full bg-foreground/10" />
+          <div className="h-4 w-32 rounded bg-foreground/10" />
+          <div className="h-3 w-28 rounded bg-foreground/5" />
+        </div>
+        <p className="text-xs text-muted text-center pt-2">در حال بارگذاری پروفایل...</p>
       </div>
     );
   }

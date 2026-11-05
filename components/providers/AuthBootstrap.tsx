@@ -18,11 +18,14 @@ export function AuthBootstrap() {
         } else {
           applyGuestDemoState();
         }
-        completeAuthHydration();
       })
       .catch(() => {
         if (!cancelled) {
           applyGuestDemoState();
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
           completeAuthHydration();
         }
       });

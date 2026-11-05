@@ -27,6 +27,7 @@ import {
 import { fetchConsultationRequests } from '@/lib/consultation/client';
 import { applyConsultant } from '@/lib/auth/client';
 import { EMPTY_GUEST_USER } from '@/lib/guest/defaults';
+import { parsePathname } from '@/lib/navigation';
 import {
   createTrustedContactApi,
   deleteTrustedContactApi,
@@ -146,6 +147,8 @@ interface AppContextType {
   users: User[];
   addUser: (user: User) => void;
   updateUserRole: (userId: string, role: UserRole) => void;
+  /** Reload admin lists (users, events, consultants, blog). */
+  refreshAdminPlatform: () => void;
   isAuthenticated: boolean;
   setIsAuthenticated: (val: boolean) => void;
   /** false until GET /api/auth/me finishes on mount (avoid mock user overwriting session). */
@@ -479,13 +482,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     showToast(`نقش کاربر به «${label}» تغییر کرد`, 'success');
   };
 
-  const showToast = (message: string, type: 'success' | 'danger' | 'info' = 'info') => {
+  const showToast = useCallback((message: string, type: 'success' | 'danger' | 'info' = 'info') => {
     const id = Date.now();
     setToasts((prev) => [...prev, { id, message, type }]);
     setTimeout(() => {
       setToasts((prev) => prev.filter((t) => t.id !== id));
     }, 4000);
-  };
+  }, []);
 
   const beginSOSHold = () => {
     if (sosPhase === 'dispatched') return;
@@ -955,7 +958,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const applySessionFromApi = useCallback((apiUser: ApiAuthUser) => {
     setIsAuthenticated(true);
     setCurrentUser(apiUserToContextUser(apiUser));
-    setCurrentRole(apiUser.role);
+    // Prefer shell from URL to avoid citizen→admin/lawyer flash after hydrate.
+    const pathRole =
+      typeof window !== 'undefined' ? parsePathname(window.location.pathname).role : null;
+    setCurrentRole(pathRole ?? apiUser.role);
     void fetchTrustedContactsApi()
       .then((list) => setTrustedContacts(list))
       .catch(() => {
@@ -1055,6 +1061,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         users,
         addUser,
         updateUserRole,
+        refreshAdminPlatform,
         isAuthenticated,
         setIsAuthenticated,
         authHydrated,

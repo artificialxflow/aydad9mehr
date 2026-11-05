@@ -83,6 +83,7 @@ export const AdminDashboard: React.FC = () => {
     rejectSpecialist,
     users,
     updateUserRole,
+    refreshAdminPlatform,
     projects,
     proposals,
     blogPosts,
@@ -154,16 +155,36 @@ export const AdminDashboard: React.FC = () => {
 
   useEffect(() => {
     if (adminActiveTab !== 'dashboard') return;
+    let cancelled = false;
     setDashboardLoading(true);
     void Promise.all([
       fetchAdminStats()
-        .then(setAdminStats)
-        .catch((err: Error) => showToast(err.message, 'danger')),
+        .then((stats) => {
+          if (!cancelled) setAdminStats(stats);
+        })
+        .catch((err: Error) => {
+          if (!cancelled) showToast(err.message, 'danger');
+        }),
       fetchAdminAnalytics()
-        .then(setAnalytics)
-        .catch((err: Error) => showToast(err.message, 'danger')),
-    ]).finally(() => setDashboardLoading(false));
+        .then((data) => {
+          if (!cancelled) setAnalytics(data);
+        })
+        .catch((err: Error) => {
+          if (!cancelled) showToast(err.message, 'danger');
+        }),
+    ]).finally(() => {
+      if (!cancelled) setDashboardLoading(false);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [adminActiveTab, showToast]);
+
+  useEffect(() => {
+    if (adminActiveTab !== 'users') return;
+    if (users.length > 0) return;
+    refreshAdminPlatform();
+  }, [adminActiveTab, users.length, refreshAdminPlatform]);
 
   const usersTotal = adminStats?.usersTotal ?? users.length;
   const usersLast7Days = adminStats?.usersLast7Days ?? 0;

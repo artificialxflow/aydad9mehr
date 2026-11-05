@@ -1,19 +1,20 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { authPaths } from '@/lib/navigation';
+import { usePathname, useRouter } from 'next/navigation';
+import { authPaths, isPublicPath, parsePathname, roleHomePath } from '@/lib/navigation';
 import { useApp } from '@/context/AppContext';
 import { Shield, Smartphone, Maximize2, User as UserIcon, Scale, Settings, Bell } from 'lucide-react';
 import { AppIcon } from '@/components/ui/AppIcon';
-import { roleHomePath } from '@/lib/navigation';
 import type { UserRole } from '@/types';
 import { ThemeToggle } from '@/components/common/ThemeToggle';
 
 export function Header() {
   const router = useRouter();
+  const pathname = usePathname();
   const {
     authHydrated,
+    isAuthenticated,
     currentRole,
     currentUser,
     setCurrentRole,
@@ -25,10 +26,22 @@ export function Header() {
 
   const unreadCount = notifications.filter((n) => !n.read).length;
 
+  /** Highlight from URL immediately — avoids flash of wrong role before RouteSync. */
+  const routeRole = isPublicPath(pathname) ? null : parsePathname(pathname).role;
+  const displayRole = routeRole ?? currentRole;
+
   const switchRole = (role: UserRole) => {
-    if (role === currentRole) return;
+    if (displayRole === role && currentRole === role) return;
     setCurrentRole(role);
     router.push(roleHomePath(role));
+  };
+
+  const goHome = () => {
+    if (authHydrated && isAuthenticated) {
+      router.push(roleHomePath(currentUser.role));
+      return;
+    }
+    router.push('/');
   };
 
   return (
@@ -36,7 +49,7 @@ export function Header() {
       <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-3 min-w-0">
         <button
           type="button"
-          onClick={() => router.push('/')}
+          onClick={goHome}
           className="flex items-center gap-2.5 text-right min-w-0 shrink"
           title="صفحه ورود آیداد"
         >
@@ -61,7 +74,7 @@ export function Header() {
             type="button"
             onClick={() => switchRole('citizen')}
             className={`px-2 sm:px-3 py-1.5 rounded-xl font-bold transition-all flex items-center gap-1 shrink-0 ${
-              currentRole === 'citizen'
+              displayRole === 'citizen'
                 ? 'bg-purple-600 text-white shadow-md'
                 : 'text-muted hover:text-foreground'
             }`}
@@ -75,7 +88,7 @@ export function Header() {
             type="button"
             onClick={() => switchRole('lawyer')}
             className={`px-2 sm:px-3 py-1.5 rounded-xl font-bold transition-all flex items-center gap-1 shrink-0 ${
-              currentRole === 'lawyer'
+              displayRole === 'lawyer'
                 ? 'bg-blue-600 text-white shadow-md'
                 : 'text-muted hover:text-foreground'
             }`}
@@ -89,7 +102,7 @@ export function Header() {
             type="button"
             onClick={() => switchRole('admin')}
             className={`px-2 sm:px-3 py-1.5 rounded-xl font-bold transition-all flex items-center gap-1 shrink-0 ${
-              currentRole === 'admin'
+              displayRole === 'admin'
                 ? 'bg-emerald-600 text-white shadow-md'
                 : 'text-muted hover:text-foreground'
             }`}
