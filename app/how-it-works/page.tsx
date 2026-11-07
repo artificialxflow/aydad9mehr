@@ -7,6 +7,7 @@ import {
   BALE_FAQ_HOW_SEND_A,
 } from '@/lib/copy/baleGuide';
 import { citizenPaths } from '@/lib/navigation';
+import { EnamadTrustSeal } from '@/components/common/EnamadTrustSeal';
 import { Shield, ChevronLeft } from 'lucide-react';
 
 export const metadata = {
@@ -88,6 +89,13 @@ export default function HowItWorksPage() {
           ورود / ثبت‌نام
         </Link>
       </main>
+
+      <footer className="mt-10 border-t border-border px-3.5 py-6">
+        <div className="max-w-md mx-auto flex flex-col items-center gap-3 text-center min-w-0">
+          <p className="text-[11px] text-muted">آیداد — امنیت هوشمند برای شما</p>
+          <EnamadTrustSeal />
+        </div>
+      </footer>
     </div>
   );
 }

@@ -5,10 +5,11 @@ import Link from 'next/link';
 import { Shield, ChevronLeft } from 'lucide-react';
 import { authPaths } from '@/lib/navigation';
 import { ThemeToggle } from '@/components/common/ThemeToggle';
+import { EnamadTrustSeal } from '@/components/common/EnamadTrustSeal';
 
 export function WelcomeLanding() {
   return (
-    <div className="relative min-h-screen bg-background text-foreground overflow-hidden flex flex-col">
+    <div className="relative min-h-screen bg-background text-foreground overflow-x-clip flex flex-col">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(124,58,237,0.22),_transparent_55%),radial-gradient(ellipse_at_bottom,_rgba(236,72,153,0.12),_transparent_50%)]" />
 
       <header className="relative z-10 flex items-center justify-between px-5 pt-6 sm:px-8">
@@ -97,6 +98,15 @@ export function WelcomeLanding() {
           </Link>
         </section>
       </main>
+
+      <footer className="relative z-10 mt-auto border-t border-border px-5 py-6 sm:px-8">
+        <div className="mx-auto max-w-md flex flex-col items-center gap-3 text-center min-w-0">
+          <p className="text-[11px] text-muted leading-relaxed">
+            آیداد — امنیت هوشمند برای شما
+          </p>
+          <EnamadTrustSeal />
+        </div>
+      </footer>
     </div>
   );
 }
