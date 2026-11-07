@@ -4,17 +4,25 @@ import { postToBlogPost } from '@/lib/blog/mappers';
 import { EnamadTrustSeal } from '@/components/common/EnamadTrustSeal';
 import { ChevronLeft, Shield } from 'lucide-react';
 
+/** از prerender در build جلوگیری می‌کند تا قبل از migrate fail نشود */
+export const dynamic = 'force-dynamic';
+
 export const metadata = {
   title: 'وبلاگ و آموزش ایمنی | آیداد',
   description: 'مقالات آموزشی حقوق، ایمنی بانوان و پشتیبانی آیداد',
 };
 
 export default async function BlogIndexPage() {
-  const rows = await prisma.post.findMany({
-    where: { published: true },
-    orderBy: { createdAt: 'desc' },
-  });
-  const posts = rows.map(postToBlogPost);
+  let posts: ReturnType<typeof postToBlogPost>[] = [];
+  try {
+    const rows = await prisma.post.findMany({
+      where: { published: true },
+      orderBy: { createdAt: 'desc' },
+    });
+    posts = rows.map(postToBlogPost);
+  } catch (error) {
+    console.error('[blog index]', error);
+  }
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">

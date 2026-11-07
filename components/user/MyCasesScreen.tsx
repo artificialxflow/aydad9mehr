@@ -16,6 +16,7 @@ import {
   ChevronLeft,
 } from 'lucide-react';
 import { UserAvatar } from '@/components/common/UserAvatar';
+import { CitizenEnamadFooter } from '@/components/common/CitizenEnamadFooter';
 import { formatFaCount, formatFaNumber, toFaDigits } from '@/lib/format/fa';
 
 export const MyCasesScreen: React.FC = () => {
@@ -251,6 +252,8 @@ export const MyCasesScreen: React.FC = () => {
           ))}
         </div>
       )}
+
+      <CitizenEnamadFooter />
     </div>
   );
 };

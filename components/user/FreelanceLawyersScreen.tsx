@@ -6,6 +6,7 @@ import { formatFaCount, formatFaNumber, toFaDigits } from '@/lib/format/fa';
 import { Specialist, FreelanceProject } from '@/types';
 import { UserAvatar } from '@/components/common/UserAvatar';
 import { AppImage } from '@/components/common/AppImage';
+import { CitizenEnamadFooter } from '@/components/common/CitizenEnamadFooter';
 import {
   Scale,
   Briefcase,
@@ -442,6 +443,8 @@ export const FreelanceLawyersScreen: React.FC = () => {
           </div>
         </div>
       )}
+
+      <CitizenEnamadFooter />
     </div>
   );
 };

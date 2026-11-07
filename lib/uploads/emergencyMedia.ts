@@ -9,10 +9,10 @@ export async function saveEmergencyMediaFile(
 ): Promise<{ relativeKey: string; publicUrl: string }> {
   const root =
     process.env.UPLOAD_ROOT?.trim() ||
-    path.join(process.cwd(), "uploads");
+    path.join(/* turbopackIgnore: true */ process.cwd(), "uploads");
   const safeName = `${randomUUID()}-${filename.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
   const relativeKey = path.join("emergency", userId, safeName).replace(/\\/g, "/");
-  const fullPath = path.join(root, relativeKey);
+  const fullPath = path.join(/* turbopackIgnore: true */ root, relativeKey);
   await fs.mkdir(path.dirname(fullPath), { recursive: true });
   await fs.writeFile(fullPath, buffer);
 
@@ -27,7 +27,7 @@ export async function saveEmergencyMediaFile(
 export function resolveEmergencyMediaPath(userId: string, filename: string): string {
   const root =
     process.env.UPLOAD_ROOT?.trim() ||
-    path.join(process.cwd(), "uploads");
+    path.join(/* turbopackIgnore: true */ process.cwd(), "uploads");
   const safe = path.basename(filename);
-  return path.join(root, "emergency", userId, safe);
+  return path.join(/* turbopackIgnore: true */ root, "emergency", userId, safe);
 }

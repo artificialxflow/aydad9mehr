@@ -8,48 +8,62 @@ import { ChevronLeft, Shield } from 'lucide-react';
 
 type PageProps = { params: Promise<{ slug: string }> };
 
+/** از prerender در build جلوگیری می‌کند تا قبل از migrate fail نشود */
+export const dynamic = 'force-dynamic';
+
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, '') || 'https://aydad.ir';
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const row = await prisma.post.findUnique({ where: { slug } });
-  if (!row || !row.published) {
-    return { title: 'مقاله یافت نشد | آیداد' };
+  try {
+    const row = await prisma.post.findUnique({ where: { slug } });
+    if (!row || !row.published) {
+      return { title: 'مقاله یافت نشد | آیداد' };
+    }
+
+    const title = row.metaTitle || row.title;
+    const description =
+      row.metaDescription || row.excerpt || row.content.slice(0, 160);
+    const ogImage = row.coverImage
+      ? row.coverImage.startsWith('http')
+        ? row.coverImage
+        : `${SITE_URL}${row.coverImage}`
+      : undefined;
+
+    return {
+      title: `${title} | آیداد`,
+      description,
+      openGraph: {
+        title,
+        description,
+        type: 'article',
+        url: `${SITE_URL}/blog/${row.slug}`,
+        images: ogImage ? [{ url: ogImage }] : undefined,
+        locale: 'fa_IR',
+        siteName: 'آیداد',
+      },
+      twitter: {
+        card: ogImage ? 'summary_large_image' : 'summary',
+        title,
+        description,
+        images: ogImage ? [ogImage] : undefined,
+      },
+    };
+  } catch (error) {
+    console.error('[blog metadata]', error);
+    return { title: 'وبلاگ آیداد' };
   }
-
-  const title = row.metaTitle || row.title;
-  const description =
-    row.metaDescription || row.excerpt || row.content.slice(0, 160);
-  const ogImage = row.coverImage
-    ? row.coverImage.startsWith('http')
-      ? row.coverImage
-      : `${SITE_URL}${row.coverImage}`
-    : undefined;
-
-  return {
-    title: `${title} | آیداد`,
-    description,
-    openGraph: {
-      title,
-      description,
-      type: 'article',
-      url: `${SITE_URL}/blog/${row.slug}`,
-      images: ogImage ? [{ url: ogImage }] : undefined,
-      locale: 'fa_IR',
-      siteName: 'آیداد',
-    },
-    twitter: {
-      card: ogImage ? 'summary_large_image' : 'summary',
-      title,
-      description,
-      images: ogImage ? [ogImage] : undefined,
-    },
-  };
 }
 
 export default async function BlogPostPage({ params }: PageProps) {
   const { slug } = await params;
-  const row = await prisma.post.findUnique({ where: { slug } });
+  let row;
+  try {
+    row = await prisma.post.findUnique({ where: { slug } });
+  } catch (error) {
+    console.error('[blog slug]', error);
+    notFound();
+  }
   if (!row || !row.published) notFound();
 
   await prisma.post.update({

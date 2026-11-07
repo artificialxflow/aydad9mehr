@@ -26,6 +26,7 @@ import { EmergencyContactsStrip } from './EmergencyContactsStrip';
 import { SafePlacesSection } from './SafePlacesSection';
 import { TrustedContactsHomeBanner } from './TrustedContactsHomeBanner';
 import { UserAvatar } from '@/components/common/UserAvatar';
+import { CitizenEnamadFooter } from '@/components/common/CitizenEnamadFooter';
 import { formatFaRating } from '@/lib/format/fa';
 
 export const HomeScreen: React.FC = () => {
@@ -239,6 +240,8 @@ export const HomeScreen: React.FC = () => {
           </div>
         )}
       </section>
+
+      <CitizenEnamadFooter />
 
       <AIAssistantDrawer isOpen={isAiDrawerOpen} onClose={() => setIsAiDrawerOpen(false)} />
       <DangerReportModal isOpen={isDangerModalOpen} onClose={() => setIsDangerModalOpen(false)} />

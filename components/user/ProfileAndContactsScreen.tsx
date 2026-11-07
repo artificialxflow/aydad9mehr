@@ -25,6 +25,7 @@ import {
   FileWarning,
 } from 'lucide-react';
 import { AppIcon } from '@/components/ui/AppIcon';
+import { CitizenEnamadFooter } from '@/components/common/CitizenEnamadFooter';
 import { isValidBaleChatId } from '@/lib/constants/bale';
 import { alertTrustedContactApi } from '@/lib/trusted-contacts/client';
 import { broadcastTestAlertToAllContacts } from '@/lib/emergency/clientActions';
@@ -459,6 +460,8 @@ export const ProfileAndContactsScreen: React.FC = () => {
           </button>
         </div>
       </div>
+
+      <CitizenEnamadFooter />
 
       <TrustedContactFormModal
         open={modalOpen}
