@@ -23,6 +23,7 @@ model User {
   otpCodes              OtpCode[]
   trustedContacts       TrustedContact[]
   emergencyEvents       EmergencyEvent[]
+  evidenceItems         UserEvidence[]
   admin                 Admin?
   consultantProfile     ConsultantProfile?
   consultationRequests  ConsultationRequest[]
@@ -30,6 +31,23 @@ model User {
   securitySettings      UserSecuritySettings?
   appNotifications      AppNotification[]
   safePlaceFavorites    SafePlaceFavorite[]
+}
+
+/** صندوق مدرک شخصی شهروند — بدون اطلاع‌رسانی خودکار به مخاطبین */
+model UserEvidence {
+  id        String   @id @default(cuid())
+  userId    String
+  kind      String
+  fileName  String
+  mimeType  String?
+  fileUrl   String
+  note      String?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([createdAt])
 }
 
 model UserSecuritySettings {
@@ -196,19 +214,21 @@ model Admin {
 }
 
 model Post {
-  id              String   @id @default(cuid())
-  title           String
-  slug            String   @unique
-  content         String
-  excerpt         String?
-  coverImage      String?
-  category        String?  @default("عمومی")
-  author          String?
-  views           Int      @default(0)
-  readTimeMinutes Int?
-  published       Boolean  @default(true)
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  id               String   @id @default(cuid())
+  title            String
+  slug             String   @unique
+  content          String
+  excerpt          String?
+  coverImage       String?
+  category         String?  @default("عمومی")
+  author           String?
+  metaTitle        String?
+  metaDescription  String?
+  views            Int      @default(0)
+  readTimeMinutes  Int?
+  published        Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 
   @@index([slug])
   @@index([published])

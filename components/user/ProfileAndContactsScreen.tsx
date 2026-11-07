@@ -22,11 +22,13 @@ import {
   Bell,
   Pencil,
   SunMoon,
+  FileWarning,
 } from 'lucide-react';
 import { AppIcon } from '@/components/ui/AppIcon';
 import { isValidBaleChatId } from '@/lib/constants/bale';
 import { alertTrustedContactApi } from '@/lib/trusted-contacts/client';
 import { broadcastTestAlertToAllContacts } from '@/lib/emergency/clientActions';
+import { fetchMyEvidence, type UserEvidenceItem } from '@/lib/evidence/client';
 
 type ContactModalState =
   | { kind: 'closed' }
@@ -49,6 +51,7 @@ export const ProfileAndContactsScreen: React.FC = () => {
     setHelpSupportModalOpen,
     showToast,
     authHydrated,
+    isAuthenticated,
   } = useApp();
 
   const switchRole = (role: UserRole) => {
@@ -61,12 +64,26 @@ export const ProfileAndContactsScreen: React.FC = () => {
   const [contactModal, setContactModal] = useState<ContactModalState>({ kind: 'closed' });
   const [alertBusyId, setAlertBusyId] = useState<string | null>(null);
   const [alertAllBusy, setAlertAllBusy] = useState(false);
+  const [evidenceItems, setEvidenceItems] = useState<UserEvidenceItem[]>([]);
+  const [evidenceLoading, setEvidenceLoading] = useState(false);
 
   useEffect(() => {
     if (authHydrated && trustedContacts.length === 0) {
       setShowContactsManager(true);
     }
   }, [authHydrated, trustedContacts.length]);
+
+  useEffect(() => {
+    if (!authHydrated || !isAuthenticated) {
+      setEvidenceItems([]);
+      return;
+    }
+    setEvidenceLoading(true);
+    void fetchMyEvidence()
+      .then(setEvidenceItems)
+      .catch(() => setEvidenceItems([]))
+      .finally(() => setEvidenceLoading(false));
+  }, [authHydrated, isAuthenticated]);
 
   const openAddContact = () => setContactModal({ kind: 'add' });
   const openEditContact = (contact: TrustedContact, focusBale = false) =>
@@ -291,6 +308,51 @@ export const ProfileAndContactsScreen: React.FC = () => {
         </button>
 
         {showContactsManager && contactsExpandedBlock}
+      </div>
+
+      <div className="bg-surface rounded-3xl p-4 border border-border text-right min-w-0 space-y-2.5">
+        <div className="flex items-center gap-2">
+          <div className="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-300 flex items-center justify-center shrink-0">
+            <AppIcon icon={FileWarning} size="sm" />
+          </div>
+          <div className="min-w-0">
+            <h3 className="text-xs font-bold text-foreground">مدارک ذخیره‌شده</h3>
+            <p className="text-[10px] text-muted">فقط برای شما — بدون ارسال به مخاطبین</p>
+          </div>
+        </div>
+        {evidenceLoading && (
+          <p className="text-[11px] text-muted px-1">در حال بارگذاری مدارک…</p>
+        )}
+        {!evidenceLoading && evidenceItems.length === 0 && (
+          <p className="text-[11px] text-muted-2 leading-relaxed px-1">
+            هنوز مدرکی ندارید. از خانه، دکمه «ثبت مدرک» را بزنید.
+          </p>
+        )}
+        {!evidenceLoading &&
+          evidenceItems.slice(0, 8).map((item) => (
+            <a
+              key={item.id}
+              href={item.fileUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-between gap-2 rounded-xl border border-border bg-elevated px-3 py-2.5 min-w-0 hover:border-purple-500/40 transition-colors"
+            >
+              <div className="min-w-0 text-right">
+                <span className="text-[11px] font-bold text-foreground block truncate">
+                  {item.fileName}
+                </span>
+                <span className="text-[10px] text-muted block">
+                  {item.kind === 'IMAGE'
+                    ? 'تصویر'
+                    : item.kind === 'VIDEO'
+                      ? 'ویدئو'
+                      : 'سند'}{' '}
+                  · {new Date(item.createdAt).toLocaleDateString('fa-IR')}
+                </span>
+              </div>
+              <span className="text-[10px] text-purple-300 font-bold shrink-0">مشاهده</span>
+            </a>
+          ))}
       </div>
 
       <div className="bg-surface rounded-3xl p-5 border border-purple-500/25 shadow-xl relative overflow-hidden flex items-center justify-between min-w-0">

@@ -48,7 +48,13 @@ export function isAuthPath(pathname: string): boolean {
 }
 
 export function isPublicPath(pathname: string): boolean {
-  return isMarketingPath(pathname) || isAuthPath(pathname) || pathname === "/how-it-works";
+  return (
+    isMarketingPath(pathname) ||
+    isAuthPath(pathname) ||
+    pathname === "/how-it-works" ||
+    pathname === "/blog" ||
+    pathname.startsWith("/blog/")
+  );
 }
 
 export function roleHomePath(role: UserRole): string {

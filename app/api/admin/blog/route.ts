@@ -46,6 +46,10 @@ export async function POST(req: Request) {
         category: typeof body.category === 'string' ? body.category : 'عمومی',
         author: typeof body.author === 'string' ? body.author : 'آیداد',
         published: body.published !== false,
+        coverImage: typeof body.coverImage === 'string' ? body.coverImage || null : undefined,
+        metaTitle: typeof body.metaTitle === 'string' ? body.metaTitle || null : undefined,
+        metaDescription:
+          typeof body.metaDescription === 'string' ? body.metaDescription || null : undefined,
       },
     });
 

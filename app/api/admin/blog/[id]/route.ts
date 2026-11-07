@@ -18,10 +18,20 @@ export async function PATCH(req: Request, { params }: Params) {
       where: { id },
       data: {
         title: typeof body.title === 'string' ? body.title : undefined,
+        slug: typeof body.slug === 'string' && body.slug.trim() ? body.slug.trim() : undefined,
         content: typeof body.content === 'string' ? body.content : undefined,
         excerpt: typeof body.summary === 'string' ? body.summary : undefined,
         category: typeof body.category === 'string' ? body.category : undefined,
         published: typeof body.published === 'boolean' ? body.published : undefined,
+        coverImage:
+          typeof body.coverImage === 'string' ? body.coverImage || null : undefined,
+        metaTitle:
+          typeof body.metaTitle === 'string' ? body.metaTitle || null : undefined,
+        metaDescription:
+          typeof body.metaDescription === 'string'
+            ? body.metaDescription || null
+            : undefined,
+        author: typeof body.author === 'string' ? body.author : undefined,
       },
     });
     return NextResponse.json({ post: postToBlogPost(row) });

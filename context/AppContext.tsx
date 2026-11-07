@@ -894,11 +894,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (isAuthenticated && currentUser.role === 'admin') {
       void createAdminBlogPost({
         title: post.title,
+        slug: post.slug,
         summary: post.summary,
         content: post.content,
         category: post.category,
         author: post.author,
         published: post.published,
+        coverImage: post.coverImage,
+        metaTitle: post.metaTitle,
+        metaDescription: post.metaDescription,
       })
         .then((created) => {
           setBlogPosts((prev) => [created, ...prev]);

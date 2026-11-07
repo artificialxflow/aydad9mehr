@@ -131,6 +131,10 @@ export interface BlogPost {
   readTime: string;
   views: number;
   published: boolean;
+  slug?: string;
+  coverImage?: string;
+  metaTitle?: string;
+  metaDescription?: string;
 }
 
 export interface ConsultationSession {

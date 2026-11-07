@@ -14,6 +14,10 @@ export function postToBlogPost(row: Post): BlogPost {
     readTime: `${readMin} دقیقه`,
     views: row.views,
     published: row.published,
+    slug: row.slug,
+    coverImage: row.coverImage ?? undefined,
+    metaTitle: row.metaTitle ?? undefined,
+    metaDescription: row.metaDescription ?? undefined,
   };
 }
 

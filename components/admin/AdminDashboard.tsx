@@ -52,6 +52,7 @@ import {
 import {
   fetchAdminAnalytics,
   fetchAdminStats,
+  uploadAdminBlogCover,
   type AdminAnalytics,
 } from '@/lib/platform/client';
 
@@ -116,6 +117,11 @@ export const AdminDashboard: React.FC = () => {
   const [artSummary, setArtSummary] = useState('');
   const [artContent, setArtContent] = useState('');
   const [artAuthor, setArtAuthor] = useState('واحد حقوقی آیداد');
+  const [artSlug, setArtSlug] = useState('');
+  const [artCoverImage, setArtCoverImage] = useState('');
+  const [artMetaTitle, setArtMetaTitle] = useState('');
+  const [artMetaDescription, setArtMetaDescription] = useState('');
+  const [artCoverUploading, setArtCoverUploading] = useState(false);
 
   // Settings form state
   const [settingsForm, setSettingsForm] = useState(siteSettings);
@@ -141,12 +147,32 @@ export const AdminDashboard: React.FC = () => {
       date: 'امروز',
       readTime: '۴ دقیقه',
       published: true,
+      slug: artSlug.trim() || undefined,
+      coverImage: artCoverImage.trim() || undefined,
+      metaTitle: artMetaTitle.trim() || undefined,
+      metaDescription: artMetaDescription.trim() || undefined,
     });
 
     setArtTitle('');
     setArtSummary('');
     setArtContent('');
+    setArtSlug('');
+    setArtCoverImage('');
+    setArtMetaTitle('');
+    setArtMetaDescription('');
     setShowAddArticleModal(false);
+  };
+
+  const handleArtCoverChange = (file: File | undefined) => {
+    if (!file) return;
+    setArtCoverUploading(true);
+    void uploadAdminBlogCover(file)
+      .then((url) => {
+        setArtCoverImage(url);
+        showToast('تصویر شاخص آپلود شد', 'success');
+      })
+      .catch((err: Error) => showToast(err.message, 'danger'))
+      .finally(() => setArtCoverUploading(false));
   };
 
   // Event statistics
@@ -1002,8 +1028,17 @@ export const AdminDashboard: React.FC = () => {
               {blogPosts.map((post) => (
                 <div
                   key={post.id}
-                  className="bg-surface-2 rounded-3xl p-5 border border-border text-right shadow-lg flex flex-col justify-between"
+                  className="bg-surface-2 rounded-3xl overflow-hidden border border-border text-right shadow-lg flex flex-col justify-between"
                 >
+                  {post.coverImage ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={post.coverImage}
+                      alt=""
+                      className="h-32 w-full object-cover border-b border-border"
+                    />
+                  ) : null}
+                  <div className="p-5 flex flex-col flex-1 justify-between">
                   <div>
                     <div className="flex items-center justify-between text-xs text-muted-2 mb-2">
                       <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300">
@@ -1014,6 +1049,16 @@ export const AdminDashboard: React.FC = () => {
 
                     <h4 className="text-base font-bold text-foreground">{post.title}</h4>
                     <p className="text-xs text-muted-2 mt-2 leading-relaxed">{post.summary}</p>
+                    {post.slug ? (
+                      <a
+                        href={`/blog/${post.slug}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[10px] text-purple-300 mt-2 inline-block"
+                      >
+                        /blog/{post.slug}
+                      </a>
+                    ) : null}
                   </div>
 
                   <div className="pt-4 mt-4 border-t border-border flex items-center justify-between text-xs text-muted-2">
@@ -1025,6 +1070,7 @@ export const AdminDashboard: React.FC = () => {
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
+                  </div>
                   </div>
                 </div>
               ))}
@@ -1306,6 +1352,66 @@ export const AdminDashboard: React.FC = () => {
                   onChange={(e) => setArtSummary(e.target.value)}
                   placeholder="یک یا دو جمله برای پیش‌نمایش در کارت..."
                   className="w-full bg-background border border-border rounded-xl px-3 py-2 text-xs text-foreground focus:outline-none focus:border-purple-400"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs text-muted-2 block mb-1 font-medium">نامک (slug) — اختیاری:</label>
+                <input
+                  type="text"
+                  value={artSlug}
+                  onChange={(e) => setArtSlug(e.target.value)}
+                  placeholder="مثال: peigiri-mozahmat-fata"
+                  dir="ltr"
+                  className="w-full bg-background border border-border rounded-xl px-3 py-2 text-xs text-foreground focus:outline-none focus:border-purple-400 text-left"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs text-muted-2 block mb-1 font-medium">تصویر شاخص:</label>
+                <input
+                  type="file"
+                  accept="image/*"
+                  disabled={artCoverUploading}
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    e.target.value = '';
+                    handleArtCoverChange(file);
+                  }}
+                  className="w-full text-xs text-muted file:mr-3 file:rounded-lg file:border-0 file:bg-purple-600 file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-white"
+                />
+                {artCoverUploading && (
+                  <p className="text-[10px] text-muted mt-1">در حال آپلود…</p>
+                )}
+                {artCoverImage && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={artCoverImage}
+                    alt="کاور"
+                    className="mt-2 h-24 w-full rounded-xl object-cover border border-border"
+                  />
+                )}
+              </div>
+
+              <div>
+                <label className="text-xs text-muted-2 block mb-1 font-medium">عنوان SEO (meta title):</label>
+                <input
+                  type="text"
+                  value={artMetaTitle}
+                  onChange={(e) => setArtMetaTitle(e.target.value)}
+                  placeholder="پیش‌فرض: عنوان مقاله"
+                  className="w-full bg-background border border-border rounded-xl px-3 py-2 text-xs text-foreground focus:outline-none focus:border-purple-400"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs text-muted-2 block mb-1 font-medium">توضیح SEO (meta description):</label>
+                <textarea
+                  value={artMetaDescription}
+                  onChange={(e) => setArtMetaDescription(e.target.value)}
+                  placeholder="۱۵۰–۱۶۰ کاراکتر برای موتور جستجو و هوش مصنوعی"
+                  rows={2}
+                  className="w-full bg-background border border-border rounded-xl p-3 text-xs text-foreground focus:outline-none focus:border-purple-400 leading-relaxed"
                 />
               </div>
 

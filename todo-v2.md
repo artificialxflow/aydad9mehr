@@ -19,7 +19,7 @@ Cursor (کد) → git push → Runflare deploy → prisma migrate deploy (یا d
 | Migration | ترجیحاً فولدر `prisma/migrations` در git + `migrate deploy` روی shell سرور |
 | QA | پرامپت Copilot انتهای هر **بخش** — اسکرین‌شات + `qa-reports/part-N-YYYY-MM-DD.md` (قالب: [qa-reports/TEMPLATE.md](qa-reports/TEMPLATE.md)) |
 
-**وضعیت کلی (خط پایه):** B0، B1، B3، B4 انجام شده؛ **B2** migration در git (`20261028120000_aydad9mehr_additive`) — `migrate deploy` روی سرور. **بخش ۱–۳** پیاده‌سازی repo ✅ (mock حذف، آپلود واقعی، Gemini، `/how-it-works`); Env Runflare + QA Copilot باز. **بخش ۰ (`updates/01`):** UX0–UX4 در repo ✅؛ UX5 + آپلود پروانه باز. **پایداری UI (۲۰۲۶-۱۱-۰۵):** فیکس پرش نقش/هیدریشن، `/` خالی، چارت ادمین، لیست کاربران — در repo؛ پس از deploy دوباره QA.
+**وضعیت کلی (خط پایه):** B0، B1، B3، B4 انجام شده؛ **B2** migration در git. **بخش ۱–۳** ✅؛ **بخش ۰** UX0–UX4 ✅؛ **بخش ۴** ثبت مدرک + بلاگ در repo ✅ — روی سرور: `migrate deploy` + QA.
 
 **قانون UI برای همه PRها:** [UI-CONTRACT.md](UI-CONTRACT.md) + `.cursor/rules/ui-contract.mdc`.
 
@@ -231,6 +231,57 @@ Base: https://aydad.ir — viewport 375px. پس از deploy.
 3) متن UI: «وکیل» نه «وکیل فریلنسر» در خانه/خدمات/هدر.
 4) ادمین → تأیید مدارک: بدون فایل = «مدرکی آپلود نشده»؛ کلیک جعلی نباشد.
 5) شهروند ثبت پرونده → وکیل پیشنهاد → پذیرش (اگر داده خالی است، seed/ثبت دستی).
+```
+
+---
+
+# بخش ۴ — ثبت مدرک شخصی + بلاگ حرفه‌ای
+
+**هدف:** «ثبت مدرک» = صندوق شخصی کاربر (بدون SMS/بله پیش‌فرض)؛ بلاگ با کاور، SEO و JSON-LD.
+
+### EV0 — اسکیما مدرک
+
+- [x] مدل `UserEvidence` + relation روی `User`
+- [x] migration additive (`20261107090000_evidence_and_blog_seo`)
+- [x] `lib/uploads/evidence.ts`
+
+### EV1 — API مدرک
+
+- [x] `POST /api/evidence` (multipart، بدون notify)
+- [x] `GET /api/evidence`
+- [x] `GET /api/evidence/files/[userId]/[filename]`
+
+### EV2 — UI شهروند
+
+- [x] `EmergencyQuickActions`: file picker + toast ذخیره شخصی
+- [x] لیست مدارک در پروفایل
+
+### BL0 — اسکیما بلاگ
+
+- [x] `Post.metaTitle` / `Post.metaDescription`
+- [x] types + mappers (`coverImage`, meta)
+
+### BL1 — ادمین بلاگ
+
+- [x] `POST /api/admin/blog/upload` + سرو فایل بلاگ
+- [x] API create/patch: cover + slug + meta
+- [x] فرم ادمین: کاور / SEO
+
+### BL2 — صفحات عمومی + SEO/GEO
+
+- [x] `/blog` لیست
+- [x] `/blog/[slug]` + `generateMetadata` + JSON-LD Article
+- [x] لینک از لندینگ/فوتر
+
+### پرامپت Copilot — بخش ۴
+
+```text
+Base: https://aydad.ir — پس از deploy + migrate.
+
+1) /home — «ثبت مدرک»: انتخاب فایل → toast ذخیره شخصی؛ مخاطب SMS/بله نگیرد.
+2) /profile — لیست مدارک اخیر قابل مشاهده.
+3) /admin/blog — مقاله با کاور + metaTitle/metaDescription.
+4) /blog و /blog/{slug} — کاور، OG، JSON-LD Article در view-source.
 ```
 
 ---

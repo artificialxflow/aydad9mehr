@@ -192,6 +192,9 @@ export async function createAdminBlogPost(body: {
   category?: string;
   author?: string;
   published?: boolean;
+  coverImage?: string;
+  metaTitle?: string;
+  metaDescription?: string;
 }): Promise<BlogPost> {
   const res = await fetch('/api/admin/blog', {
     method: 'POST',
@@ -202,6 +205,19 @@ export async function createAdminBlogPost(body: {
   if (!res.ok) await parseError(res, 'خطا در ایجاد مقاله');
   const data = await res.json();
   return data.post as BlogPost;
+}
+
+export async function uploadAdminBlogCover(file: File): Promise<string> {
+  const form = new FormData();
+  form.append('file', file, file.name);
+  const res = await fetch('/api/admin/blog/upload', {
+    method: 'POST',
+    credentials: 'include',
+    body: form,
+  });
+  if (!res.ok) await parseError(res, 'خطا در آپلود کاور');
+  const data = await res.json();
+  return data.url as string;
 }
 
 export async function deleteAdminBlogPost(id: string): Promise<void> {

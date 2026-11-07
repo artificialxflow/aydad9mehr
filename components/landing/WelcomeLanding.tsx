@@ -96,6 +96,12 @@ export function WelcomeLanding() {
           >
             وکیل هستید؟ درخواست عضویت
           </Link>
+          <Link
+            href="/blog"
+            className="w-full block text-center text-xs text-purple-300 hover:text-purple-200 font-bold py-1"
+          >
+            وبلاگ و آموزش ایمنی
+          </Link>
         </section>
       </main>
 
@@ -104,6 +110,9 @@ export function WelcomeLanding() {
           <p className="text-[11px] text-muted leading-relaxed">
             آیداد — امنیت هوشمند برای شما
           </p>
+          <Link href="/blog" className="text-[11px] text-purple-300 font-bold">
+            وبلاگ آیداد
+          </Link>
           <EnamadTrustSeal />
         </div>
       </footer>

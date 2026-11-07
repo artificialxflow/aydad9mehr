@@ -21,6 +21,7 @@ import {
   sendEmergencyNotifyType,
   uploadEmergencyMedia,
 } from '@/lib/emergency/clientActions';
+import { uploadEvidenceFile } from '@/lib/evidence/client';
 
 interface ActionDef {
   id: string;
@@ -52,6 +53,7 @@ export const EmergencyQuickActions: React.FC = () => {
   const [busy, setBusy] = useState<string | null>(null);
   const cameraRef = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLInputElement>(null);
+  const evidenceRef = useRef<HTMLInputElement>(null);
 
   const withBusy = async (id: string, fn: () => Promise<void>) => {
     if (busy) return;
@@ -114,10 +116,11 @@ export const EmergencyQuickActions: React.FC = () => {
       return;
     }
     if (id === 'evidence') {
-      void withBusy(id, async () => {
-        await sendEmergencyNotifyType(OTHER_TYPE_MAP.evidence);
-        showToast('ثبت مدرک به مخاطبین ارسال شد', 'success');
-      });
+      if (!isAuthenticated) {
+        showToast('برای ثبت مدرک وارد حساب کاربری شوید', 'info');
+        return;
+      }
+      evidenceRef.current?.click();
       return;
     }
     if (id === 'stalking') {
@@ -144,7 +147,11 @@ export const EmergencyQuickActions: React.FC = () => {
             >
               <Icon className="w-5 h-5" />
               <span className="text-[9px] font-bold text-center leading-tight text-foreground">
-                {busy === btn.id ? 'در حال ارسال…' : btn.label}
+                {busy === btn.id
+                  ? btn.id === 'evidence'
+                    ? 'در حال ذخیره…'
+                    : 'در حال ارسال…'
+                  : btn.label}
               </span>
             </button>
           );
@@ -177,6 +184,21 @@ export const EmergencyQuickActions: React.FC = () => {
           const file = e.target.files?.[0];
           e.target.value = '';
           if (file) void withBusy('camera', () => handleMedia('camera', file));
+        }}
+      />
+      <input
+        ref={evidenceRef}
+        type="file"
+        accept="image/*,video/*,application/pdf"
+        className="hidden"
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          e.target.value = '';
+          if (!file) return;
+          void withBusy('evidence', async () => {
+            await uploadEvidenceFile(file);
+            showToast('مدرک در حساب شما ذخیره شد', 'success');
+          });
         }}
       />
       {renderGrid('دکمه‌های اضطراری', sendActions)}
