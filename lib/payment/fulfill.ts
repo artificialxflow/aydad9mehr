@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { notifyConsultantNewRequest } from "@/lib/consultation/notifyConsultant";
 import { acceptProposalCore } from "@/lib/freelance/acceptProposalCore";
+import { creditConsultantFromPayment } from "@/lib/payment/walletCredit";
 
 export async function fulfillPaidTransaction(paymentId: string): Promise<void> {
   const payment = await prisma.paymentTransaction.findUnique({
@@ -31,10 +32,13 @@ export async function fulfillPaidTransaction(paymentId: string): Promise<void> {
         requestId: row.id,
       });
     }
+
+    await creditConsultantFromPayment(payment);
     return;
   }
 
   if (payment.purpose === "proposal") {
     await acceptProposalCore(payment.purposeId, payment.userId);
+    await creditConsultantFromPayment(payment);
   }
 }

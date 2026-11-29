@@ -19,7 +19,7 @@ Cursor (کد) → git push → Runflare deploy → prisma migrate deploy (یا d
 | Migration | ترجیحاً فولدر `prisma/migrations` در git + `migrate deploy` روی shell سرور |
 | QA | پرامپت Copilot انتهای هر **بخش** — اسکرین‌شات + `qa-reports/part-N-YYYY-MM-DD.md` (قالب: [qa-reports/TEMPLATE.md](qa-reports/TEMPLATE.md)) |
 
-**وضعیت کلی (خط پایه):** B0، B1، B3، B4 انجام شده؛ **B2** migration در git. **بخش ۱–۳** ✅؛ **بخش ۰** UX0–UX4 ✅؛ **بخش ۴** ثبت مدرک + بلاگ در repo ✅ — روی سرور: `migrate deploy` + QA.
+**وضعیت کلی (خط پایه):** B0، B1، B3، B4 انجام شده؛ **B2** migration در git. **بخش ۱–۳** ✅؛ **بخش ۰** UX0–UX4 ✅؛ **بخش ۴** ثبت مدرک + بلاگ در repo ✅؛ **بخش ۵** زیبال ✅ در repo — روی سرور: `migrate deploy` (شامل `payment_zibal`) + env زیبال + QA.
 
 **قانون UI برای همه PRها:** [UI-CONTRACT.md](UI-CONTRACT.md) + `.cursor/rules/ui-contract.mdc`.
 
@@ -35,7 +35,8 @@ Cursor (کد) → git push → Runflare deploy → prisma migrate deploy (یا d
 | **بخش ۰** | بازخورد QA UI (`updates/01`) — کپی، ترتیب، بنر | ۱ | ۱ |
 | **بخش ۲** | تنظیمات، مشاوران، مشاوره، بلاگ، ادمین | ۴–۵ | ۲–۳ |
 | **بخش ۳** | فریلنس، کیف پول، مکان امن، اعلان، AI، middleware | ۳–۴ | ۲ |
-| **جمع** | | **~۱۳–۱۷** | **~۷–۹** |
+| **بخش ۵** | زیبال (مشاوره + پرونده + واریز کیف پول) | ۱ (ادغام) | ۱ |
+| **جمع** | | **~۱۴–۱۸** | **~۸–۱۰** |
 
 ریسک: `UPLOAD_ROOT` روی Runflare، env Bale/SMS، refactor تدریجی `AppContext` (mock per-domain حذف شود، نه یک‌باره). **UI:** hydration flash و overflow موبایل — فقط با [UI-CONTRACT.md](UI-CONTRACT.md)، نه `overflow-x: hidden` روی body.
 
@@ -60,6 +61,7 @@ Cursor (کد) → git push → Runflare deploy → prisma migrate deploy (یا d
 
 متغیرهای env: همان [env.example](env.example) و aydadpre (`TABANSMS_*`, `BALE_*`, `UPLOAD_*`, `JWT_*`, …).  
 **بعداً (بخش ۳):** `GEMINI_API_KEY`.  
+**بخش ۵:** `ZIBAL_MERCHANT` (لوکال: `zibal`)، `NEXT_PUBLIC_SITE_URL` برای callback.  
 **امنیت:** مقادیر production را commit نکنید.
 
 ---
@@ -206,7 +208,7 @@ Base: https://aydad.ir — viewport 375px (Device Toolbar). مطابق UI-CONTRA
 
 - [ ] شهروند: ثبت پرونده → `POST /api/freelance/projects`
 - [ ] وکیل: دیدن پروژه + ارسال پیشنهاد قیمت
-- [ ] شهروند: پذیرش پیشنهاد
+- [x] شهروند: پذیرش پیشنهاد (پیاده‌سازی از طریق زیبال — QA پرود ⏳)
 - [ ] ادمین: مشاهده در تب پروژه‌ها
 - [ ] گزارش: `updates/todo-v2/` یا `qa-reports/`
 
@@ -286,6 +288,67 @@ Base: https://aydad.ir — پس از deploy + migrate.
 
 ---
 
+# بخش ۵ — درگاه پرداخت زیبال (Zibal REST v1)
+
+**هدف:** پرداخت مشاوره و حق‌الوکاله/پرونده؛ واریز خالص به کیف پول وکیل پس از کسر `SiteSettings.platformCommissionPercent`.
+
+**وضعیت:** ✅ پیاده‌سازی در repo — ⏳ QA پرود + migrate سرور + IP پنل زیبال.
+
+### ZP0 — env و تصمیم
+
+- [x] `ZIBAL_MERCHANT` + `NEXT_PUBLIC_SITE_URL` در [env.example](env.example)
+- [x] `lib/payment/siteBase.ts` (`NEXT_PUBLIC_SITE_URL` یا `NEXT_PUBLIC_APP_URL`)
+- [ ] Runflare Secrets + IP whitelist پنل زیبال (پس از تیکت رانفلر)
+
+### ZP1 — دیتابیس
+
+- [x] مدل `PaymentTransaction` + migration `20261129120000_payment_zibal`
+- [x] وضعیت مشاوره: `AWAITING_PAYMENT` → `PENDING` پس از PAID
+
+### ZP2 — سرویس زیبال
+
+- [x] [lib/zibal.ts](lib/zibal.ts): request / verify / تبدیل تومان→ریال
+
+### ZP3 — API
+
+- [x] `POST /api/payment/zibal/request`
+- [x] `GET /api/payment/zibal/callback` + idempotent redirect و `fulfillPaidTransaction`
+
+### ZP4 — UI
+
+- [x] [app/payment/result/page.tsx](app/payment/result/page.tsx)
+- [x] [lib/payment/client.ts](lib/payment/client.ts) — `startZibalPayment`
+- [x] [BookingConsultationModal.tsx](components/user/BookingConsultationModal.tsx)
+- [x] [MyCasesScreen.tsx](components/user/MyCasesScreen.tsx) — پرداخت پیشنهاد
+
+### ZP5 — قوانین کسب‌وکار
+
+- [x] `POST /api/consultation/requests` → **۴۰۲** (فقط از مسیر زیبال)
+- [x] [lib/payment/fulfill.ts](lib/payment/fulfill.ts) — مشاوره / accept پیشنهاد
+- [x] [lib/payment/walletCredit.ts](lib/payment/walletCredit.ts) — `WalletTransaction` نوع `credit` + `unsettledIncome`
+- [x] `POST …/proposals/[id]/accept` فقط پس از `PaymentTransaction` با وضعیت `PAID`
+
+### ZP6–ZP9 — تست و QA
+
+- [ ] تست لوکال با `ZIBAL_MERCHANT=zibal` (موفق + ناموفق)
+- [ ] تراکنش کوچک روی `aydad.ir`
+- [ ] وکیل: `/lawyer/wallet` پس از پرداخت — ردیف واریز و افزایش موجودی
+- [ ] گزارش: `qa-reports/part-5-YYYY-MM-DD.md`
+
+### پرامپت Copilot — بخش ۵
+
+```text
+Base: https://aydad.ir — OTP دستی. (لوکال: ZIBAL_MERCHANT=zibal)
+
+1) شهروند: رزرو مشاوره → درگاه تست زیبال → موفق → /payment/result + درخواست مشاوره PENDING.
+2) وکیل: کیف پول — واریز credit (مبلغ پس از کسر کمیسیون ادمین).
+3) /cases — پذیرش پیشنهاد با پرداخت → accepted + واریز کیف پول.
+4) POST مستقیم /api/consultation/requests باید 402 بدهد.
+5) qa-reports/part-5-YYYY-MM-DD.md
+```
+
+---
+
 # بخش ۱ — امنیت شهروند: Emergency، مخاطبین، Bale
 
 **هدف:** رویدادهای اضطراری و مخاطبین از DB + **SMS (تابان) سپس بله**؛ حذف mock برای کاربر لاگین‌شده؛ UX راهنمای بله مطابق [aydadpre](aydadpre/).
@@ -360,7 +423,7 @@ Base: https://aydad.ir — پس از deploy + migrate.
 
 - [x] `GET /api/settings/public`, `PATCH /api/admin/settings`
 - [x] `GET /api/consultants`, `GET/PATCH /api/consultant/me`, `status` (هم‌تراز apply موجود)
-- [x] `GET/POST /api/consultation/requests` (+ `[id]` در صورت نیاز)
+- [x] `GET /api/consultation/requests`؛ `POST` محدود به درگاه (۴۰۲) — ایجاد از `POST /api/payment/zibal/request`
 - [x] `lib/consultation/notifyConsultant.ts` ← aydadpre (SMS + بله به `User.baleUsername` وکیل پس از درخواست مشاوره)
 - [x] `GET /api/blog`, `GET /api/blog/[slug]`; admin blog CRUD
 - [x] `GET /api/admin/events`, `[id]`, `users`, `stats` (+ `analytics` اگر در UI هست)
@@ -415,7 +478,7 @@ Base: https://aydad.ir — OTP دستی.
 ### چک‌لیست پیاده‌سازی
 
 - [x] `/api/freelance/projects`, `/api/freelance/proposals`, `POST …/proposals`, `POST …/accept`
-- [x] `/api/lawyer/wallet` (+ درخواست تسویه MVP)
+- [x] `/api/lawyer/wallet` (+ درخواست تسویه MVP؛ واریز خودکار از پرداخت زیبال در بخش ۵)
 - [x] `GET /api/safe-places` + favorites (`/api/safe-places/favorites`)
 - [x] API `AppNotification` + `NotificationsDrawer` + `AppContext` (لاگین)
 - [x] `UserSecuritySettings` ↔ `SecuritySettingsModal` (`/api/user/security-settings`)
@@ -473,7 +536,7 @@ Base: https://aydad.ir — OTP دستی.
 
 ## پیوست A — مدل‌های Prisma
 
-User, UserSecuritySettings, ConsultantProfile, SiteSettings, OtpCode, TrustedContact, EmergencyEvent, EmergencyNotification, Admin, Post, ConsultationRequest, FreelanceProject, Proposal, WalletTransaction, SafePlace, SafePlaceFavorite, AppNotification.
+User, UserSecuritySettings, ConsultantProfile, SiteSettings, OtpCode, TrustedContact, EmergencyEvent, EmergencyNotification, Admin, Post, ConsultationRequest, FreelanceProject, Proposal, WalletTransaction, PaymentTransaction, SafePlace, SafePlaceFavorite, AppNotification.
 
 ---
 
@@ -631,7 +694,8 @@ Base: https://aydad.ir — بعد از لاگین OTP (شماره را کارب�
 5. Bale: `BALE_BOT_TOKEN`, `BALE_ENABLED`, `NEXT_PUBLIC_BALE_BOT_URL`؛ پس از deploy webhook → `/api/bale/webhook`.
 6. smoke: `https://aydad.ir/api/auth/me` (با کوکی), `https://aydad.ir/auth`, `https://aydad.ir/home`.
 7. (بخش ۳) `npm run db:seed-safe-places` روی shell سرور.
-8. پس از deploy UI: Incognito viewport **375px** + hard refresh؛ گزارش [فاز UI U4](#u4--qa-فاز-ui) در `updates/todo-v2/04-ui-contract-YYYY-MM-DD/`.
+8. (بخش ۵) `ZIBAL_MERCHANT`، `NEXT_PUBLIC_SITE_URL`؛ migration `payment_zibal`؛ IP پنل زیبال؛ smoke پرداخت تست.
+9. پس از deploy UI: Incognito viewport **375px** + hard refresh؛ گزارش [فاز UI U4](#u4--qa-فاز-ui) در `updates/todo-v2/04-ui-contract-YYYY-MM-DD/`.
 
 ---
 
@@ -674,5 +738,6 @@ Base: https://aydad.ir — بعد از لاگین OTP (شماره را کارب�
 |------|-----------|
 | B5 emergency + contacts | **بخش ۱** |
 | B6 settings + consultants + blog + admin | **بخش ۲** |
-| B7 freelance + wallet | **بخش ۳** |
+| B7 freelance + wallet | **بخش ۳** (+ واریز زیبال **بخش ۵**) |
 | B8 safe-places + notifications + security + AI + mock + middleware | **بخش ۳** |
+| پرداخت آنلاین | **بخش ۵** |

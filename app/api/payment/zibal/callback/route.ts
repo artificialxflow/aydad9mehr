@@ -36,6 +36,7 @@ export async function GET(req: Request) {
   }
 
   if (payment.status === "PAID") {
+    await fulfillPaidTransaction(payment.id);
     return resultRedirect({
       status: "success",
       trackId: payment.trackId || trackIdStr,

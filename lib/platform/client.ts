@@ -58,6 +58,7 @@ export async function fetchConsultantStatus(): Promise<{ status: string | null }
   return (await res.json()) as { status: string | null };
 }
 
+/** @deprecated — فقط از `startZibalPayment` در `lib/payment/client` استفاده کنید */
 export async function createConsultationRequest(body: {
   consultantProfileId: string;
   subject: string;
@@ -70,7 +71,7 @@ export async function createConsultationRequest(body: {
     credentials: 'include',
     body: JSON.stringify(body),
   });
-  if (!res.ok) await parseError(res, 'خطا در ثبت درخواست مشاوره');
+  if (!res.ok) await parseError(res, 'برای مشاوره از درگاه پرداخت استفاده کنید');
   return (await res.json()) as { id: string };
 }
 
