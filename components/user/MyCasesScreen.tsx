@@ -18,17 +18,30 @@ import {
 import { UserAvatar } from '@/components/common/UserAvatar';
 import { CitizenEnamadFooter } from '@/components/common/CitizenEnamadFooter';
 import { formatFaCount, formatFaNumber, toFaDigits } from '@/lib/format/fa';
+import { startZibalPayment } from '@/lib/payment/client';
 
 export const MyCasesScreen: React.FC = () => {
   const {
     projects,
     proposals,
-    acceptProposal,
     setNewProjectModalOpen,
     showToast,
   } = useApp();
 
   const [selectedCaseTab, setSelectedCaseTab] = useState<'active' | 'proposals'>('active');
+  const [payingProposalId, setPayingProposalId] = useState<string | null>(null);
+
+  const payForProposal = (proposalId: string) => {
+    setPayingProposalId(proposalId);
+    void startZibalPayment({ purpose: 'proposal', proposalId })
+      .then(({ redirectUrl }) => {
+        window.location.assign(redirectUrl);
+      })
+      .catch((err: Error) => {
+        setPayingProposalId(null);
+        showToast(err.message, 'danger');
+      });
+  };
 
   return (
     <div className="space-y-4 pb-28 md:pb-12 max-w-2xl mx-auto px-4 pt-2">
@@ -164,10 +177,12 @@ export const MyCasesScreen: React.FC = () => {
                               </span>
                             ) : (
                               <button
-                                onClick={() => acceptProposal(prop.id)}
-                                className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors shadow-md"
+                                type="button"
+                                disabled={payingProposalId === prop.id}
+                                onClick={() => payForProposal(prop.id)}
+                                className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs font-bold transition-colors shadow-md"
                               >
-                                پذیرش و استخدام وکیل
+                                {payingProposalId === prop.id ? 'اتصال به درگاه…' : 'پذیرش و پرداخت امن'}
                               </button>
                             )}
 
@@ -240,10 +255,12 @@ export const MyCasesScreen: React.FC = () => {
                     </span>
                   ) : (
                     <button
-                      onClick={() => acceptProposal(prop.id)}
-                      className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs transition-colors shadow-md"
+                      type="button"
+                      disabled={payingProposalId === prop.id}
+                      onClick={() => payForProposal(prop.id)}
+                      className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 disabled:opacity-60 text-white font-bold text-xs transition-colors shadow-md"
                     >
-                      تأیید و پرداخت امن حق‌الوکاله
+                      {payingProposalId === prop.id ? 'اتصال به درگاه…' : 'تأیید و پرداخت امن حق‌الوکاله'}
                     </button>
                   )}
                 </div>

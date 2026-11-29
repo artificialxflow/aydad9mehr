@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth/server";
 import { prisma } from "@/lib/prisma";
 import { dbProposalToUi, dbProjectToUi } from "@/lib/freelance/mappers";
+import { acceptProposalCore } from "@/lib/freelance/acceptProposalCore";
 
 export async function POST(
   _req: Request,
@@ -40,33 +41,17 @@ export async function POST(
       return NextResponse.json({ error: "فقط موکل می‌تواند پیشنهاد را بپذیرد" }, { status: 403 });
     }
 
-    if (proposal.status !== "pending" || proposal.project.status !== "open") {
-      return NextResponse.json({ error: "این پیشنهاد قابل پذیرش نیست" }, { status: 400 });
+    const paid = await prisma.paymentTransaction.findFirst({
+      where: { purpose: "proposal", purposeId: proposalId, status: "PAID" },
+    });
+    if (!paid) {
+      return NextResponse.json(
+        { error: "برای پذیرش پیشنهاد ابتدا پرداخت را از طریق درگاه تکمیل کنید" },
+        { status: 402 },
+      );
     }
 
-    await prisma.$transaction([
-      prisma.proposal.update({
-        where: { id: proposalId },
-        data: { status: "accepted" },
-      }),
-      prisma.proposal.updateMany({
-        where: { projectId: proposal.projectId, id: { not: proposalId } },
-        data: { status: "rejected" },
-      }),
-      prisma.freelanceProject.update({
-        where: { id: proposal.projectId },
-        data: { status: "in_progress" },
-      }),
-    ]);
-
-    await prisma.appNotification.create({
-      data: {
-        userId: proposal.consultant.userId,
-        title: "پیشنهاد شما پذیرفته شد",
-        message: `پروژه «${proposal.project.title}» به شما واگذار شد.`,
-        type: "proposal",
-      },
-    });
+    await acceptProposalCore(proposalId, user.id);
 
     const updated = await prisma.proposal.findUnique({
       where: { id: proposalId },

@@ -5,7 +5,7 @@ import { useApp } from '@/context/AppContext';
 import { Specialist } from '@/types';
 import { UserAvatar } from '@/components/common/UserAvatar';
 import { formatFaNumber, toFaDigits } from '@/lib/format/fa';
-import { createConsultationRequest } from '@/lib/platform/client';
+import { startZibalPayment } from '@/lib/payment/client';
 import {
   Phone,
   Video,
@@ -26,6 +26,7 @@ export const BookingConsultationModal: React.FC = () => {
   const [selectedSlot, setSelectedSlot] = useState('امروز ساعت ۱۷:۰۰');
   const [userNotes, setUserNotes] = useState('');
   const [isSuccess, setIsSuccess] = useState(false);
+  const [isPaying, setIsPaying] = useState(false);
 
   if (!selectedLawyerForBooking) return null;
 
@@ -37,17 +38,22 @@ export const BookingConsultationModal: React.FC = () => {
       showToast('برای رزرو مشاوره ابتدا وارد شوید', 'danger');
       return;
     }
-    void createConsultationRequest({
+    const subject = userNotes.trim() || `مشاوره ${consultType}`;
+    const notes = `زمان: ${selectedSlot} — نوع: ${consultType}`;
+    setIsPaying(true);
+    void startZibalPayment({
+      purpose: 'consultation',
       consultantProfileId: lawyer.id,
-      subject: userNotes.trim() || `مشاوره ${consultType}`,
-      notes: `زمان: ${selectedSlot} — نوع: ${consultType}`,
-      fee: lawyer.consultationFee,
+      subject,
+      notes,
     })
-      .then(() => {
-        setIsSuccess(true);
-        showToast(`درخواست مشاوره با ${lawyer.name} ثبت شد`, 'success');
+      .then(({ redirectUrl }) => {
+        window.location.assign(redirectUrl);
       })
-      .catch((err: Error) => showToast(err.message, 'danger'));
+      .catch((err: Error) => {
+        setIsPaying(false);
+        showToast(err.message, 'danger');
+      });
   };
 
   const handleClose = () => {
@@ -184,9 +190,10 @@ export const BookingConsultationModal: React.FC = () => {
             <div className="flex items-center gap-2 pt-2">
               <button
                 type="submit"
-                className="flex-1 py-3 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs font-bold transition-colors shadow-lg shadow-purple-900/40"
+                disabled={isPaying}
+                className="flex-1 py-3 bg-purple-600 hover:bg-purple-700 disabled:opacity-60 text-white rounded-xl text-xs font-bold transition-colors shadow-lg shadow-purple-900/40"
               >
-                تأیید و اتصال به درگاه پرداخت امن
+                {isPaying ? 'در حال اتصال به درگاه…' : 'تأیید و اتصال به درگاه پرداخت امن'}
               </button>
               <button
                 type="button"

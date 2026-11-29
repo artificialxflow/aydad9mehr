@@ -31,6 +31,7 @@ model User {
   securitySettings      UserSecuritySettings?
   appNotifications      AppNotification[]
   safePlaceFavorites    SafePlaceFavorite[]
+  paymentTransactions   PaymentTransaction[]
 }
 
 /** صندوق مدرک شخصی شهروند — بدون اطلاع‌رسانی خودکار به مخاطبین */
@@ -357,4 +358,29 @@ model AppNotification {
 
   @@index([userId])
   @@index([readAt])
+}
+
+/** تراکنش درگاه زیبال — واحد amountToman تومان؛ amountRials برای verify */
+model PaymentTransaction {
+  id          String    @id @default(cuid())
+  userId      String
+  purpose     String
+  purposeId   String
+  amountToman Int
+  amountRials Int
+  status      String    @default("PENDING")
+  trackId     String?   @unique
+  refNumber   String?
+  cardNumber  String?
+  zibalResult Int?
+  description String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  paidAt      DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([status])
+  @@index([purpose, purposeId])
 }
